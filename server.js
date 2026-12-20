@@ -20,9 +20,20 @@ const userSchema = new mongoose.Schema({
     password: { type: String, required: true },
     balance: { type: Number, default: 0.00 }, // Mặc định 0.00 VNĐ khi đăng ký mới (người chơi nhận tiền qua Giftcode)
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    vipLevel: { type: Number, default: 0 },
+    avatar: { type: String, default: '' },
+    equippedFrame: { type: String, default: 'none' },
+    unlockedFrames: [{ type: String }],
+    equippedCardSkin: { type: String, default: 'classic_red' },
+    unlockedCardSkins: [{ type: String }],
     isBanned: { type: Boolean, default: false },
     bannedReason: { type: String, default: '' },
     bannedAt: { type: Date, default: null },
+    lastCheckinDate: { type: String, default: '' },
+    checkinStreak: { type: Number, default: 0 },
+    referredBy: { type: String, default: '' },
+    referralCount: { type: Number, default: 0 },
+    referralEarnings: { type: Number, default: 0 },
     createdAt: { type: Date, default: Date.now },
     lastLogin: { type: Date, default: Date.now }
 });
@@ -47,6 +58,174 @@ const GiftCode = mongoose.model('GiftCode', giftCodeSchema);
 const USERS_FILE = path.join(__dirname, 'users.json');
 const STATE_FILE = path.join(__dirname, 'state.json');
 const GIFTCODES_FILE = path.join(__dirname, 'giftcodes.json');
+const PORTAL_DATA_FILE = path.join(__dirname, 'portal_data.json');
+
+// Hệ thống VIP 1 - 10 (+1% tới +10% tiền thưởng khi nhập Giftcode)
+// Mốc số dư tự động tính theo credits (1 credit = 1.000 đ)
+const VIP_THRESHOLDS = [0, 500, 1500, 3000, 6000, 12000, 25000, 50000, 100000, 200000, 500000];
+
+const RARITY_META = {
+    common: { key: 'common', label: 'Bình Thường', order: 1, color: '#475569' },
+    rare: { key: 'rare', label: 'Hiếm', order: 2, color: '#1d4ed8' },
+    epic: { key: 'epic', label: 'Sử Thi', order: 3, color: '#6d28d9' },
+    legendary: { key: 'legendary', label: 'Huyền Thoại', order: 4, color: '#b45309' },
+    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c' }
+};
+
+const CardSkinCatalog = require('./public/card-skins-catalog');
+const DEFAULT_FRAMES = [
+    // BÌNH THƯỜNG (common)
+    { id: 'none', name: 'Mặc Định', icon: '', rarity: 'common', minVip: 0, exclusive: false, colors: ['#94a3b8', '#64748b'] },
+    { id: 'super_corgi', name: 'Corgi Vàng', icon: '🐶', rarity: 'common', minVip: 0, exclusive: false, colors: ['#f59e0b', '#fb923c'] },
+    { id: 'super_sakura', name: 'Hoa Anh Đào', icon: '🌸', rarity: 'common', minVip: 0, exclusive: false, colors: ['#f9a8d4', '#fbcfe8'] },
+    { id: 'vip_bronze', name: 'Đồng VIP 1', icon: '🥉', rarity: 'common', minVip: 1, exclusive: false, colors: ['#cd7f32', '#92400e'] },
+    { id: 'super_sky_ribbon', name: 'Dải Băng Xanh', icon: '🎀', rarity: 'common', minVip: 1, exclusive: false, colors: ['#38bdf8', '#fde68a'] },
+    { id: 'super_party', name: 'Tiệc Sinh Nhật', icon: '🎉', rarity: 'common', minVip: 1, exclusive: false, colors: ['#f43f5e', '#facc15'] },
+    // HIẾM (rare)
+    { id: 'super_pastel_heart', name: 'Trái Tim Mộng Mơ', icon: '💖', rarity: 'rare', minVip: 2, exclusive: false, colors: ['#f472b6', '#c084fc'] },
+    { id: 'vip_silver', name: 'Bạc VIP 3', icon: '🥈', rarity: 'rare', minVip: 3, exclusive: false, colors: ['#e2e8f0', '#64748b'] },
+    { id: 'super_galaxy', name: 'Thiên Hà Hành Tinh', icon: '🪐', rarity: 'rare', minVip: 3, exclusive: false, colors: ['#38bdf8', '#a855f7'] },
+    { id: 'super_angel_wings', name: 'Cánh Thiên Thần', icon: '🪽', rarity: 'rare', minVip: 4, exclusive: false, colors: ['#f8fafc', '#facc15'] },
+    // SỬ THI (epic)
+    { id: 'vip_gold', name: 'Vàng VIP 5', icon: '🥇', rarity: 'epic', minVip: 5, exclusive: false, colors: ['#fde047', '#d97706'] },
+    { id: 'super_sun_wings', name: 'Cánh Vàng Mặt Trời', icon: '☀️', rarity: 'epic', minVip: 5, exclusive: false, colors: ['#fef08a', '#d97706'] },
+    { id: 'super_valkyrie_blue', name: 'Thánh Kiếm Hoàng Kim', icon: '⚔️', rarity: 'epic', minVip: 6, exclusive: false, colors: ['#2563eb', '#facc15'] },
+    { id: 'vip_emerald', name: 'Lục Bảo VIP 7', icon: '💎', rarity: 'epic', minVip: 7, exclusive: false, colors: ['#34d399', '#047857'] },
+    { id: 'super_frost_crystal', name: 'Băng Tinh Thạch', icon: '❄️', rarity: 'epic', minVip: 7, exclusive: false, colors: ['#38bdf8', '#c084fc'] },
+    // HUYỀN THOẠI (legendary)
+    { id: 'super_amethyst_wing', name: 'Chiến Thần Tím', icon: '🔮', rarity: 'legendary', minVip: 8, exclusive: false, colors: ['#facc15', '#9333ea'] },
+    { id: 'vip_diamond', name: 'Kim Cương VIP 9', icon: '👑', rarity: 'legendary', minVip: 9, exclusive: false, colors: ['#38bdf8', '#a855f7'] },
+    { id: 'super_royal_wing_crown', name: 'Đế Vương Cánh Trắng', icon: '👑', rarity: 'legendary', minVip: 9, exclusive: false, colors: ['#fde047', '#7c3aed'] },
+    { id: 'super_golden_dragon', name: 'Rồng Vàng Cửu Thiên', icon: '🐉', rarity: 'legendary', minVip: 10, exclusive: false, colors: ['#fef08a', '#dc2626'] },
+    // ĐẶC BIỆT (special - Admin cấp độc quyền)
+    { id: 'excl_dragon', name: 'Hỏa Long', icon: '🐉', rarity: 'special', minVip: 99, exclusive: true, colors: ['#ef4444', '#facc15'] },
+    { id: 'excl_cyber', name: 'Cyber Neon', icon: '⚡', rarity: 'special', minVip: 99, exclusive: true, colors: ['#06b6d4', '#ec4899'] },
+    { id: 'excl_crown', name: 'Hoàng Gia', icon: '♛', rarity: 'special', minVip: 99, exclusive: true, colors: ['#fbbf24', '#7c3aed'] },
+    { id: 'excl_phoenix', name: 'Phượng Hoàng', icon: '🔥', rarity: 'special', minVip: 99, exclusive: true, colors: ['#fb923c', '#e11d48'] },
+    { id: 'super_crimson_emperor', name: 'Vương Miện Huyết Ngọc', icon: '👑', rarity: 'special', minVip: 99, exclusive: true, colors: ['#ef4444', '#facc15'] },
+    { id: 'super_celestial_crown', name: 'Bạch Kim Hoàng Đế', icon: '✨', rarity: 'special', minVip: 99, exclusive: true, colors: ['#e0f2fe', '#facc15'] }
+];
+
+function computeEffectiveVip(user) {
+    if (!user) return 0;
+    const manual = Math.min(10, Math.max(0, Math.floor(Number(user.vipLevel) || 0)));
+    const bal = Math.max(0, Number(user.balance) || 0);
+    let autoVip = 0;
+    for (let i = 1; i <= 10; i++) {
+        if (bal >= VIP_THRESHOLDS[i]) autoVip = i;
+    }
+    return Math.min(10, Math.max(manual, autoVip));
+}
+
+function defaultPortalData() {
+    const now = new Date().toISOString();
+    return {
+        announcements: [
+            {
+                id: 'ann_welcome',
+                title: 'Chào Mừng Đến Với GAMEVUI 24H!',
+                content: 'Đã ra mắt hệ thống VIP 1–10 (nhập Giftcode cộng thêm +1% đến +10% tiền thưởng), đổi ảnh đại diện & khung độc quyền, cùng 37 game đa thể loại!',
+                isPopup: false,
+                isActive: true,
+                createdAt: now
+            }
+        ],
+        events: [
+            {
+                id: 'ev_vip_bonus',
+                title: 'Thưởng Thêm VIP Khi Nhập Giftcode',
+                reward: '+1% đến +10%',
+                tag: 'VIP',
+                endDate: '2026-12-31',
+                description: 'Nâng cấp hạng VIP 1 đến VIP 10 để nhận tự động +1% tới +10% tiền thưởng mỗi khi nhập mã Giftcode từ Admin.',
+                isActive: true,
+                createdAt: now
+            }
+        ],
+        tournaments: [
+            {
+                id: 'tr_grand_opening',
+                title: 'Giải Đấu Tài Phú Tháng 12',
+                prizePool: '5.000.000 đ + Khung Hỏa Long',
+                featuredGame: 'Tất cả 37 Game',
+                endDate: '2026-12-31',
+                status: 'live',
+                participants: ['demo1'],
+                createdAt: now
+            }
+        ],
+        customFrames: []
+    };
+}
+
+function loadPortalData() {
+    try {
+        if (!fs.existsSync(PORTAL_DATA_FILE)) {
+            const init = defaultPortalData();
+            fs.writeFileSync(PORTAL_DATA_FILE, JSON.stringify(init, null, 2));
+            return init;
+        }
+        const parsed = JSON.parse(fs.readFileSync(PORTAL_DATA_FILE, 'utf8'));
+        return {
+            announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+            events: Array.isArray(parsed.events) ? parsed.events : [],
+            tournaments: Array.isArray(parsed.tournaments) ? parsed.tournaments : [],
+            customFrames: Array.isArray(parsed.customFrames) ? parsed.customFrames : []
+        };
+    } catch (e) {
+        return defaultPortalData();
+    }
+}
+
+function savePortalData(data) {
+    try {
+        fs.writeFileSync(PORTAL_DATA_FILE, JSON.stringify(data, null, 2));
+    } catch (e) {
+        console.error('[PortalData Save Error]', e.message);
+    }
+}
+
+function getAllFrames() {
+    const p = loadPortalData();
+    return [...DEFAULT_FRAMES, ...(p.customFrames || [])];
+}
+
+function userOwnsFrame(user, frameId) {
+    if (!frameId || frameId === 'none') return true;
+    const frame = getAllFrames().find(f => f.id === frameId);
+    if (!frame) return false;
+    const unlocked = Array.isArray(user.unlockedFrames) ? user.unlockedFrames : [];
+    if (unlocked.includes(frameId)) return true;
+    if (!frame.exclusive && computeEffectiveVip(user) >= (frame.minVip || 0)) return true;
+    if (user.role === 'admin') return true;
+    return false;
+}
+
+function userOwnsCardSkin(user, skinId) {
+    if (!skinId || skinId === 'classic_red') return true;
+    const skin = CardSkinCatalog.SKINS.find(s => s.id === skinId);
+    if (!skin) return false;
+    const unlocked = Array.isArray(user.unlockedCardSkins) ? user.unlockedCardSkins : [];
+    if (unlocked.includes(skinId)) return true;
+    if (!skin.exclusive && computeEffectiveVip(user) >= (skin.minVip || 0)) return true;
+    if (user.role === 'admin') return true;
+    return false;
+}
+
+function formatPublicUser(u) {
+    return {
+        username: u.username,
+        balance: Number((u.balance || 0).toFixed(2)),
+        role: u.role || 'user',
+        vipLevel: computeEffectiveVip(u),
+        manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.vipLevel) || 0))),
+        avatar: u.avatar || '',
+        equippedFrame: u.equippedFrame || 'none',
+        unlockedFrames: Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [],
+        equippedCardSkin: u.equippedCardSkin || 'classic_red',
+        unlockedCardSkins: Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : []
+    };
+}
 
 // Khởi tạo và đồng bộ MongoDB
 async function initMongo() {
@@ -140,7 +319,7 @@ async function syncLocalToMongo() {
             if (!adminExists) {
                 await User.create({
                     username: 'admin',
-                    password: localData.admin.password || 'admin123',
+                    password: localData.admin.password || 'tambu123',
                     balance: localData.admin.balance || 999999,
                     role: 'admin',
                     createdAt: new Date()
@@ -175,25 +354,75 @@ async function syncLocalToMongo() {
 // In-memory cache số dư để phục vụ cực nhanh cho game client
 const balanceCache = {};
 
+const USERS_BACKUP_FILE = USERS_FILE + '.bak';
+let lastGoodLocalData = null;
+
 function loadLocalData() {
     try {
         if (!fs.existsSync(USERS_FILE)) {
+            if (fs.existsSync(USERS_BACKUP_FILE)) {
+                const bak = JSON.parse(fs.readFileSync(USERS_BACKUP_FILE, 'utf8'));
+                if (bak && typeof bak === 'object' && bak.users) {
+                    lastGoodLocalData = bak;
+                    return bak;
+                }
+            }
             const initial = {
-                admin: { username: 'admin', password: 'admin123', role: 'admin', balance: 999999, createdAt: new Date().toISOString() },
+                admin: { username: 'admin', password: 'tambu123', role: 'admin', balance: 999999, createdAt: new Date().toISOString() },
                 users: {}
             };
-            fs.writeFileSync(USERS_FILE, JSON.stringify(initial, null, 2));
+            saveLocalData(initial);
             return initial;
         }
-        return JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+        const parsed = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+        if (parsed && typeof parsed === 'object' && parsed.users) {
+            lastGoodLocalData = parsed;
+            return parsed;
+        }
+        throw new Error('Invalid users.json structure');
     } catch (e) {
-        return { admin: { username: 'admin', password: 'admin123', role: 'admin', balance: 999999 }, users: {} };
+        console.error('[Local DB Read Error - recovering]', e.message);
+        try {
+            if (fs.existsSync(USERS_BACKUP_FILE)) {
+                const bak = JSON.parse(fs.readFileSync(USERS_BACKUP_FILE, 'utf8'));
+                if (bak && typeof bak === 'object' && bak.users) {
+                    lastGoodLocalData = bak;
+                    return bak;
+                }
+            }
+        } catch (bakErr) {}
+        if (lastGoodLocalData && lastGoodLocalData.users) {
+            return JSON.parse(JSON.stringify(lastGoodLocalData));
+        }
+        return { admin: { username: 'admin', password: 'tambu123', role: 'admin', balance: 999999 }, users: {} };
     }
 }
 
 function saveLocalData(data) {
     try {
-        fs.writeFileSync(USERS_FILE, JSON.stringify(data, null, 2));
+        if (!data || typeof data !== 'object' || !data.users || typeof data.users !== 'object') {
+            console.error('[Local DB Guard] Refused to save invalid data object.');
+            return;
+        }
+        const prevCount = (lastGoodLocalData && lastGoodLocalData.users) ? Object.keys(lastGoodLocalData.users).length : 0;
+        const nextCount = Object.keys(data.users).length;
+        if (prevCount >= 1 && nextCount === 0) {
+            console.error('[Local DB Guard] Refused to wipe users.json (prevCount=' + prevCount + ', nextCount=0).');
+            return;
+        }
+        const serialized = JSON.stringify(data, null, 2);
+        const tmpFile = `${USERS_FILE}.tmp.${process.pid}`;
+        fs.writeFileSync(tmpFile, serialized, 'utf8');
+        try {
+            fs.renameSync(tmpFile, USERS_FILE);
+        } catch (renErr) {
+            fs.writeFileSync(USERS_FILE, serialized, 'utf8');
+            try { fs.unlinkSync(tmpFile); } catch (uErr) {}
+        }
+        try {
+            fs.writeFileSync(USERS_BACKUP_FILE, serialized, 'utf8');
+        } catch (bErr) {}
+        lastGoodLocalData = data;
     } catch (e) {
         console.error('[Local DB Error]', e.message);
     }
@@ -247,9 +476,7 @@ function getCachedUserBalance(username) {
 async function dbSetUserBalance(username, balance) {
     const cleanUser = String(username || '').trim().toLowerCase();
     let cleanVal = Number(balance);
-    if (isNaN(cleanVal) || cleanVal < 0) cleanVal = 0;
-    // Chuẩn hóa: nếu số tiền nhập dạng hàng trăm nghìn VNĐ (>= 100,000), quy đổi về đơn vị 1 unit = 1k
-    if (cleanVal >= 100000) cleanVal = cleanVal / 1000;
+    if (!Number.isFinite(cleanVal) || cleanVal < 0) cleanVal = 0;
     cleanVal = Number(cleanVal.toFixed(2));
 
     balanceCache[cleanUser] = cleanVal;
@@ -282,11 +509,11 @@ async function dbSetUserBalance(username, balance) {
     return cleanVal;
 }
 
-async function dbCreateUser(username, password, balance = 500.00, role = 'user') {
+async function dbCreateUser(username, password, balance = 500.00, role = 'user', referredBy = '') {
     const cleanUser = String(username || '').trim().toLowerCase();
+    const cleanRef = String(referredBy || '').trim().toLowerCase();
     let cleanBal = Number(balance);
-    if (isNaN(cleanBal) || cleanBal < 0) cleanBal = 500.00;
-    if (cleanBal >= 100000) cleanBal = cleanBal / 1000;
+    if (!Number.isFinite(cleanBal) || cleanBal < 0) cleanBal = 500.00;
     cleanBal = Number(cleanBal.toFixed(2));
 
     let createdUser = null;
@@ -300,6 +527,11 @@ async function dbCreateUser(username, password, balance = 500.00, role = 'user')
                 role: role,
                 isBanned: false,
                 bannedReason: '',
+                lastCheckinDate: '',
+                checkinStreak: 0,
+                referredBy: cleanRef,
+                referralCount: 0,
+                referralEarnings: 0,
                 createdAt: new Date(),
                 lastLogin: new Date()
             });
@@ -318,6 +550,11 @@ async function dbCreateUser(username, password, balance = 500.00, role = 'user')
         role: role,
         isBanned: false,
         bannedReason: '',
+        lastCheckinDate: '',
+        checkinStreak: 0,
+        referredBy: cleanRef,
+        referralCount: 0,
+        referralEarnings: 0,
         createdAt: new Date().toISOString(),
         lastLogin: new Date().toISOString()
     };
@@ -329,6 +566,47 @@ async function dbCreateUser(username, password, balance = 500.00, role = 'user')
     return createdUser || newUser;
 }
 
+function getTodayVN(offsetDays = 0) {
+    const now = new Date(Date.now() + 7 * 60 * 60 * 1000 + offsetDays * 86400000);
+    return now.toISOString().slice(0, 10);
+}
+
+async function dbRewardReferrer(referrerUsername, amount = 50.00) {
+    const cleanRef = String(referrerUsername || '').trim().toLowerCase();
+    if (!cleanRef) return false;
+    const refUser = await dbFindUser(cleanRef);
+    if (!refUser || refUser.isBanned) return false;
+
+    const curBal = await dbGetUserBalance(cleanRef);
+    const newBal = Number((curBal + amount).toFixed(2));
+    await dbSetUserBalance(cleanRef, newBal);
+
+    if (isMongoConnected) {
+        try {
+            await User.findOneAndUpdate(
+                { username: cleanRef },
+                { $inc: { referralCount: 1, referralEarnings: amount } }
+            );
+        } catch (e) {
+            console.error('[MongoDB Referral Update Error]', e.message);
+        }
+    }
+
+    const data = loadLocalData();
+    if (data.admin && data.admin.username === cleanRef) {
+        data.admin.referralCount = (data.admin.referralCount || 0) + 1;
+        data.admin.referralEarnings = Number(((data.admin.referralEarnings || 0) + amount).toFixed(2));
+        saveLocalData(data);
+    } else if (data.users && data.users[cleanRef]) {
+        data.users[cleanRef].referralCount = (data.users[cleanRef].referralCount || 0) + 1;
+        data.users[cleanRef].referralEarnings = Number(((data.users[cleanRef].referralEarnings || 0) + amount).toFixed(2));
+        saveLocalData(data);
+    }
+
+    console.log(`[Referral] 🎉 [${cleanRef}] nhận thưởng mời bạn +${amount} (${(amount * 1000).toLocaleString('vi-VN')} đ)`);
+    return true;
+}
+
 async function dbGetAllUsers() {
     if (isMongoConnected) {
         try {
@@ -337,6 +615,13 @@ async function dbGetAllUsers() {
                 username: d.username,
                 balance: d.balance,
                 role: d.role,
+                vipLevel: computeEffectiveVip(d),
+                manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(d.vipLevel) || 0))),
+                avatar: d.avatar || '',
+                equippedFrame: d.equippedFrame || 'none',
+                unlockedFrames: Array.isArray(d.unlockedFrames) ? d.unlockedFrames : [],
+                equippedCardSkin: d.equippedCardSkin || 'classic_red',
+                unlockedCardSkins: Array.isArray(d.unlockedCardSkins) ? d.unlockedCardSkins : [],
                 isBanned: Boolean(d.isBanned),
                 bannedReason: d.bannedReason || '',
                 bannedAt: d.bannedAt,
@@ -353,12 +638,181 @@ async function dbGetAllUsers() {
         username: u.username,
         balance: u.balance,
         role: u.role,
+        vipLevel: computeEffectiveVip(u),
+        manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.vipLevel) || 0))),
+        avatar: u.avatar || '',
+        equippedFrame: u.equippedFrame || 'none',
+        unlockedFrames: Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [],
+        equippedCardSkin: u.equippedCardSkin || 'classic_red',
+        unlockedCardSkins: Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [],
         isBanned: Boolean(u.isBanned),
         bannedReason: u.bannedReason || '',
         bannedAt: u.bannedAt,
         createdAt: u.createdAt,
         lastLogin: u.lastLogin
     }));
+}
+
+async function dbUpdateUserProfile(username, { avatar, equippedFrame, equippedCardSkin }) {
+    const cleanUser = String(username || '').trim().toLowerCase();
+    const user = await dbFindUser(cleanUser);
+    if (!user) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
+
+    const updateObj = {};
+    if (typeof avatar === 'string') {
+        if (avatar === '' || /^preset:[a-z0-9_-]{1,24}$/i.test(avatar)) {
+            updateObj.avatar = avatar;
+        } else if (/^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar)) {
+            if (avatar.length > 380000) {
+                return { ok: false, msg: 'Ảnh đại diện quá lớn (tối đa ~280KB)!' };
+            }
+            updateObj.avatar = avatar;
+        } else {
+            return { ok: false, msg: 'Định dạng ảnh đại diện không hợp lệ!' };
+        }
+    }
+
+    if (typeof equippedFrame === 'string') {
+        const fid = equippedFrame.trim();
+        if (!userOwnsFrame(user, fid)) {
+            return { ok: false, msg: 'Bạn chưa mở khóa khung này!' };
+        }
+        updateObj.equippedFrame = fid;
+    }
+
+    if (typeof equippedCardSkin === 'string') {
+        const sid = equippedCardSkin.trim();
+        if (!userOwnsCardSkin(user, sid)) {
+            return { ok: false, msg: 'Bạn chưa mở khóa skin bộ bài này!' };
+        }
+        updateObj.equippedCardSkin = sid;
+    }
+
+    if (isMongoConnected) {
+        try {
+            await User.findOneAndUpdate({ username: cleanUser }, { $set: updateObj });
+        } catch (e) {
+            console.error('[MongoDB UpdateProfile Error]', e.message);
+        }
+    }
+
+    const data = loadLocalData();
+    if (cleanUser === 'admin' && data.admin) {
+        Object.assign(data.admin, updateObj);
+        saveLocalData(data);
+    } else if (data.users && data.users[cleanUser]) {
+        Object.assign(data.users[cleanUser], updateObj);
+        saveLocalData(data);
+    }
+
+    const updated = await dbFindUser(cleanUser);
+    return { ok: true, user: formatPublicUser(updated) };
+}
+
+async function dbSetUserVip(username, vipLevel) {
+    const cleanUser = String(username || '').trim().toLowerCase();
+    if (!cleanUser) return { ok: false, msg: 'Thiếu tên tài khoản!' };
+    const lvl = Math.min(10, Math.max(0, Math.floor(Number(vipLevel) || 0)));
+
+    if (isMongoConnected) {
+        try {
+            await User.findOneAndUpdate({ username: cleanUser }, { $set: { vipLevel: lvl } });
+        } catch (e) {
+            console.error('[MongoDB SetVip Error]', e.message);
+        }
+    }
+
+    const data = loadLocalData();
+    if (cleanUser === 'admin' && data.admin) {
+        data.admin.vipLevel = lvl;
+        saveLocalData(data);
+    } else if (data.users && data.users[cleanUser]) {
+        data.users[cleanUser].vipLevel = lvl;
+        saveLocalData(data);
+    } else {
+        return { ok: false, msg: 'Không tìm thấy tài khoản!' };
+    }
+
+    const updated = await dbFindUser(cleanUser);
+    return { ok: true, username: cleanUser, vipLevel: computeEffectiveVip(updated), manualVipLevel: lvl };
+}
+
+async function dbUpdateUserFrames(username, frameId, action = 'grant') {
+    const cleanUser = String(username || '').trim().toLowerCase();
+    const fid = String(frameId || '').trim();
+    if (!cleanUser || !fid) return { ok: false, msg: 'Thiếu thông tin người chơi hoặc khung!' };
+
+    const exists = getAllFrames().some(f => f.id === fid);
+    if (!exists) return { ok: false, msg: 'Khung không tồn tại!' };
+
+    const data = loadLocalData();
+    const target = cleanUser === 'admin' ? data.admin : (data.users && data.users[cleanUser]);
+    if (!target) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
+
+    const cur = new Set(Array.isArray(target.unlockedFrames) ? target.unlockedFrames : []);
+    if (action === 'revoke') {
+        cur.delete(fid);
+        if (target.equippedFrame === fid) target.equippedFrame = 'none';
+    } else {
+        cur.add(fid);
+    }
+    target.unlockedFrames = Array.from(cur);
+    saveLocalData(data);
+
+    if (isMongoConnected) {
+        try {
+            const mongoUpdate = action === 'revoke'
+                ? { $pull: { unlockedFrames: fid } }
+                : { $addToSet: { unlockedFrames: fid } };
+            await User.findOneAndUpdate({ username: cleanUser }, mongoUpdate);
+            if (action === 'revoke' && target.equippedFrame === 'none') {
+                await User.findOneAndUpdate({ username: cleanUser, equippedFrame: fid }, { $set: { equippedFrame: 'none' } });
+            }
+        } catch (e) {
+            console.error('[MongoDB UpdateFrames Error]', e.message);
+        }
+    }
+
+    return { ok: true, username: cleanUser, frameId: fid, action, unlockedFrames: target.unlockedFrames };
+}
+
+async function dbUpdateUserCardSkins(username, skinId, action = 'grant') {
+    const cleanUser = String(username || '').trim().toLowerCase();
+    const sid = String(skinId || '').trim();
+    if (!cleanUser || !sid) return { ok: false, msg: 'Thiếu thông tin người chơi hoặc skin bài!' };
+
+    const exists = CardSkinCatalog.SKINS.some(s => s.id === sid);
+    if (!exists) return { ok: false, msg: 'Skin bộ bài không tồn tại!' };
+
+    const data = loadLocalData();
+    const target = cleanUser === 'admin' ? data.admin : (data.users && data.users[cleanUser]);
+    if (!target) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
+
+    const cur = new Set(Array.isArray(target.unlockedCardSkins) ? target.unlockedCardSkins : []);
+    if (action === 'revoke') {
+        cur.delete(sid);
+        if (target.equippedCardSkin === sid) target.equippedCardSkin = 'classic_red';
+    } else {
+        cur.add(sid);
+    }
+    target.unlockedCardSkins = Array.from(cur);
+    saveLocalData(data);
+
+    if (isMongoConnected) {
+        try {
+            const mongoUpdate = action === 'revoke'
+                ? { $pull: { unlockedCardSkins: sid } }
+                : { $addToSet: { unlockedCardSkins: sid } };
+            await User.findOneAndUpdate({ username: cleanUser }, mongoUpdate);
+            if (action === 'revoke' && target.equippedCardSkin === 'classic_red') {
+                await User.findOneAndUpdate({ username: cleanUser, equippedCardSkin: sid }, { $set: { equippedCardSkin: 'classic_red' } });
+            }
+        } catch (e) {
+            console.error('[MongoDB UpdateCardSkins Error]', e.message);
+        }
+    }
+
+    return { ok: true, username: cleanUser, skinId: sid, action, unlockedCardSkins: target.unlockedCardSkins };
 }
 
 // Khóa hoặc mở khóa tài khoản
@@ -427,7 +881,10 @@ async function dbGetLeaderboard(limit = 20) {
         rank: index + 1,
         username: u.username,
         balance: Number((u.balance || 0).toFixed(2)),
-        balanceVND: (Math.max(0, u.balance || 0) * 1000).toLocaleString('vi-VN') + ' đ'
+        balanceVND: (Math.max(0, u.balance || 0) * 1000).toLocaleString('vi-VN') + ' đ',
+        vipLevel: computeEffectiveVip(u),
+        avatar: u.avatar || '',
+        equippedFrame: u.equippedFrame || 'none'
     }));
 }
 
@@ -585,9 +1042,15 @@ async function dbRedeemGiftCode(codeStr, username) {
         return { ok: false, msg: '⚠️ Bạn đã từng nhập mã Giftcode này rồi! Mỗi tài khoản chỉ được nhập 1 lần.' };
     }
 
-    // Cộng thưởng vào tài khoản
-    const reward = Number(codeDoc.reward) || 0;
-    const rewardVND = codeDoc.rewardVND || ((reward * 1000).toLocaleString('vi-VN') + ' đ');
+    // Cộng thưởng vào tài khoản (áp dụng thưởng thêm VIP 1-10: +1% đến +10%)
+    const baseReward = Number(codeDoc.reward) || 0;
+    const vipLevel = computeEffectiveVip(user);
+    const bonusPct = vipLevel; // VIP 1 -> +1% ... VIP 10 -> +10%
+    const vipBonus = Number((baseReward * (bonusPct / 100)).toFixed(2));
+    const reward = Number((baseReward + vipBonus).toFixed(2));
+    const rewardVND = (reward * 1000).toLocaleString('vi-VN') + ' đ';
+    const baseVND = (baseReward * 1000).toLocaleString('vi-VN') + ' đ';
+    const bonusVND = (vipBonus * 1000).toLocaleString('vi-VN') + ' đ';
     const curBalance = await dbGetUserBalance(cleanUser);
     const newBalance = Number((curBalance + reward).toFixed(2));
     await dbSetUserBalance(cleanUser, newBalance);
@@ -615,15 +1078,23 @@ async function dbRedeemGiftCode(codeStr, username) {
         saveLocalGiftCodes(local);
     }
 
-    console.log(`[GiftCode Redeemed] Người chơi [${cleanUser}] nhập [${cleanCode}] thành công | +${rewardVND} | Số dư mới: ${newBalance}`);
+    const msg = vipLevel > 0
+        ? `🎉 Nhập mã [${cleanCode}] thành công! Nhận ${baseVND} + ${bonusVND} (thưởng VIP ${vipLevel} +${bonusPct}%) = +${rewardVND}!`
+        : `🎉 Nhập mã [${cleanCode}] thành công! Bạn nhận được +${rewardVND} vào ví!`;
+
+    console.log(`[GiftCode Redeemed] [${cleanUser}] (VIP ${vipLevel}) nhập [${cleanCode}] | Gốc: ${baseReward} + VIP: ${vipBonus} = ${reward} | Số dư mới: ${newBalance}`);
     return {
         ok: true,
         code: cleanCode,
+        baseReward,
+        vipLevel,
+        bonusPct,
+        vipBonus,
         reward,
         rewardVND,
         newBalance,
         newBalanceVND: (newBalance * 1000).toLocaleString('vi-VN') + ' đ',
-        msg: `🎉 Nhập mã [${cleanCode}] thành công! Bạn nhận được +${rewardVND} vào ví!`
+        msg
     };
 }
 
@@ -663,7 +1134,7 @@ function getSessionUser(req) {
 // -------------------------------------------------------------
 app.post('/api/auth/register', express.json(), async (req, res) => {
     try {
-        const { username, password } = req.body || {};
+        const { username, password, ref } = req.body || {};
         if (!username || !password || typeof username !== 'string' || typeof password !== 'string') {
             return res.status(400).json({ ok: false, msg: 'Vui lòng nhập tài khoản và mật khẩu hợp lệ!' });
         }
@@ -680,11 +1151,26 @@ app.post('/api/auth/register', express.json(), async (req, res) => {
             return res.status(400).json({ ok: false, msg: 'Tên tài khoản đã tồn tại trên hệ thống!' });
         }
 
+        // Kiểm tra mã người giới thiệu (Referral)
+        let validRef = '';
+        if (ref && typeof ref === 'string') {
+            const cleanRef = ref.trim().toLowerCase();
+            if (cleanRef && cleanRef !== cleanUser) {
+                const refDoc = await dbFindUser(cleanRef);
+                if (refDoc && !refDoc.isBanned) {
+                    validRef = cleanRef;
+                }
+            }
+        }
+
         // Số dư ban đầu 0.00 VNĐ - Người chơi nhập Giftcode từ Admin để nhận thưởng
-        const newUser = await dbCreateUser(cleanUser, password, 0.00, 'user');
+        const newUser = await dbCreateUser(cleanUser, password, 0.00, 'user', validRef);
+        if (validRef) {
+            await dbRewardReferrer(validRef, 50.00);
+        }
         const token = createSession(newUser);
 
-        console.log(`[Auth Register] Đăng ký thành công tài khoản [${cleanUser}] | Số dư ban đầu: 0 VNĐ (Nhận thưởng qua Giftcode)`);
+        console.log(`[Auth Register] Đăng ký thành công tài khoản [${cleanUser}] | Số dư ban đầu: 0 VNĐ${validRef ? ' | Giới thiệu bởi: ' + validRef : ''}`);
         res.json({
             ok: true,
             token,
@@ -729,7 +1215,7 @@ app.post('/api/auth/login', express.json(), async (req, res) => {
         res.json({
             ok: true,
             token,
-            user: { username: user.username, balance: user.balance, role: user.role }
+            user: formatPublicUser(user)
         });
     } catch (err) {
         console.error('[Login Error]', err.message);
@@ -755,7 +1241,7 @@ app.get('/api/auth/me', async (req, res) => {
     }
     res.json({
         ok: true,
-        user: { username: user.username, balance: user.balance, role: user.role }
+        user: formatPublicUser(user)
     });
 });
 
@@ -855,12 +1341,10 @@ app.post('/api/admin/user/balance', express.json(), async (req, res) => {
     targetUsername = targetUsername.trim().toLowerCase();
 
     let cur = await dbGetUserBalance(targetUsername);
-    if (typeof balance === 'number') {
-        if (balance >= 100000) balance = balance / 1000;
+    if (typeof balance === 'number' && Number.isFinite(balance)) {
         cur = balance;
     }
-    if (typeof add === 'number') {
-        if (add >= 100000) add = add / 1000;
+    if (typeof add === 'number' && Number.isFinite(add)) {
         cur += add;
     }
 
@@ -920,6 +1404,407 @@ app.get('/api/leaderboard', async (req, res) => {
     } catch (err) {
         console.error('[Leaderboard Error]', err.message);
         res.status(500).json({ ok: false, msg: 'Lỗi tải bảng xếp hạng: ' + err.message });
+    }
+});
+
+// -------------------------------------------------------------
+// 4.2. API VIP, HỒ SƠ CÁ NHÂN, KHUNG ĐỘC QUYỀN, SỰ KIỆN, GIẢI ĐẤU & THÔNG BÁO
+// -------------------------------------------------------------
+app.get('/api/portal/public', async (req, res) => {
+    try {
+        const portal = loadPortalData();
+        const allUsers = await dbGetAllUsers();
+        const userMap = {};
+        for (const u of allUsers) userMap[u.username] = u;
+
+        const tournaments = (portal.tournaments || []).map(t => {
+            const pNames = Array.isArray(t.participants) ? t.participants : [];
+            const topParticipants = pNames
+                .map(name => userMap[name])
+                .filter(Boolean)
+                .sort((a, b) => (b.balance || 0) - (a.balance || 0))
+                .slice(0, 5)
+                .map((u, idx) => ({
+                    rank: idx + 1,
+                    username: u.username,
+                    balanceVND: (Math.max(0, u.balance || 0) * 1000).toLocaleString('vi-VN') + ' đ',
+                    vipLevel: u.vipLevel || 0,
+                    avatar: u.avatar || '',
+                    equippedFrame: u.equippedFrame || 'none'
+                }));
+            return {
+                id: t.id,
+                title: t.title,
+                prizePool: t.prizePool,
+                featuredGame: t.featuredGame,
+                endDate: t.endDate,
+                status: t.status || 'live',
+                participantCount: pNames.length,
+                participants: pNames,
+                topParticipants
+            };
+        });
+
+        res.json({
+            ok: true,
+            announcements: (portal.announcements || []).filter(a => a.isActive !== false),
+            events: (portal.events || []).filter(e => e.isActive !== false),
+            tournaments,
+            frames: getAllFrames(),
+            cardSkins: CardSkinCatalog.SKINS,
+            rarityMeta: RARITY_META,
+            vipThresholds: VIP_THRESHOLDS
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: err.message });
+    }
+});
+
+app.post('/api/user/profile', express.json({ limit: '600kb' }), async (req, res) => {
+    const session = getSessionUser(req);
+    if (!session) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập!' });
+    const result = await dbUpdateUserProfile(session.username, req.body || {});
+    if (!result.ok) return res.status(400).json(result);
+    res.json(result);
+});
+
+app.post('/api/tournaments/:id/join', express.json(), async (req, res) => {
+    const session = getSessionUser(req);
+    if (!session) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để tham gia giải đấu!' });
+    const portal = loadPortalData();
+    const tr = (portal.tournaments || []).find(t => t.id === req.params.id);
+    if (!tr) return res.status(404).json({ ok: false, msg: 'Không tìm thấy giải đấu!' });
+    if (tr.status === 'ended') return res.status(400).json({ ok: false, msg: 'Giải đấu này đã kết thúc!' });
+    if (!Array.isArray(tr.participants)) tr.participants = [];
+    if (!tr.participants.includes(session.username)) {
+        tr.participants.push(session.username);
+        savePortalData(portal);
+    }
+    res.json({ ok: true, msg: `🏆 Đã ghi danh thành công vào [${tr.title}]!`, participantCount: tr.participants.length });
+});
+
+function requireAdmin(req, res) {
+    const session = getSessionUser(req);
+    if (!session || session.role !== 'admin') {
+        res.status(403).json({ ok: false, msg: 'Chỉ Admin mới có quyền truy cập!' });
+        return null;
+    }
+    return session;
+}
+
+app.get('/api/admin/portal', (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const portal = loadPortalData();
+    res.json({ ok: true, ...portal, defaultFrames: DEFAULT_FRAMES, allFrames: getAllFrames(), cardSkins: CardSkinCatalog.SKINS, rarityMeta: RARITY_META, vipThresholds: VIP_THRESHOLDS });
+});
+
+app.post('/api/admin/user/vip', express.json(), async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { username, vipLevel } = req.body || {};
+    const r = await dbSetUserVip(username, vipLevel);
+    if (!r.ok) return res.status(400).json(r);
+    res.json(r);
+});
+
+app.post('/api/admin/user/frame', express.json(), async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { username, frameId, action } = req.body || {};
+    const r = await dbUpdateUserFrames(username, frameId, action || 'grant');
+    if (!r.ok) return res.status(400).json(r);
+    res.json(r);
+});
+
+app.post('/api/admin/user/card-skin', express.json(), async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { username, skinId, action } = req.body || {};
+    const r = await dbUpdateUserCardSkins(username, skinId, action || 'grant');
+    if (!r.ok) return res.status(400).json(r);
+    res.json(r);
+});
+
+// Admin Announcements
+app.post('/api/admin/announcement/create', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { title, content, isPopup } = req.body || {};
+    if (!content || !String(content).trim()) return res.status(400).json({ ok: false, msg: 'Vui lòng nhập nội dung thông báo!' });
+    const portal = loadPortalData();
+    const item = {
+        id: 'ann_' + Date.now(),
+        title: String(title || 'Thông Báo Server').trim(),
+        content: String(content).trim(),
+        isPopup: Boolean(isPopup),
+        isActive: true,
+        createdAt: new Date().toISOString()
+    };
+    portal.announcements.unshift(item);
+    savePortalData(portal);
+    res.json({ ok: true, announcement: item });
+});
+
+app.post('/api/admin/announcement/toggle', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id } = req.body || {};
+    const portal = loadPortalData();
+    const item = portal.announcements.find(a => a.id === id);
+    if (!item) return res.status(404).json({ ok: false, msg: 'Không tìm thấy thông báo!' });
+    item.isActive = !item.isActive;
+    savePortalData(portal);
+    res.json({ ok: true, announcement: item });
+});
+
+app.post('/api/admin/announcement/delete', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id } = req.body || {};
+    const portal = loadPortalData();
+    portal.announcements = portal.announcements.filter(a => a.id !== id);
+    savePortalData(portal);
+    res.json({ ok: true });
+});
+
+// Admin Events
+app.post('/api/admin/event/create', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { title, reward, tag, endDate, description } = req.body || {};
+    if (!title || !String(title).trim()) return res.status(400).json({ ok: false, msg: 'Vui lòng nhập tên sự kiện!' });
+    const portal = loadPortalData();
+    const item = {
+        id: 'ev_' + Date.now(),
+        title: String(title).trim(),
+        reward: String(reward || 'Phần thưởng hấp dẫn').trim(),
+        tag: String(tag || 'HOT').trim().toUpperCase(),
+        endDate: String(endDate || '').trim(),
+        description: String(description || '').trim(),
+        isActive: true,
+        createdAt: new Date().toISOString()
+    };
+    portal.events.unshift(item);
+    savePortalData(portal);
+    res.json({ ok: true, event: item });
+});
+
+app.post('/api/admin/event/toggle', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id } = req.body || {};
+    const portal = loadPortalData();
+    const item = portal.events.find(e => e.id === id);
+    if (!item) return res.status(404).json({ ok: false, msg: 'Không tìm thấy sự kiện!' });
+    item.isActive = !item.isActive;
+    savePortalData(portal);
+    res.json({ ok: true, event: item });
+});
+
+app.post('/api/admin/event/delete', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id } = req.body || {};
+    const portal = loadPortalData();
+    portal.events = portal.events.filter(e => e.id !== id);
+    savePortalData(portal);
+    res.json({ ok: true });
+});
+
+// Admin Tournaments
+app.post('/api/admin/tournament/create', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { title, prizePool, featuredGame, endDate, status } = req.body || {};
+    if (!title || !String(title).trim()) return res.status(400).json({ ok: false, msg: 'Vui lòng nhập tên giải đấu!' });
+    const portal = loadPortalData();
+    const item = {
+        id: 'tr_' + Date.now(),
+        title: String(title).trim(),
+        prizePool: String(prizePool || '1.000.000 đ').trim(),
+        featuredGame: String(featuredGame || 'Tất cả Game').trim(),
+        endDate: String(endDate || '').trim(),
+        status: ['upcoming', 'live', 'ended'].includes(status) ? status : 'live',
+        participants: [],
+        createdAt: new Date().toISOString()
+    };
+    portal.tournaments.unshift(item);
+    savePortalData(portal);
+    res.json({ ok: true, tournament: item });
+});
+
+app.post('/api/admin/tournament/status', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id, status } = req.body || {};
+    if (!['upcoming', 'live', 'ended'].includes(status)) return res.status(400).json({ ok: false, msg: 'Trạng thái không hợp lệ!' });
+    const portal = loadPortalData();
+    const item = portal.tournaments.find(t => t.id === id);
+    if (!item) return res.status(404).json({ ok: false, msg: 'Không tìm thấy giải đấu!' });
+    item.status = status;
+    savePortalData(portal);
+    res.json({ ok: true, tournament: item });
+});
+
+app.post('/api/admin/tournament/delete', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id } = req.body || {};
+    const portal = loadPortalData();
+    portal.tournaments = portal.tournaments.filter(t => t.id !== id);
+    savePortalData(portal);
+    res.json({ ok: true });
+});
+
+// Admin Exclusive Frames
+app.post('/api/admin/frame/create', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { name, icon, color1, color2, rarity } = req.body || {};
+    if (!name || !String(name).trim()) return res.status(400).json({ ok: false, msg: 'Vui lòng nhập tên khung!' });
+    const safeColor = c => /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#f59e0b';
+    const safeRarity = RARITY_META[rarity] ? rarity : 'special';
+    const portal = loadPortalData();
+    const item = {
+        id: 'custom_' + Date.now(),
+        name: String(name).trim(),
+        icon: String(icon || '✨').trim().slice(0, 4),
+        rarity: safeRarity,
+        minVip: 99,
+        exclusive: true,
+        custom: true,
+        colors: [safeColor(color1), safeColor(color2 || '#ef4444')],
+        createdAt: new Date().toISOString()
+    };
+    portal.customFrames.unshift(item);
+    savePortalData(portal);
+    res.json({ ok: true, frame: item });
+});
+
+app.post('/api/admin/frame/delete', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { id } = req.body || {};
+    const portal = loadPortalData();
+    portal.customFrames = (portal.customFrames || []).filter(f => f.id !== id);
+    savePortalData(portal);
+    res.json({ ok: true });
+});
+
+// -------------------------------------------------------------
+// 4.4. API ĐIỂM DANH HOÀN TRẢ HÀNG NGÀY & MỜI BẠN BÈ (REFERRAL)
+// -------------------------------------------------------------
+app.get('/api/referral/info', async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const targetUser = (session && session.username) || (req.query.user ? String(req.query.user).trim().toLowerCase() : '');
+        if (!targetUser) {
+            return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để xem thông tin giới thiệu!' });
+        }
+        const user = await dbFindUser(targetUser);
+        if (!user) {
+            return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+        }
+        const count = Number(user.referralCount || 0);
+        const earnings = Number((user.referralEarnings || 0).toFixed(2));
+        res.json({
+            ok: true,
+            username: user.username,
+            referralCount: count,
+            referralEarnings: earnings,
+            referralEarningsVND: (earnings * 1000).toLocaleString('vi-VN') + ' đ',
+            rewardPerInviteVND: '50.000 đ'
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi tải thông tin giới thiệu: ' + err.message });
+    }
+});
+
+app.get('/api/checkin/status', async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const targetUser = (session && session.username) || (req.query.user ? String(req.query.user).trim().toLowerCase() : '');
+        if (!targetUser) {
+            return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập!' });
+        }
+        const user = await dbFindUser(targetUser);
+        if (!user) {
+            return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+        }
+        const today = getTodayVN(0);
+        const yesterday = getTodayVN(-1);
+        const claimedToday = user.lastCheckinDate === today;
+        let streak = Number(user.checkinStreak || 0);
+        if (!claimedToday && user.lastCheckinDate && user.lastCheckinDate !== yesterday) {
+            streak = 0;
+        }
+        const nextStreak = claimedToday ? streak : streak + 1;
+        const nextReward = 20 + Math.min(Math.max(nextStreak - 1, 0), 6) * 5;
+        res.json({
+            ok: true,
+            claimedToday,
+            streak,
+            nextReward,
+            nextRewardVND: (nextReward * 1000).toLocaleString('vi-VN') + ' đ',
+            today
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi tải trạng thái điểm danh: ' + err.message });
+    }
+});
+
+app.post('/api/checkin/claim', express.json(), async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const targetUser = (session && session.username) || (req.body && req.body.username ? String(req.body.username).trim().toLowerCase() : '');
+        if (!targetUser) {
+            return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để nhận thưởng Hoàn Trả / Điểm Danh!' });
+        }
+        const user = await dbFindUser(targetUser);
+        if (!user) {
+            return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+        }
+        if (user.isBanned) {
+            return res.status(403).json({ ok: false, msg: '🚫 Tài khoản của bạn đã bị khóa!' });
+        }
+
+        const today = getTodayVN(0);
+        const yesterday = getTodayVN(-1);
+        if (user.lastCheckinDate === today) {
+            return res.status(400).json({ ok: false, msg: '⚠️ Hôm nay bạn đã nhận quà Điểm Danh / Hoàn Trả rồi! Hãy quay lại vào ngày mai.' });
+        }
+
+        let newStreak = 1;
+        if (user.lastCheckinDate === yesterday) {
+            newStreak = Number(user.checkinStreak || 0) + 1;
+        }
+        const reward = 20 + Math.min(Math.max(newStreak - 1, 0), 6) * 5;
+        const rewardVND = (reward * 1000).toLocaleString('vi-VN') + ' đ';
+
+        const curBal = await dbGetUserBalance(targetUser);
+        const newBalance = Number((curBal + reward).toFixed(2));
+        await dbSetUserBalance(targetUser, newBalance);
+
+        if (isMongoConnected) {
+            try {
+                await User.findOneAndUpdate(
+                    { username: targetUser },
+                    { lastCheckinDate: today, checkinStreak: newStreak }
+                );
+            } catch (e) {
+                console.error('[MongoDB Checkin Error]', e.message);
+            }
+        }
+
+        const data = loadLocalData();
+        if (data.admin && data.admin.username === targetUser) {
+            data.admin.lastCheckinDate = today;
+            data.admin.checkinStreak = newStreak;
+            saveLocalData(data);
+        } else if (data.users && data.users[targetUser]) {
+            data.users[targetUser].lastCheckinDate = today;
+            data.users[targetUser].checkinStreak = newStreak;
+            saveLocalData(data);
+        }
+
+        console.log(`[Checkin] ✅ [${targetUser}] nhận Hoàn Trả ngày ${newStreak}: +${rewardVND} => Số dư: ${newBalance}`);
+        res.json({
+            ok: true,
+            reward,
+            rewardVND,
+            newBalance,
+            newBalanceVND: (newBalance * 1000).toLocaleString('vi-VN') + ' đ',
+            streak: newStreak,
+            msg: `🎉 Điểm danh / Hoàn trả Ngày ${newStreak} thành công! Bạn nhận được +${rewardVND} vào ví!`
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi nhận thưởng điểm danh: ' + err.message });
     }
 });
 
@@ -1059,13 +1944,15 @@ app.use('/falling_pickaxe', async (req, res) => {
 
     try {
         const targetUrl = 'https://geo-demo.pixmove-geo.vip/falling_pickaxe' + req.url;
+        const safeAllowHeaders = new Set(['user-agent', 'accept', 'accept-language', 'content-type', 'authorization', 'range', 'x-client-trace-id', 'x-app-trace-id', 'x-app-deployment']);
         const forwardHeaders = {};
         for (const [k, v] of Object.entries(req.headers)) {
             const lower = k.toLowerCase();
-            if (!['host', 'connection'].includes(lower)) {
-                forwardHeaders[k] = v;
+            if (safeAllowHeaders.has(lower)) {
+                forwardHeaders[lower] = v;
             }
         }
+        forwardHeaders['accept-encoding'] = 'gzip, deflate';
         forwardHeaders['referer'] = 'https://geo-demo.pixmove-geo.vip/falling_pickaxe/';
         forwardHeaders['origin'] = 'https://geo-demo.pixmove-geo.vip';
 
@@ -1075,7 +1962,7 @@ app.use('/falling_pickaxe', async (req, res) => {
             responseType: 'arraybuffer',
             headers: forwardHeaders,
             validateStatus: () => true,
-            timeout: 15000
+            timeout: 30000
         });
 
         res.setHeader('Access-Control-Allow-Origin', '*');
@@ -1231,18 +2118,185 @@ app.get('/game/aviamasters2', async (req, res) => {
 });
 
 // -------------------------------------------------------------
-// 7. ROUTE GAME VÒNG QUAY MAY MẮN PG SOFT (SLOT 135)
+// 6b. ROUTE HỆ THỐNG GAME BGAMING ĐA THỂ LOẠI (ĐỒNG BỘ VÍ)
+// -------------------------------------------------------------
+const BGAMING_GAMES = {
+    FishingClub: { name: '🎣 Câu Cá Hoàng Kim', badge: 'BẮN CÁ' },
+    SpaceXY: { name: '🚀 Tàu Vũ Trụ XY', badge: 'CRASH' },
+    Aviamasters: { name: '✈️ Aviamasters', badge: 'CRASH' },
+    Plinko2: { name: '🟢 Plinko 2', badge: 'ARCADE' },
+    MinesweeperXY: { name: '💣 Dò Mìn XY', badge: 'ARCADE' },
+    HeadsTailsXY: { name: '🪙 Sấp Ngửa XY', badge: 'ARCADE' },
+    ScratchDice: { name: '🎟️ Cào Xí Ngầu', badge: 'ARCADE' },
+    EuropeanRoulette: { name: '🎡 Roulette Châu Âu', badge: 'CASINO' },
+    RocketDiceXY: { name: '🎲 Xúc Xắc Tên Lửa', badge: 'CASINO' },
+    MultihandBlackjack: { name: '🃏 Blackjack Đa Tay', badge: 'GAME BÀI' }
+};
+
+app.get('/game/bgaming/:slug', async (req, res) => {
+    try {
+        const slug = req.params.slug;
+        const info = BGAMING_GAMES[slug];
+        if (!info) {
+            return res.status(404).send('Game BGaming không tồn tại: ' + slug);
+        }
+
+        const session = getSessionUser(req);
+        const username = req.query.user || (session ? session.username : 'demo1');
+
+        const userDoc = await dbFindUser(username);
+        if (userDoc && userDoc.isBanned) {
+            return res.status(403).send(renderBannedPage(username));
+        }
+
+        const balance = await dbGetUserBalance(username);
+        const playUrl = `https://demo.bgaming-network.com/play/${slug}/FUN?server=demo`;
+        const launchResp = await axios.get(playUrl, {
+            headers: { 'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36' },
+            maxRedirects: 5,
+            timeout: 12000,
+            validateStatus: () => true
+        });
+
+        const targetUrl = launchResp.request && launchResp.request.res && launchResp.request.res.responseUrl
+            ? launchResp.request.res.responseUrl
+            : `https://demo.bgaming-network.com/games/${slug}/FUN`;
+
+        let html = '';
+        if (typeof launchResp.data === 'string' && launchResp.data.includes('__OPTIONS__')) {
+            html = launchResp.data;
+        } else {
+            const gamePageResp = await axios.get(targetUrl, {
+                headers: { 'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0' },
+                timeout: 12000
+            });
+            html = gamePageResp.data;
+        }
+
+        const safeUser = JSON.stringify(username);
+        const safeName = JSON.stringify(info.name);
+        const safeBadge = JSON.stringify(info.badge);
+        const safeSlug = JSON.stringify(slug);
+        const injectTags = `
+        <script>
+        window.__GAME_USER__ = { username: ${safeUser}, balance: ${balance}, gameSlug: ${safeSlug}, gameName: ${safeName}, gameBadge: ${safeBadge} };
+        </script>
+        <script src="/bgaming-helper.js?v=${Date.now()}"></script>
+        <base href="https://demo.bgaming-network.com/games/${slug}/">
+        `;
+        html = html.replace('<head>', '<head>' + injectTags);
+
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.send(html);
+    } catch (err) {
+        console.error('[BGaming Error]', err.message);
+        res.status(500).send('Lỗi tải game BGaming: ' + err.message);
+    }
+});
+
+// -------------------------------------------------------------
+// 6B. ROUTE PRAGMATIC PLAY DEMO (DJ MÈO / DJ NEKO)
+// -------------------------------------------------------------
+const PRAGMATIC_GAMES = {
+    vs10djneko: { name: '🎧 DJ Mèo (DJ Neko)', badge: 'PRAGMATIC' }
+};
+
+app.get('/game/pragmatic/:symbol', async (req, res) => {
+    try {
+        const symbol = req.params.symbol;
+        const info = PRAGMATIC_GAMES[symbol];
+        if (!info) {
+            return res.status(404).send('Game Pragmatic không tồn tại: ' + symbol);
+        }
+
+        const session = getSessionUser(req);
+        const username = req.query.user || (session ? session.username : 'demo1');
+
+        const userDoc = await dbFindUser(username);
+        if (userDoc && userDoc.isBanned) {
+            return res.status(403).send(renderBannedPage(username));
+        }
+
+        const balance = await dbGetUserBalance(username);
+        const openUrl = `https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=${encodeURIComponent(symbol)}&websiteUrl=https%3A%2F%2Fdemogamesfree.pragmaticplay.net&jurisdiction=99&lobby_url=https%3A%2F%2Fwww.pragmaticplay.com%2Fen%2F&lang=VI&cur=VND`;
+        const launchResp = await axios.get(openUrl, {
+            headers: {
+                'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
+            },
+            maxRedirects: 5,
+            timeout: 12000,
+            validateStatus: () => true
+        });
+
+        let html = typeof launchResp.data === 'string' ? launchResp.data : String(launchResp.data || '');
+        const safeUser = JSON.stringify(username);
+        const safeName = JSON.stringify(info.name);
+        const safeSymbol = JSON.stringify(symbol);
+        const injectTags = `
+        <script>
+        window.__GAME_USER__ = { username: ${safeUser}, balance: ${balance}, gameSymbol: ${safeSymbol}, gameName: ${safeName} };
+        </script>
+        <script src="/pp-helper.js?v=${Date.now()}"></script>
+        <base href="https://demogamesfree.pragmaticplay.net/gs2c/">
+        `;
+        if (/<head[^>]*>/i.test(html)) {
+            html = html.replace(/<head[^>]*>/i, (m) => m + injectTags);
+        } else {
+            html = injectTags + html;
+        }
+
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.status(launchResp.status === 200 ? 200 : 200).send(html);
+    } catch (err) {
+        console.error('[Pragmatic Error]', err.message);
+        res.status(500).send('Lỗi tải game Pragmatic: ' + err.message);
+    }
+});
+
+// -------------------------------------------------------------
+// 7. ROUTE HỆ THỐNG GAME VÒNG QUAY PG SOFT (ĐA TRÒ CHƠI ĐỒNG BỘ VÍ)
 // -------------------------------------------------------------
 const GAME_QUERY = '?ot=ca7094186b309ee149c55c8822e7ecf2&l=vi&btt=2&ao=22wle%3Db26tvvy7y%3Dyki&or=11deletn%3Dar-opxz%3Dnzx&__hv=2fMEUCIQDF0iJq%2BNIQQsoh5fQlEkTmrEv4vgZV4bYuMaUcrzI0PwIgMDpsistP9y0FOI7VYtjdVPc17nZdpgfPM4LtReWZ9Es%3D&__sv=010501HSlD3JHtvMhHjGea7u3RdvQg6W6L5QG99dNPORhxcGY';
 
-app.get('/135/index.html', async (req, res) => {
+const PG_GAMES = {
+    '135': 'Quyết Chiến Giành Tiền Thưởng',
+    '87': 'Kho Báu Aztec',
+    '74': 'Đường Mạt Chược 2',
+    '65': 'Đường Mạt Chược',
+    '89': 'Neko May Mắn',
+    '1312883': 'Năm Mới Lộ Lộ Phát',
+    '126': 'Hổ May Mắn',
+    '98': 'Trâu May Mắn',
+    '1543462': 'Thỏ May Mắn',
+    '1695365': 'Rồng May Mắn',
+    '1738001': 'Gà Chạy Thoát',
+    '63': 'Rồng Hổ PG',
+    '71': 'Thần Tài Gõ Cửa',
+    '57': 'Ấp Trứng Rồng',
+    '67': 'Bóng Đá Thiếu Lâm',
+    '70': 'Kẹo Ngọt Bùng Nổ',
+    '104': 'Kẻ Cướp Mexico',
+    '124': 'Đấu Trường Sinh Tử',
+    '53': 'Chim Cánh Cụt Băng',
+    '130': 'Heo Vàng May Mắn',
+    '1420892': 'DJ Vàng Sôi Động (Rave Party)',
+    '117': 'Đêm Cocktail'
+};
+
+app.get('/:gameId/index.html', async (req, res, next) => {
+    const gameId = req.params.gameId;
+    if (!PG_GAMES[gameId]) {
+        return next();
+    }
+
     try {
         const targetUser = req.query.user ? req.query.user.trim().toLowerCase() : 'demo1';
         const token = req.query.token || '';
 
         // Tự động gắn đầy đủ query PG Soft nếu thiếu
         if (!req.originalUrl.includes('ot=')) {
-            return res.redirect(`/135/index.html${GAME_QUERY}&user=${encodeURIComponent(targetUser)}&token=${encodeURIComponent(token)}`);
+            return res.redirect(`/${gameId}/index.html${GAME_QUERY}&user=${encodeURIComponent(targetUser)}&token=${encodeURIComponent(token)}`);
         }
 
         // Kiểm tra tài khoản bị khóa
@@ -1252,11 +2306,13 @@ app.get('/135/index.html', async (req, res) => {
         }
 
         const userBal = await dbGetUserBalance(targetUser);
-        console.log(`[Vòng Quay 135] Khởi động game cho [${targetUser}] | Số dư: ${userBal}`);
+        const gameName = PG_GAMES[gameId];
+        console.log(`[PG Soft #${gameId} - ${gameName}] Khởi động đồng bộ ví cho [${targetUser}] | Số dư: ${userBal}`);
 
-        const targetUrl = 'https://m.pg-demo.com/135/index.html' + GAME_QUERY;
+        const targetUrl = `https://m.pg-demo.com/${gameId}/index.html` + GAME_QUERY;
         const response = await axios.get(targetUrl, {
-            headers: { 'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
+            headers: { 'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
+            timeout: 20000
         });
         let html = response.data;
 
@@ -1267,17 +2323,25 @@ app.get('/135/index.html', async (req, res) => {
 
         const injectTags = `
         <script>
-        window.__GAME_USER__ = { username: "${targetUser}", balance: ${userBal} };
+        window.__GAME_USER__ = { username: "${targetUser}", balance: ${userBal}, gameId: "${gameId}", gameName: "${gameName}" };
         ${testHelperContent}
         </script>
-        <script src="/test-helper.js"></script>
-        <base href="https://m.pg-demo.com/135/">
+        <base href="https://m.pg-demo.com/${gameId}/">
         `;
         html = html.replace('<head>', '<head>' + injectTags);
+        html = html.replace(/(<script[^>]*id=["']main-script["'][^>]*>)([\s\S]*?)(<\/script>)/i, (all, open, body, close) => {
+            const patchedBody = body.replace(/document\.location/g, 'window.__PG_FAKE_LOC__');
+            return `${open}with(window.__PG_SCOPE__||window){\n${patchedBody}\n}${close}`;
+        });
+        if (response.headers['date']) {
+            res.sendDate = false;
+            res.setHeader('Date', response.headers['date']);
+        }
+        res.setHeader('Access-Control-Expose-Headers', 'Date');
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
         res.send(html);
     } catch (err) {
-        console.error('[Slot 135 Error]', err.message);
+        console.error(`[PG Soft #${gameId} Error]`, err.message);
         res.status(500).send('Lỗi tải ứng dụng: ' + err.message);
     }
 });
@@ -1285,8 +2349,23 @@ app.get('/135/index.html', async (req, res) => {
 // -------------------------------------------------------------
 // 8. REVERSE PROXY & SIMULATION ENGINE CHO PG SOFT
 // -------------------------------------------------------------
-let cookieJar = {};
-let lastSessionToken = '';
+const cookieJars = {};
+const pgTokenMap = {};
+app.set('trust proxy', true);
+
+function pgSessionJar(key) {
+    if (!cookieJars[key]) {
+        const keys = Object.keys(cookieJars);
+        if (keys.length > 2000) {
+            keys.slice(0, 500).forEach(k => { delete cookieJars[k]; delete pgTokenMap[k]; });
+        }
+        cookieJars[key] = {};
+    }
+    return cookieJars[key];
+}
+
+const { registerCardRoomRoutes } = require('./card-rooms');
+registerCardRoomRoutes(app, { getSessionUser, dbFindUser, dbGetUserBalance, dbSetUserBalance, computeEffectiveVip });
 
 app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
     if (req.method === 'OPTIONS') {
@@ -1313,13 +2392,16 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
                 targetUrl = decodeURIComponent(encodedPart);
             }
         } else if (req.originalUrl.startsWith('/shared/')) {
-            targetUrl = 'http://static.pg-demo.com' + req.originalUrl;
+            targetUrl = 'https://static.pg-demo.com' + req.originalUrl;
         } else {
             targetUrl = 'https://m.pg-demo.com' + req.originalUrl;
         }
 
         if (targetUrl.includes('m.pg-demo.com/shared/')) {
-            targetUrl = targetUrl.replace('https://m.pg-demo.com/shared/', 'http://static.pg-demo.com/shared/').replace('http://m.pg-demo.com/shared/', 'http://static.pg-demo.com/shared/');
+            targetUrl = targetUrl.replace('https://m.pg-demo.com/shared/', 'https://static.pg-demo.com/shared/').replace('http://m.pg-demo.com/shared/', 'https://static.pg-demo.com/shared/');
+        }
+        if (targetUrl.startsWith('http://static.pg-demo.com/')) {
+            targetUrl = targetUrl.replace('http://static.pg-demo.com/', 'https://static.pg-demo.com/');
         }
 
         // Nhận diện người chơi từ referer query (?user=...)
@@ -1348,92 +2430,111 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
             }
         }
 
+        const safeAllowHeaders = new Set(['user-agent', 'accept', 'accept-language', 'content-type', 'authorization', 'range', 'x-client-trace-id', 'x-app-trace-id', 'x-app-deployment']);
         const forwardHeaders = {};
         for (const [k, v] of Object.entries(req.headers)) {
             const lower = k.toLowerCase();
-            if (!['host', 'content-length', 'connection'].includes(lower)) {
-                forwardHeaders[k] = v;
+            if (safeAllowHeaders.has(lower)) {
+                forwardHeaders[lower] = v;
             }
         }
-
+        forwardHeaders['accept-encoding'] = 'gzip, deflate';
         forwardHeaders['origin'] = 'https://m.pg-demo.com';
-        forwardHeaders['referer'] = 'https://m.pg-demo.com/135/index.html';
+        let refGameId = '135';
+        try {
+            const refMatch = (req.headers['referer'] || '').match(/\/(\d+)\/index\.html/);
+            if (refMatch && PG_GAMES[refMatch[1]]) refGameId = refMatch[1];
+        } catch (e) {}
+        forwardHeaders['referer'] = `https://m.pg-demo.com/${refGameId}/index.html`;
 
-        if (lastSessionToken && !forwardHeaders['authorization'] && !forwardHeaders['Authorization']) {
-            forwardHeaders['Authorization'] = `Bearer ${lastSessionToken}`;
-        }
+        const isPgApi = targetUrl.includes('/web-api/') || targetUrl.includes('/game-api/');
+        const sessionKey = `${requestUser}:${refGameId}:${req.ip || ''}:${(req.headers['user-agent'] || '').length}`;
+        const jar = pgSessionJar(sessionKey);
 
-        const cookieEntries = Object.entries(cookieJar);
-        if (cookieEntries.length > 0) {
-            const cookieStr = cookieEntries.map(([k, v]) => `${k}=${v}`).join('; ');
-            forwardHeaders['cookie'] = forwardHeaders['cookie'] ? (forwardHeaders['cookie'] + '; ' + cookieStr) : cookieStr;
+        if (isPgApi) {
+            const cookieEntries = Object.entries(jar);
+            if (cookieEntries.length > 0) {
+                const cookieStr = cookieEntries.map(([k, v]) => `${k}=${v}`).join('; ');
+                forwardHeaders['cookie'] = cookieStr;
+            }
+            if (!targetUrl.includes('verifySession') && pgTokenMap[sessionKey] && !forwardHeaders['authorization']) {
+                forwardHeaders['authorization'] = `Bearer ${pgTokenMap[sessionKey]}`;
+            }
         }
 
         const bodyData = ['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Buffer.isBuffer(req.body) && req.body.length > 0
             ? req.body
             : undefined;
 
-        let response = await axios({
-            method: req.method,
-            url: targetUrl,
-            data: bodyData,
-            responseType: 'arraybuffer',
-            headers: forwardHeaders,
-            validateStatus: () => true,
-            timeout: 12000
-        });
+        let finalBodyData = bodyData;
+        if (finalBodyData && targetUrl.includes('Resources/GetByResourcesTypeIds')) {
+            const bodyStr = finalBodyData.toString('utf8');
+            if (bodyStr.includes('du=')) {
+                finalBodyData = Buffer.from(bodyStr.replace(/du=[^&]*/g, 'du=https%3A%2F%2Fm.pg-demo.com'), 'utf8');
+            }
+        }
 
-        if (response.headers['set-cookie']) {
+        const maxAttempts = (isPgApi || req.method === 'GET') ? 3 : 1;
+        let response;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                response = await axios({
+                    method: req.method,
+                    url: targetUrl,
+                    data: finalBodyData,
+                    responseType: 'arraybuffer',
+                    headers: forwardHeaders,
+                    validateStatus: () => true,
+                    timeout: 30000
+                });
+                if (![502, 503, 504].includes(response.status) || attempt === maxAttempts) {
+                    break;
+                }
+            } catch (reqErr) {
+                const retryable = ['ECONNRESET', 'ETIMEDOUT', 'ECONNABORTED'].includes(reqErr.code);
+                if (!retryable || attempt === maxAttempts) {
+                    throw reqErr;
+                }
+            }
+            await new Promise(r => setTimeout(r, 300));
+        }
+
+        if (isPgApi) {
+            console.log(`[PG-API] ${req.method} ${targetUrl.split('?')[0]} -> ${response.status}`);
+        }
+        if (response.status >= 400) {
+            console.warn(`[PG-PROXY ${response.status}] ${targetUrl.slice(0, 140)}`);
+        }
+
+        if (isPgApi && response.headers['set-cookie']) {
             const list = Array.isArray(response.headers['set-cookie']) ? response.headers['set-cookie'] : [response.headers['set-cookie']];
             list.forEach(c => {
                 const part = c.split(';')[0];
                 const eq = part.indexOf('=');
                 if (eq !== -1) {
-                    cookieJar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
+                    jar[part.slice(0, eq).trim()] = part.slice(eq + 1).trim();
                 }
             });
         }
 
-        try {
-            const fullText = Buffer.from(response.data).toString('utf8');
-            if (fullText && fullText.trim().startsWith('{')) {
-                const json = JSON.parse(fullText);
-                if (json && json.dt && json.dt.tk) {
-                    lastSessionToken = json.dt.tk;
-                }
-            }
-        } catch (e) {}
-
-        // ĐỒNG BỘ HÓA SỐ DƯ TẠI GAME WALLET
-        if (targetUrl.includes('GameWallet/Get') || targetUrl.includes('GameWallet')) {
+        if (isPgApi && targetUrl.includes('verifySession')) {
             try {
-                const text = Buffer.from(response.data).toString('utf8');
-                if (text && text.trim().startsWith('{')) {
-                    const json = JSON.parse(text);
-                    if (json && json.dt && typeof json.dt === 'object') {
-                        const localBal = getCachedUserBalance(requestUser);
-
-                        json.dt.tb = localBal;
-                        json.dt.cb = localBal;
-                        if (json.dt.tbb !== undefined) json.dt.tbb = 0;
-                        if (json.dt.pb !== undefined) json.dt.pb = 0;
-
-                        const modifiedBuf = Buffer.from(JSON.stringify(json));
-                        res.setHeader('Content-Type', 'application/json; charset=utf-8');
-                        res.setHeader('Access-Control-Allow-Origin', '*');
-                        res.setHeader('Access-Control-Allow-Headers', '*');
-                        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-                        return res.status(200).send(modifiedBuf);
+                const fullText = Buffer.from(response.data).toString('utf8');
+                if (fullText && fullText.trim().startsWith('{')) {
+                    const json = JSON.parse(fullText);
+                    const realToken = (json && json.dt && json.dt.trd && json.dt.trd.at)
+                        ? json.dt.trd.at
+                        : (json && json.dt && json.dt.tk ? json.dt.tk : '');
+                    if (realToken) {
+                        pgTokenMap[sessionKey] = realToken;
                     }
                 }
-            } catch (err) {
-                console.error('[GameWallet Proxy Intercept Error]', err.message);
-            }
+            } catch (e) {}
         }
 
         // BƯỚC FALLBACK MOCK: Nếu GameInfo/Get bị 401
         if (response.status === 401 && targetUrl.includes('GameInfo/Get')) {
-            const curBal = getCachedUserBalance(requestUser);
+            const curBal = await dbGetUserBalance(requestUser);
             const mockGameInfo = {
                 "dt": {
                     "c": "VND",
@@ -1441,10 +2542,10 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
                     "ml": [1, 2, 3, 5, 10],
                     "csList": [0.05, 0.5, 2.5, 10.0],
                     "in": 0,
-                    "p": 135,
+                    "p": Number(refGameId),
                     "gci": {
-                        "p": 135,
-                        "sn": "Wild Bounty Showdown",
+                        "p": Number(refGameId),
+                        "sn": PG_GAMES[refGameId] || "Vòng Quay May Mắn",
                         "bm": 1,
                         "df": 0
                     },
@@ -1463,19 +2564,47 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
                 },
                 "err": null
             };
-            const mockBuf = Buffer.from(JSON.stringify(mockGameInfo));
-            res.setHeader('Content-Type', 'application/json');
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
             res.setHeader('Access-Control-Allow-Origin', '*');
             res.setHeader('Access-Control-Allow-Headers', '*');
             res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-            return res.status(200).send(mockBuf);
+            return res.status(200).send(Buffer.from(JSON.stringify(mockGameInfo)));
         }
 
+        const isPgJs = response.status === 200
+            && (
+                /m\.pg-demo\.com\/loader\//i.test(targetUrl)
+                || (/static\.pg-demo\.com\/shared\//i.test(targetUrl) && !targetUrl.includes('/shared/c03a2652ad/'))
+            )
+            && /\.(js|mjs)(\?|$)/i.test(targetUrl);
+        if (isPgJs) {
+            let jsText = Buffer.from(response.data).toString('utf8');
+            jsText = jsText.replace(/document\.location/g, 'window.__PG_FAKE_LOC__');
+            const isBootstrap = /\/loader\//i.test(targetUrl) || /\/shared\/984721902a\//i.test(targetUrl);
+            const scopeName = isBootstrap ? 'window.__PG_SCOPE__' : 'window.__PG_SCOPE_EVAL__';
+            const wrapped = `with(${scopeName}||window){\n${jsText}\n}`;
+            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            if (response.headers['date']) {
+                res.sendDate = false;
+                res.setHeader('Date', response.headers['date']);
+            }
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Access-Control-Allow-Headers', '*');
+            res.setHeader('Access-Control-Expose-Headers', 'Date');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+            return res.status(200).send(Buffer.from(wrapped, 'utf8'));
+        }
+
+        if (response.headers['date']) {
+            res.sendDate = false;
+            res.setHeader('Date', response.headers['date']);
+        }
         if (response.headers['content-type']) {
             res.setHeader('Content-Type', response.headers['content-type']);
         }
         res.setHeader('Access-Control-Allow-Origin', '*');
         res.setHeader('Access-Control-Allow-Headers', '*');
+        res.setHeader('Access-Control-Expose-Headers', 'Date');
         res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
         res.status(response.status).send(response.data);
     } catch (err) {

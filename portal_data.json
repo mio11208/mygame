@@ -1,0 +1,59 @@
+{
+  "announcements": [
+    {
+      "id": "ann_1797779728565",
+      "title": "Giải đấu mới",
+      "content": "Vào sảnh,khuyến mãi, giải đấu để bắt đầu thi đấu",
+      "isPopup": true,
+      "isActive": true,
+      "createdAt": "2026-12-20T15:15:28.565Z"
+    },
+    {
+      "id": "ann_welcome",
+      "title": "Chào Mừng Đến Với GAMEVUI 24H!",
+      "content": "Đã ra mắt hệ thống VIP 1–10 (nhập Giftcode cộng thêm +1% đến +10% tiền thưởng), đổi ảnh đại diện & khung độc quyền, cùng 37 game đa thể loại!",
+      "isPopup": false,
+      "isActive": true,
+      "createdAt": "2026-12-20T12:23:44.123Z"
+    }
+  ],
+  "events": [
+    {
+      "id": "ev_1797779644248",
+      "title": "Đua top cuối tuần",
+      "reward": "Khung hoả long",
+      "tag": "HOT",
+      "endDate": "2026-12-23",
+      "description": "",
+      "isActive": true,
+      "createdAt": "2026-12-20T15:14:04.248Z"
+    },
+    {
+      "id": "ev_vip_bonus",
+      "title": "Thưởng Thêm VIP Khi Nhập Giftcode",
+      "reward": "+1% đến +10%",
+      "tag": "VIP",
+      "endDate": "2026-12-31",
+      "description": "Nâng cấp hạng VIP 1 đến VIP 10 để nhận tự động +1% tới +10% tiền thưởng mỗi khi nhập mã Giftcode từ Admin.",
+      "isActive": true,
+      "createdAt": "2026-12-20T12:23:44.123Z"
+    }
+  ],
+  "tournaments": [
+    {
+      "id": "tr_1797772083351",
+      "title": "Siêu cúp Tambu",
+      "prizePool": "100000000",
+      "featuredGame": "Tất cả 37 Game",
+      "endDate": "2026-12-31",
+      "status": "live",
+      "participants": [
+        "chimaq",
+        "bacgau",
+        "tâmheo"
+      ],
+      "createdAt": "2026-12-20T13:08:03.351Z"
+    }
+  ],
+  "customFrames": []
+}

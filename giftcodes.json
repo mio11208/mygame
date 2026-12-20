@@ -4,10 +4,28 @@
     "reward": 500,
     "rewardVND": "500.000 đ",
     "maxUses": 1000,
-    "usedCount": 2,
+    "usedCount": 20,
     "usedBy": [
       "testuser_1792033594353",
-      "heo11"
+      "heo11",
+      "beta",
+      "dbhehe",
+      "abc",
+      "thungphi123",
+      "chxbbx",
+      "bacsilon1",
+      "lý thùng phi ngu",
+      "bacsikhamlon",
+      "thungphihihih",
+      "tâmheo",
+      "bac si l",
+      "bacsilon",
+      "chochannguyen",
+      "dangno3ty",
+      "dhdjcj",
+      "chophucbem",
+      "phithung",
+      "bacgau"
     ],
     "isActive": true,
     "createdAt": "2026-10-15T03:00:00.000Z"
@@ -17,9 +35,28 @@
     "reward": 1000,
     "rewardVND": "1.000.000 đ",
     "maxUses": 50,
-    "usedCount": 0,
-    "usedBy": [],
+    "usedCount": 3,
+    "usedBy": [
+      "dbhehe",
+      "tambumayman",
+      "bacsilon"
+    ],
     "isActive": true,
     "createdAt": "2026-10-15T03:00:00.000Z"
+  },
+  "BAOBACSI": {
+    "code": "BAOBACSI",
+    "reward": 5000,
+    "rewardVND": "5.000.000 đ",
+    "maxUses": 100,
+    "usedCount": 4,
+    "usedBy": [
+      "dtrstrt",
+      "dhdjcj",
+      "bacsilon",
+      "chobacsiloz"
+    ],
+    "isActive": true,
+    "createdAt": "2026-12-20T13:11:55.881Z"
   }
 }
