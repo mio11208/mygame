@@ -6,19 +6,24 @@
   <title>GAMEVUI 24H - Cổng Game Giải Trí Đỉnh Cao</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/frames-catalog.js"></script>
+  <script src="/card-skins-catalog.js"></script>
   <style>
     :root {
-      --bg-main: #0c1527;
-      --bg-darker: #080e1a;
-      --bg-card: #131f38;
-      --bg-sidebar: #0f1a30;
-      --accent-orange: #f59e0b;
-      --accent-blue: #0284c7;
+      --bg-page: #dde9f8;
+      --bg-app: #edf4fc;
+      --bg-surface: #ffffff;
+      --bg-soft-blue: #e4effb;
+      --primary-blue: #1d6ef2;
+      --primary-blue-dark: #1554c7;
+      --accent-red: #ef4444;
+      --accent-gold: #f59e0b;
       --accent-green: #10b981;
-      --text-white: #ffffff;
-      --text-muted: #8e9bb0;
-      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-ice: rgba(37, 99, 235, 0.14);
+      --shadow-card: 0 3px 10px rgba(29, 78, 216, 0.08);
     }
 
     * {
@@ -29,298 +34,401 @@
     }
 
     body {
-      background-color: var(--bg-main);
-      color: var(--text-white);
+      background: linear-gradient(180deg, #d7e6f9 0%, #c8dcf5 100%);
+      color: var(--text-main);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
       display: flex;
       justify-content: center;
-      padding-bottom: 70px;
+      padding-bottom: 68px;
     }
 
     .app-wrapper {
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
-      background: var(--bg-main);
+      background: linear-gradient(180deg, #f3f8ff 0%, #e7f0fb 45%, #edf4fc 100%);
       display: flex;
       flex-direction: column;
       position: relative;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+      box-shadow: 0 0 35px rgba(15, 23, 42, 0.18);
+      overflow-x: clip;
     }
 
-    /* 1. Header Logo GAMEVUI 24H */
-    .header-bar {
-      padding: 12px 16px;
+    /* 1. Top Hero Banner (Icy Blue LLwin Style) */
+    .top-banner-strip {
+      position: relative;
+      background: linear-gradient(135deg, #d8ecff 0%, #eff7ff 45%, #cce4ff 100%);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+      padding: 10px 12px;
       display: flex;
       align-items: center;
-      justify-content: center;
-      background: var(--bg-darker);
-      border-bottom: 1px solid var(--border-color);
+      justify-content: space-between;
+      gap: 10px;
+      overflow: hidden;
     }
 
-    .brand-logo {
+    .top-banner-strip::before {
+      content: '❄️';
+      position: absolute;
+      left: 6%;
+      top: 4px;
+      font-size: 16px;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .top-banner-strip::after {
+      content: '✨';
+      position: absolute;
+      right: 18%;
+      bottom: 4px;
+      font-size: 16px;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .banner-brand-left {
       display: flex;
       align-items: center;
       gap: 8px;
+      z-index: 1;
+    }
+
+    .banner-app-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    .banner-promo-pill {
+      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      line-height: 1.15;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .banner-main-title {
       font-family: 'Montserrat', sans-serif;
       font-weight: 900;
-      font-size: 20px;
-      letter-spacing: 0.5px;
+      font-size: 21px;
+      letter-spacing: -0.5px;
+      color: #1d4ed8;
+      font-style: italic;
+      text-shadow: 0 1px 0 #ffffff;
     }
 
-    .brand-logo svg {
-      width: 28px;
-      height: 28px;
-      fill: #f59e0b;
-    }
-
-    .brand-title {
-      color: #ffffff;
-    }
-
-    .brand-title span {
+    .banner-main-title span {
       color: #f59e0b;
     }
 
-    /* 2. Banner Sự kiện */
-    .banner-container {
-      padding: 10px 14px 6px;
-      position: relative;
-    }
-
-    .banner-img-wrapper {
-      width: 100%;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
-      background: #17233d;
-      aspect-ratio: 567 / 215;
-    }
-
-    .banner-img-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .banner-dots {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .banner-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 3px;
-      background: rgba(255, 255, 255, 0.3);
-      transition: all 0.3s;
-    }
-
-    .banner-dot.active {
-      width: 18px;
-      background: #ffffff;
-    }
-
-    /* 3. Top Quick Actions */
-    .top-actions-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 12px;
-      text-align: center;
-    }
-
-    .top-action-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      text-decoration: none;
-      color: var(--text-white);
-      transition: transform 0.15s;
-    }
-
-    .top-action-item:active {
-      transform: scale(0.94);
-    }
-
-    .action-icon-circle {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    }
-
-    .top-action-item span {
-      font-size: 11px;
-      font-weight: 600;
-      color: #d1d5db;
-    }
-
-    /* 4. User Status Card */
-    .user-status-card {
-      margin: 8px 12px;
-      background: linear-gradient(135deg, #13223f 0%, #0e192f 100%);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 14px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .auth-buttons-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-auth {
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      border: none;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.2s;
-    }
-
-    .btn-auth:active {
-      transform: scale(0.95);
-    }
-
-    .btn-register-action {
-      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
-    }
-
-    .btn-login-action {
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      color: #000;
-      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
-    }
-
-    /* Đã đăng nhập */
-    .logged-user-info {
-      display: none;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      justify-content: space-between;
-    }
-
-    .user-avatar-badge {
+    .banner-right-widgets {
       display: flex;
       align-items: center;
       gap: 8px;
-      cursor: pointer;
+      z-index: 1;
     }
 
-    .avatar-img {
+    .banner-wheel-btn {
       width: 36px;
       height: 36px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
+      background: linear-gradient(135deg, #ffffff, #dbeafe);
+      border: 2px solid #93c5fd;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 15px;
-      color: #000;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
-    }
-
-    .user-meta-info {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .user-name-text {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .user-balance-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: #10b981;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-user-action {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      color: #f3f4f6;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 18px;
       cursor: pointer;
+      position: relative;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
     }
 
-    .user-quick-icons {
-      display: flex;
-      align-items: center;
-      gap: 12px;
+    .banner-notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -5px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      border: 1.5px solid #fff;
     }
 
-    .u-icon-item {
+    /* 2. Announcement Marquee Bar */
+    .marquee-bar {
+      background: rgba(255, 255, 255, 0.88);
+      border-bottom: 1px solid var(--border-ice);
+      padding: 6px 12px;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 8px;
+      font-size: 11px;
+      color: #334155;
+    }
+
+    .marquee-icon {
+      color: #1d6ef2;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .marquee-viewport {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marqueeScroll 20s linear infinite;
+      font-weight: 600;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    /* 3. User Status & 4 Top Quick Actions Row */
+    .user-actions-bar {
+      background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+      margin: 6px 6px;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .user-left-panel {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .guest-auth-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-guest-auth {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: none;
+      font-size: 11.5px;
+      font-weight: 800;
       cursor: pointer;
       transition: transform 0.15s;
+      white-space: nowrap;
     }
-    .u-icon-item:active { transform: scale(0.9); }
 
-    .u-icon-item svg {
-      width: 20px;
-      height: 20px;
-      fill: #10b981;
+    .btn-guest-auth:active { transform: scale(0.95); }
+
+    .btn-guest-login {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
     }
-    .u-icon-item:nth-child(2) svg { fill: #38bdf8; }
-    .u-icon-item:nth-child(3) svg { fill: #f59e0b; }
 
-    .u-icon-item span {
+    .btn-guest-reg {
+      background: linear-gradient(180deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(16, 185, 129, 0.3);
+    }
+
+    .logged-user-box {
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .logged-top-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .user-vip-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #cbd5e1, #94a3b8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 9px;
-      color: #94a3b8;
-      font-weight: 600;
+      color: #fff;
+      font-weight: 800;
+      flex-shrink: 0;
     }
 
-    /* 5. Main Game Layout (Sidebar + Game Grid) */
+    .logged-username {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1e293b;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 78px;
+      cursor: pointer;
+    }
+
+    .icon-mini-btn {
+      background: #e2e8f0;
+      border: none;
+      color: #475569;
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      font-size: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logged-bal-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .coin-star-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #fff;
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 4px rgba(245, 158, 11, 0.45);
+      flex-shrink: 0;
+    }
+
+    .logged-bal-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #d97706;
+    }
+
+    .btn-refresh-bal {
+      background: transparent;
+      border: none;
+      color: #2563eb;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .admin-pill-mini {
+      display: none;
+      background: #f59e0b;
+      color: #000;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-decoration: none;
+    }
+
+    /* 4 Quick Actions Right Grid */
+    .quick-actions-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .qa-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.15s;
+    }
+
+    .qa-item:active { transform: scale(0.92); }
+
+    .qa-icon-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #1d6ef2;
+      box-shadow: 0 2px 5px rgba(37, 99, 235, 0.12);
+    }
+
+    .qa-red-pill {
+      position: absolute;
+      top: -5px;
+      right: -2px;
+      background: linear-gradient(180deg, #ff4d4f, #dc2626);
+      color: #ffffff;
+      font-size: 7.5px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 999px;
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 4px rgba(220, 38, 38, 0.35);
+      white-space: nowrap;
+    }
+
+    .qa-label {
+      font-size: 9px;
+      font-weight: 700;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    /* 4. Main Content Area (Left Category Rail + Right 3-Col Game Grid) */
     .main-game-layout {
       display: flex;
       flex: 1;
-      margin-top: 6px;
-      padding-bottom: 20px;
+      width: 100%;
+      padding: 2px 6px 16px;
+      gap: 6px;
+      align-items: flex-start;
     }
 
-    /* Cột danh mục bên trái */
     .sidebar-categories {
-      width: 90px;
-      background: var(--bg-sidebar);
+      width: 64px;
       display: flex;
       flex-direction: column;
-      border-top-right-radius: 12px;
+      gap: 6px;
       flex-shrink: 0;
+      position: sticky;
+      top: 8px;
     }
 
     .cat-btn {
@@ -328,71 +436,70 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 6px;
+      padding: 8px 3px;
       gap: 4px;
-      border: none;
-      background: transparent;
-      color: #94a3b8;
+      border-radius: 12px;
+      border: 1px solid rgba(147, 197, 253, 0.45);
+      background: rgba(255, 255, 255, 0.92);
+      color: #475569;
       cursor: pointer;
-      position: relative;
       transition: all 0.2s;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.06);
     }
 
     .cat-btn.active {
-      background: #172647;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
       color: #ffffff;
-      font-weight: 700;
-    }
-
-    .cat-btn.active::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 4px;
-      background: #f59e0b;
-      border-top-right-radius: 2px;
-      border-bottom-right-radius: 2px;
+      border-color: #1d4ed8;
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.32);
     }
 
     .cat-icon {
       font-size: 19px;
+      line-height: 1;
     }
 
     .cat-name {
-      font-size: 11px;
+      font-size: 9px;
+      font-weight: 800;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.15;
+      text-transform: uppercase;
     }
 
-    /* Cột danh sách game bên phải */
     .game-content-area {
       flex: 1;
-      padding: 0 12px;
-      overflow-y: auto;
+      min-width: 0;
     }
 
     .sub-tabs-header {
       display: flex;
-      gap: 16px;
-      border-bottom: 1px solid var(--border-color);
-      padding-bottom: 8px;
-      margin-bottom: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid var(--border-ice);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin-bottom: 8px;
+    }
+
+    .sub-tabs-group {
+      display: flex;
+      gap: 8px;
     }
 
     .sub-tab {
-      font-size: 12px;
-      font-weight: 600;
-      color: #94a3b8;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
       cursor: pointer;
+      padding-bottom: 2px;
       position: relative;
-      transition: color 0.2s;
+      white-space: nowrap;
     }
 
     .sub-tab.active {
-      color: #ffffff;
-      font-weight: 700;
+      color: #1d6ef2;
     }
 
     .sub-tab.active::after {
@@ -400,46 +507,59 @@
       position: absolute;
       left: 0;
       right: 0;
-      bottom: -9px;
+      bottom: -2px;
       height: 2px;
-      background: #f59e0b;
+      background: #1d6ef2;
       border-radius: 2px;
     }
 
+    .game-count-pill {
+      font-size: 10px;
+      font-weight: 700;
+      color: #1d6ef2;
+      background: #dbeafe;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* 3-Column Game Grid matching screenshot */
     .game-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
     }
 
     .game-card {
-      background: var(--bg-card);
+      background: #ffffff;
       border-radius: 12px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 4px 6px;
+      border: 1px solid rgba(147, 197, 253, 0.4);
+      box-shadow: var(--shadow-card);
       cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s;
+      transition: transform 0.16s, box-shadow 0.16s;
       display: flex;
       flex-direction: column;
       position: relative;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
     }
 
     .game-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-      border-color: rgba(245, 158, 11, 0.4);
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.16);
     }
 
-    .game-card:active {
-      transform: scale(0.97);
-    }
+    .game-card:active { transform: scale(0.96); }
 
     .game-card-banner {
       width: 100%;
       aspect-ratio: 1 / 1;
-      position: relative;
-      background: #17233d;
+      border-radius: 10px;
       overflow: hidden;
+      position: relative;
+      background: #dbeafe;
     }
 
     .game-card-banner img {
@@ -449,102 +569,129 @@
       display: block;
     }
 
+    .card-badge-pill {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      font-size: 8px;
+      font-weight: 900;
+      color: #ffffff;
+      padding: 2px 5px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    .badge-best { background: linear-gradient(135deg, #2563eb, #1e40af); }
+    .badge-hot { background: linear-gradient(135deg, #ef4444, #f59e0b); }
+    .badge-new { background: linear-gradient(135deg, #10b981, #059669); }
+
+    .card-fav-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      color: #94a3b8;
+      font-size: 13px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .card-fav-btn.favorited {
+      color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .game-provider-tag {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: #1e293b;
+      text-align: center;
+      margin-top: 5px;
+      letter-spacing: 0.4px;
+    }
+
+    .game-provider-tag.bgaming { color: #1d6ef2; }
+    .game-provider-tag.pixmove { color: #d97706; }
+    .game-provider-tag.jili { color: #e11d48; }
+    .game-provider-tag.sexy { color: #db2777; }
+    .game-provider-tag.dg { color: #7c3aed; }
+    .game-provider-tag.v8 { color: #059669; }
+    .game-provider-tag.pp { color: #f97316; }
+
     .game-card-title {
-      font-size: 11px;
-      font-weight: 700;
-      color: #e2e8f0;
-      padding: 8px 6px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #334155;
+      padding: 1px 3px 0;
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      min-width: 0;
+      width: 100%;
     }
 
-    .game-card-tag {
-      font-size: 9px;
-      color: #94a3b8;
-      text-align: center;
-      padding-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .card-hot-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: linear-gradient(135deg, #ef4444, #f59e0b);
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-      z-index: 2;
-    }
-
-    .card-new-badge {
-      position: absolute;
-      top: 6px;
-      left: 6px;
-      background: linear-gradient(135deg, #0284c7, #38bdf8);
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 2px 6px;
-      border-radius: 4px;
-      text-transform: uppercase;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-      z-index: 2;
-    }
-
-    /* Màn hình Trống / Đang cập nhật */
     .empty-category-view {
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 40px 16px;
+      padding: 36px 16px;
       text-align: center;
-      background: rgba(19, 31, 56, 0.4);
+      background: #ffffff;
       border-radius: 14px;
-      border: 1px dashed rgba(255, 255, 255, 0.1);
-      margin-top: 10px;
+      border: 1px dashed #93c5fd;
+      margin-top: 6px;
     }
 
-    .empty-category-icon {
-      font-size: 42px;
-      margin-bottom: 12px;
-      opacity: 0.8;
-    }
-
-    .empty-category-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .empty-category-desc {
-      font-size: 12px;
-      color: #94a3b8;
-      max-width: 260px;
-      line-height: 1.5;
-      margin-bottom: 16px;
-    }
-
+    .empty-category-icon { font-size: 38px; margin-bottom: 8px; }
+    .empty-category-title { font-size: 14px; font-weight: 800; color: #1e293b; margin-bottom: 4px; }
+    .empty-category-desc { font-size: 12px; color: #64748b; margin-bottom: 14px; }
     .btn-return-all {
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #f59e0b;
-      padding: 6px 16px;
-      border-radius: 8px;
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      border: none;
+      color: #ffffff;
+      padding: 8px 18px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* 6. Bottom Navigation Bar */
+    /* Floating TOP Button */
+    .floating-top-btn {
+      position: fixed;
+      bottom: 74px;
+      right: calc(50% - 230px);
+      background: rgba(15, 23, 42, 0.78);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 900;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    @media (max-width: 480px) {
+      .floating-top-btn { right: 12px; }
+    }
+
+    /* 5. Bottom Navigation Bar (Icy White Style) */
     .bottom-nav-bar {
       position: fixed;
       bottom: 0;
@@ -553,32 +700,47 @@
       width: 100%;
       max-width: 480px;
       height: 60px;
-      background: #09101f;
-      border-top: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(147, 197, 253, 0.5);
       display: flex;
       align-items: center;
       justify-content: space-around;
       z-index: 1000;
+      box-shadow: 0 -4px 15px rgba(29, 78, 216, 0.08);
     }
 
     .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      color: #64748b;
-      text-decoration: none;
+      gap: 2px;
+      color: #475569;
       cursor: pointer;
       position: relative;
-      transition: color 0.2s;
+      padding: 4px 10px;
     }
 
-    .nav-item.active {
-      color: #f59e0b;
+    .nav-icon-wrap {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      transition: all 0.2s;
     }
 
-    .nav-icon {
-      font-size: 18px;
+    .nav-item.active .nav-icon-wrap {
+      background: linear-gradient(180deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.35);
+    }
+
+    .nav-item.active .nav-label {
+      color: #1d6ef2;
+      font-weight: 800;
     }
 
     .nav-label {
@@ -586,22 +748,25 @@
       font-weight: 600;
     }
 
-    .nav-badge-dot {
+    .nav-badge-count {
       position: absolute;
       top: 0;
-      right: 4px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
+      right: 8px;
       background: #ef4444;
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 999px;
+      border: 1px solid #fff;
     }
 
-    /* 7. Modal Đăng nhập / Đăng ký */
+    /* 6. Modals (Crisp Light Ice Theme) */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -616,129 +781,362 @@
 
     .modal-box {
       width: 100%;
-      max-width: 380px;
-      background: #111c33;
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      max-width: 390px;
+      background: #ffffff;
+      border: 1px solid #bfdbfe;
       border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
-      animation: modalFadeIn 0.25s ease-out;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      animation: modalFadeIn 0.22s ease-out;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
     }
 
     @keyframes modalFadeIn {
-      from { opacity: 0; transform: scale(0.92); }
+      from { opacity: 0; transform: scale(0.93); }
       to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-top-header {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-top-header h3 {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-x-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-size: 14px;
+      cursor: pointer;
     }
 
     .modal-header-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      background: #0b1324;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      background: #eff6ff;
+      border-bottom: 1px solid #dbeafe;
     }
 
     .auth-tab-btn {
-      padding: 14px;
+      padding: 13px;
       border: none;
       background: transparent;
-      color: #94a3b8;
+      color: #64748b;
       font-weight: 700;
       font-size: 14px;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
     .auth-tab-btn.active {
-      color: #f59e0b;
-      background: #111c33;
-      box-shadow: inset 0 -2px 0 #f59e0b;
+      color: #1d6ef2;
+      background: #ffffff;
+      box-shadow: inset 0 -3px 0 #1d6ef2;
     }
 
     .modal-body {
-      padding: 24px 20px;
+      padding: 18px;
+      overflow-y: auto;
     }
 
-    .promo-banner-badge {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: #10b981;
+    .info-callout {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
       font-size: 12px;
       font-weight: 600;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 16px;
-      text-align: center;
-    }
-
-    .form-group {
+      padding: 10px 12px;
+      border-radius: 10px;
       margin-bottom: 14px;
+      line-height: 1.45;
     }
 
+    .form-group { margin-bottom: 12px; }
     .form-group label {
       display: block;
       font-size: 12px;
-      font-weight: 600;
-      color: #94a3b8;
-      margin-bottom: 6px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 5px;
     }
 
     .form-control {
       width: 100%;
-      background: #09101f;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 11px 13px;
       border-radius: 10px;
-      color: #ffffff;
+      color: #0f172a;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     .form-control:focus {
-      border-color: #f59e0b;
+      border-color: #2563eb;
+      background: #ffffff;
     }
 
-    .btn-submit-auth {
+    .btn-primary-full {
       width: 100%;
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
-      color: #000;
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
       border: none;
       padding: 12px;
       border-radius: 10px;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      margin-top: 8px;
-      box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+      margin-top: 6px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-gold-full {
+      width: 100%;
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #000000;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
     }
 
     .btn-close-modal {
       display: block;
       width: 100%;
       text-align: center;
-      margin-top: 12px;
+      margin-top: 10px;
       color: #64748b;
       font-size: 12px;
+      font-weight: 600;
       background: transparent;
       border: none;
       cursor: pointer;
     }
 
     .error-msg-box {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      color: #ef4444;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
       font-size: 12px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      margin-bottom: 14px;
+      font-weight: 600;
+      padding: 9px 12px;
+      border-radius: 9px;
+      margin-bottom: 12px;
       display: none;
     }
 
-    /* 8. Toast Notifications */
+    .profile-field {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    /* Check-in 7-day grid */
+    .checkin-days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .checkin-day-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .checkin-day-box.done {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    .checkin-day-box.next {
+      background: #eff6ff;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    /* Leaderboard Styling */
+    .lb-podium {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 12px 12px;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      border-bottom: 1px solid #dbeafe;
+    }
+
+    .podium-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      text-align: center;
+    }
+    .podium-slot.rank-1 { order: 2; transform: translateY(-6px); }
+    .podium-slot.rank-2 { order: 1; }
+    .podium-slot.rank-3 { order: 3; }
+
+    .podium-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #fff;
+      font-size: 17px;
+      position: relative;
+    }
+
+    .rank-1 .podium-avatar {
+      width: 56px; height: 56px; font-size: 21px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border: 3px solid #fde68a;
+    }
+    .rank-2 .podium-avatar { background: linear-gradient(135deg, #64748b, #475569); border: 2px solid #cbd5e1; }
+    .rank-3 .podium-avatar { background: linear-gradient(135deg, #ea580c, #c2410c); border: 2px solid #fdba74; }
+
+    .podium-badge {
+      position: absolute;
+      bottom: -6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #000;
+      background: #fde68a;
+    }
+
+    .podium-user {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1e293b;
+      margin-top: 9px;
+      max-width: 90px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .podium-bal { font-size: 11px; font-weight: 800; color: #d97706; margin-top: 2px; }
+
+    .lb-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+    }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .lb-item.is-me { background: #eff6ff; border-color: #60a5fa; }
+    .lb-item-left { display: flex; align-items: center; gap: 8px; }
+    .lb-item-rank { font-size: 12px; font-weight: 800; color: #64748b; width: 24px; }
+    .lb-item-name { font-size: 12.5px; font-weight: 700; color: #1e293b; }
+    .lb-item-bal { font-size: 12.5px; font-weight: 800; color: #059669; }
+
+    .lb-footer {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    /* Lobby Money-Received Sound & Floating Coin Effect */
+    .lobby-sound-btn {
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 11px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      margin-left: 2px;
+      flex-shrink: 0;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .lobby-sound-btn:active { transform: scale(0.9); }
+    @keyframes lobbyBalFlash {
+      0% { transform: scale(1); color: inherit; text-shadow: none; }
+      30% { transform: scale(1.16); color: #059669; text-shadow: 0 0 10px rgba(250, 204, 21, 0.85); }
+      100% { transform: scale(1); color: inherit; text-shadow: none; }
+    }
+    .lobby-bal-flash {
+      display: inline-block;
+      animation: lobbyBalFlash 0.65s ease-out;
+    }
+    @keyframes lobbyCoinFloatUp {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.84); }
+      18% { opacity: 1; transform: translate(-50%, -4px) scale(1.1); }
+      72% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.92); }
+    }
+    .lobby-coin-float {
+      position: fixed;
+      z-index: 100001;
+      pointer-events: none;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #451a03;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.55);
+      animation: lobbyCoinFloatUp 0.98s ease-out forwards;
+    }
+
+    /* Toast Notifications */
     .toast-container {
       position: fixed;
-      top: 20px;
+      top: 16px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 99999;
@@ -752,333 +1150,247 @@
     }
 
     .toast-item {
-      background: #172647;
-      color: #fff;
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid rgba(96, 165, 250, 0.5);
       border-radius: 10px;
-      padding: 10px 16px;
+      padding: 10px 15px;
       font-size: 12px;
       font-weight: 600;
       display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
-      animation: toastIn 0.3s ease-out;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
       pointer-events: auto;
     }
 
-    @keyframes toastIn {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* 9. Profile Modal */
-    .profile-card-content {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    /* 10. Leaderboard Modal (Bảng Xếp Hạng) */
-    .lb-modal-box {
-      background: #0d1527;
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 24px;
-      width: 92%;
-      max-width: 440px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(245, 158, 11, 0.15);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      animation: modalFadeIn 0.3s ease-out;
-      max-height: 88vh;
-    }
-
-    .lb-header {
-      background: linear-gradient(180deg, #182542 0%, #0d1527 100%);
-      padding: 16px 20px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .lb-title-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .lb-title-icon {
-      font-size: 26px;
-      filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.6));
-    }
-
-    .lb-title-text h3 {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      letter-spacing: 0.5px;
-    }
-
-    .lb-title-text p {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-
-    .btn-close-lb {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #94a3b8;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 15px;
-      transition: all 0.2s;
-    }
-    .btn-close-lb:hover {
-      color: #fff;
-      background: rgba(239, 68, 68, 0.2);
-      border-color: rgba(239, 68, 68, 0.4);
-    }
-
-    .lb-podium {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 12px;
-      padding: 18px 16px 14px;
-      background: radial-gradient(circle at 50% 20%, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    }
-
-    .podium-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      flex: 1;
-      text-align: center;
+    /* VIP 1-10 Badges & Avatar Frame Rings */
+    .av-wrap {
       position: relative;
-    }
-
-    .podium-slot.rank-1 {
-      order: 2;
-      transform: translateY(-8px);
-    }
-    .podium-slot.rank-2 {
-      order: 1;
-    }
-    .podium-slot.rank-3 {
-      order: 3;
-    }
-
-    .podium-crown {
-      font-size: 20px;
-      margin-bottom: -6px;
-      z-index: 2;
-      animation: crownBounce 2s infinite ease-in-out;
-    }
-    @keyframes crownBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
-    .podium-avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-weight: 800;
-      color: #fff;
-      font-size: 19px;
-      position: relative;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+      border-radius: 50%;
+      padding: 2.5px;
+      flex-shrink: 0;
+      background: #94a3b8;
+      overflow: visible;
     }
-
-    .rank-1 .podium-avatar {
-      width: 62px;
-      height: 62px;
-      font-size: 24px;
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-      border: 3px solid #fbbf24;
-      box-shadow: 0 0 20px rgba(245, 158, 11, 0.6);
-    }
-
-    .rank-2 .podium-avatar {
-      background: linear-gradient(135deg, #94a3b8, #64748b);
-      border: 2px solid #cbd5e1;
-      box-shadow: 0 0 15px rgba(148, 163, 184, 0.4);
-    }
-
-    .rank-3 .podium-avatar {
-      background: linear-gradient(135deg, #d97706, #92400e);
-      border: 2px solid #f97316;
-      box-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
-    }
-
-    .podium-badge {
+    .av-svg-layer {
       position: absolute;
-      bottom: -6px;
-      padding: 1px 7px;
-      border-radius: 10px;
+      inset: -22%;
+      width: 144%;
+      height: 144%;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .av-svg-overlay {
+      width: 100%;
+      height: 100%;
+      display: block;
+      filter: drop-shadow(0 1px 3px rgba(0,0,0,0.45));
+    }
+    .av-wrap.has-svg { background: transparent !important; box-shadow: none !important; padding: 0; }
+    .av-sm.has-svg { margin: 4px 6px 4px 4px; }
+    .rarity-filter-bar {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding: 4px 0 6px;
+      scrollbar-width: none;
+    }
+    .rarity-filter-bar::-webkit-scrollbar { display: none; }
+    .rarity-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
       font-size: 10px;
       font-weight: 800;
-      color: #000;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
     }
-    .rank-1 .podium-badge { background: #fbbf24; }
-    .rank-2 .podium-badge { background: #e2e8f0; }
-    .rank-3 .podium-badge { background: #fdba74; }
-
-    .podium-user {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-top: 10px;
-      max-width: 90px;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .rarity-pill.active {
+      background: #0f172a;
+      color: #fde047;
+      border-color: #0f172a;
+    }
+    .rarity-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      border: 1px solid transparent;
       white-space: nowrap;
     }
-
-    .podium-bal {
-      font-size: 11px;
-      font-weight: 800;
-      margin-top: 2px;
-      font-family: monospace;
-    }
-    .rank-1 .podium-bal { color: #fbbf24; }
-    .rank-2 .podium-bal { color: #cbd5e1; }
-    .rank-3 .podium-bal { color: #fdba74; }
-
-    .lb-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-height: 180px;
-    }
-
-    .lb-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 9px 12px;
-      transition: all 0.2s;
-    }
-    .lb-item:hover {
-      background: rgba(255, 255, 255, 0.07);
-    }
-    .lb-item.is-me {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: rgba(245, 158, 11, 0.4);
-    }
-
-    .lb-item-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .lb-item-rank {
-      font-size: 13px;
-      font-weight: 800;
-      color: #94a3b8;
-      width: 24px;
-      text-align: center;
-    }
-
-    .lb-item-avatar {
-      width: 32px;
-      height: 32px;
+    .rarity-tag.r-common { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+    .rarity-tag.r-rare { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
+    .rarity-tag.r-epic { background: #ede9fe; color: #6d28d9; border-color: #a78bfa; }
+    .rarity-tag.r-legendary { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
+    .rarity-tag.r-special { background: linear-gradient(135deg,#fef08a,#fecdd3); color: #be123c; border-color: #f43f5e; }
+    .av-wrap .av-inner {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
-      background: linear-gradient(135deg, #1e293b, #334155);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
-    }
-
-    .lb-item-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .lb-badge-you {
-      background: rgba(245, 158, 11, 0.2);
-      color: #f59e0b;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
-    .lb-item-bal {
-      font-size: 13px;
-      font-weight: 800;
-      color: #10b981;
-      font-family: monospace;
-    }
-
-    .lb-footer {
-      background: #09101f;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 12px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .lb-my-rank {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .lb-my-rank-title {
-      font-size: 10px;
-      color: #94a3b8;
-      text-transform: uppercase;
-      font-weight: 600;
-    }
-    .lb-my-rank-val {
-      font-size: 13px;
-      font-weight: 800;
-      color: #f59e0b;
-    }
-
-    .btn-refresh-lb {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
       color: #fff;
-      padding: 6px 14px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .av-wrap .av-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .av-wrap .av-frame-icon {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      font-size: 11px;
+      line-height: 1;
+      filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45));
+      pointer-events: none;
+    }
+    .av-sm { width: 32px; height: 32px; }
+    .av-md { width: 42px; height: 42px; }
+    .av-lg { width: 76px; height: 76px; padding: 4px; }
+    .av-lg .av-inner { font-size: 28px; }
+    .av-lg .av-frame-icon { font-size: 20px; top: -9px; right: -8px; }
+
+    .frame-none { background: linear-gradient(135deg, #93c5fd, #60a5fa); padding: 1.5px; }
+    .frame-vip_bronze { background: linear-gradient(135deg, #f59e0b, #92400e, #fbbf24); box-shadow: 0 0 8px rgba(217,119,6,0.55); }
+    .frame-vip_silver { background: linear-gradient(135deg, #f8fafc, #64748b, #e2e8f0); box-shadow: 0 0 10px rgba(148,163,184,0.75); }
+    .frame-vip_gold { background: linear-gradient(135deg, #fef08a, #d97706, #facc15); box-shadow: 0 0 12px rgba(250,204,21,0.8); }
+    .frame-vip_emerald { background: linear-gradient(135deg, #6ee7b7, #047857, #10b981); box-shadow: 0 0 12px rgba(16,185,129,0.75); }
+    .frame-vip_diamond { background: linear-gradient(135deg, #38bdf8, #a855f7, #ec4899); box-shadow: 0 0 14px rgba(168,85,247,0.85); }
+    .frame-excl_dragon { background: linear-gradient(135deg, #ef4444, #facc15, #dc2626); box-shadow: 0 0 14px rgba(239,68,68,0.85); animation: frameGlow 2s infinite alternate; }
+    .frame-excl_cyber { background: linear-gradient(135deg, #06b6d4, #ec4899, #8b5cf6); box-shadow: 0 0 14px rgba(6,182,212,0.85); animation: frameGlow 1.8s infinite alternate; }
+    .frame-excl_crown { background: linear-gradient(135deg, #fbbf24, #7c3aed, #fde047); box-shadow: 0 0 14px rgba(124,58,237,0.85); animation: frameGlow 2.2s infinite alternate; }
+    .frame-excl_phoenix { background: linear-gradient(135deg, #fb923c, #e11d48, #fde047); box-shadow: 0 0 14px rgba(225,29,72,0.85); animation: frameGlow 1.6s infinite alternate; }
+    @keyframes frameGlow {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.22); }
+    }
+
+    .vip-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      color: #fff;
+      background: linear-gradient(135deg, #64748b, #475569);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .vip-badge.v1, .vip-badge.v2 { background: linear-gradient(135deg, #d97706, #92400e); }
+    .vip-badge.v3, .vip-badge.v4 { background: linear-gradient(135deg, #64748b, #334155); border: 1px solid #cbd5e1; }
+    .vip-badge.v5, .vip-badge.v6 { background: linear-gradient(135deg, #eab308, #b45309); }
+    .vip-badge.v7, .vip-badge.v8 { background: linear-gradient(135deg, #10b981, #047857); }
+    .vip-badge.v9, .vip-badge.v10 { background: linear-gradient(135deg, #0ea5e9, #9333ea); box-shadow: 0 0 8px rgba(147,51,234,0.45); }
+
+    .vip-progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .vip-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b, #ef4444);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+    .preset-av-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-av-btn {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 20px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
     }
-    .btn-refresh-lb:hover {
-      background: rgba(255, 255, 255, 0.15);
+    .preset-av-btn.active { border-color: #1d6ef2; background: #dbeafe; }
+    .frame-wardrobe {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+    .frame-tile {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 8px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      cursor: pointer;
+      position: relative;
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+      text-align: center;
+    }
+    .frame-tile.equipped { border-color: #10b981; background: #ecfdf5; }
+    .frame-tile.locked { opacity: 0.58; background: #f8fafc; }
+    .frame-lock-tag {
+      font-size: 8.5px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-weight: 800;
+    }
+    .frame-lock-tag.excl { background: #fef3c7; color: #b45309; }
+    .promo-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px 0;
+    }
+    .promo-tab-btn {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .promo-tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      border-color: #1d4ed8;
+      color: #fff;
     }
   </style>
 </head>
@@ -1088,334 +1400,918 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <div class="app-wrapper">
-    <!-- 1. Header Bar -->
-    <header class="header-bar">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24">
-          <path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
-        </svg>
-        <div class="brand-title">GAMEVUI <span>24H</span></div>
+    <!-- 1. Top Festive Blue-White Header Banner -->
+    <header class="top-banner-strip">
+      <div class="banner-brand-left">
+        <div class="banner-app-icon">🎮</div>
+        <div class="banner-promo-pill">ĐẠI TIỆC<br>GIẢI TRÍ</div>
+        <div class="banner-main-title">GAMEVUI<span>24H</span></div>
+      </div>
+      <div class="banner-right-widgets">
+        <div class="banner-wheel-btn" onclick="openPromoModal()" title="Sự kiện & Khuyến mãi">
+          🎡
+          <span class="banner-notif-badge">3</span>
+        </div>
       </div>
     </header>
 
-    <!-- 2. Banner Sự kiện -->
-    <div class="banner-container">
-      <div class="banner-img-wrapper">
-        <img src="/images/banner.png" alt="Sự Kiện Khám Phá Thế Giới Phiêu Lưu">
-      </div>
-      <div class="banner-dots">
-        <div class="banner-dot active"></div>
-        <div class="banner-dot"></div>
-        <div class="banner-dot"></div>
-        <div class="banner-dot"></div>
-        <div class="banner-dot"></div>
+    <!-- 2. Announcement Marquee -->
+    <div class="marquee-bar">
+      <span class="marquee-icon">🔊</span>
+      <div class="marquee-viewport">
+        <div class="marquee-track">
+          ✅ Chào mừng bạn đến với GAMEVUI 24H — Đã mở thêm 9 siêu phẩm Vòng Quay PG Soft mới nhất (Aztec, Mạt Chược, Neko, Hổ-Trâu-Thỏ-Rồng) đồng bộ 100% ví • Điểm danh Hoàn Trả nhận ngay tới 50.000 đ mỗi ngày • Mời bạn bè nhận +50.000 đ!
+        </div>
       </div>
     </div>
 
-    <!-- 3. Top Quick Actions -->
-    <div class="top-actions-grid">
-      <div class="top-action-item" onclick="showToast('🎁 Nhiệm Vụ Hàng Ngày: Chơi 5 vòng quay nhận thưởng cực lớn!')">
-        <div class="action-icon-circle">📋</div>
-        <span>Nhiệm Vụ</span>
-      </div>
-      <div class="top-action-item" onclick="openGiftcodeModal()">
-        <div class="action-icon-circle" style="background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #f59e0b;">🎁</div>
-        <span style="color: #f59e0b; font-weight: 700;">Nhập Code</span>
-      </div>
-      <div class="top-action-item" onclick="openLeaderboardModal()">
-        <div class="action-icon-circle" style="background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8;">🏆</div>
-        <span>Xếp Hạng</span>
-      </div>
-      <div class="top-action-item" onclick="showToast('🏪 Cửa Hàng: Nhập mã Giftcode do Admin cấp để nhận tiền thưởng!')">
-        <div class="action-icon-circle">🏪</div>
-        <span>Cửa Hàng</span>
-      </div>
-    </div>
+    <!-- 3. User Status & 4 Top Quick Actions -->
+    <div class="user-actions-bar">
+      <div class="user-left-panel">
+        <!-- Guest -->
+        <div class="guest-auth-row" id="guestAuthGroup">
+          <button class="btn-guest-auth btn-guest-login" onclick="openAuthModal('login')">Đăng Nhập</button>
+          <button class="btn-guest-auth btn-guest-reg" onclick="openAuthModal('register')">Đăng Ký</button>
+        </div>
 
-    <!-- 4. User Status Card -->
-    <div class="user-status-card">
-      <!-- Khi chưa đăng nhập -->
-      <div class="auth-buttons-group" id="guestAuthGroup">
-        <button class="btn-auth btn-login-action" onclick="openAuthModal('login')">Đăng Nhập</button>
-        <button class="btn-auth btn-register-action" onclick="openAuthModal('register')">Đăng Ký</button>
-        <button class="btn-auth" onclick="openGiftcodeModal()" style="background: rgba(245, 158, 11, 0.18); border: 1px solid rgba(245, 158, 11, 0.4); color: #f59e0b; font-weight: 700;">🎁 Nhập Code</button>
-      </div>
-
-      <!-- Khi đã đăng nhập -->
-      <div class="logged-user-info" id="loggedUserInfo">
-        <div class="user-avatar-badge" onclick="openProfileModal()">
-          <div class="avatar-img" id="userAvatarText">U</div>
-          <div class="user-meta-info">
-            <div class="user-name-text" id="displayUsername">User</div>
-            <div class="user-balance-badge">
-              <span>Ví:</span>
-              <span id="displayUserBalance" style="color:#38bdf8;">0 đ</span>
+        <!-- Logged in -->
+        <div class="logged-user-box" id="loggedUserInfo">
+          <div class="logged-top-line">
+            <div class="av-wrap av-sm frame-none" id="headerAvatarWrap" onclick="openProfileModal()" style="cursor:pointer;">
+              <div class="av-inner" id="userAvatarInner">U</div>
+              <span class="av-frame-icon" id="headerFrameIcon"></span>
             </div>
+            <span class="logged-username" id="displayUsername" onclick="openProfileModal()">User</span>
+            <span class="vip-badge" id="userVipBadge" style="display:none;">VIP 0</span>
+            <button class="icon-mini-btn" onclick="copyUsername()" title="Sao chép tên tài khoản">📋</button>
+            <a href="/admin" id="btnAdminLink" class="admin-pill-mini">ADMIN</a>
+          </div>
+          <div class="logged-bal-line">
+            <span class="coin-star-badge">★</span>
+            <span class="logged-bal-val" id="displayUserBalance">0 đ</span>
+            <button class="btn-refresh-bal" onclick="manualRefreshBalance()" title="Làm mới số dư">🔄</button>
+            <button class="lobby-sound-btn" id="lobbySoundBtn" type="button" onclick="toggleLobbySound()" title="Bật/tắt âm thanh nhận tiền">🔊</button>
           </div>
         </div>
-        <div style="display:flex; gap:6px;">
-          <button class="btn-user-action" onclick="openGiftcodeModal()" style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 800; border: none; cursor:pointer;">🎁 Nhập Code</button>
-          <a href="/admin" id="btnAdminLink" class="btn-user-action" style="display:none; text-decoration:none; background:#f59e0b; color:#000; font-weight:800;">Admin</a>
-          <button class="btn-user-action" onclick="handleLogout()">Đăng Xuất</button>
-        </div>
       </div>
 
-      <!-- Các icon tiện ích bên phải -->
-      <div class="user-quick-icons">
-        <div class="u-icon-item" onclick="showToast('⭐ Cấp độ VIP: Thăng hạng VIP bằng cách tích lũy vòng quay!')">
-          <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.4h7.6l-6 4.6 2.3 7.2-6.3-4.6-6.3 4.6 2.3-7.2-6-4.6h7.6z"/></svg>
-          <span>VIP</span>
+      <!-- 4 Action Icons -->
+      <div class="quick-actions-4">
+        <div class="qa-item" onclick="openGiftcodeModal()">
+          <span class="qa-red-pill">FREE</span>
+          <div class="qa-icon-box">🎁</div>
+          <span class="qa-label">Nhập Code</span>
         </div>
-        <div class="u-icon-item" onclick="showToast('👥 Mời Bạn Bè: Nhận ngay 100.000 VNĐ khi bạn bè đăng ký!')">
-          <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-          <span>Mời Bạn</span>
+        <div class="qa-item" onclick="openLeaderboardModal()">
+          <div class="qa-icon-box">🏆</div>
+          <span class="qa-label">Xếp Hạng</span>
         </div>
-        <div class="u-icon-item" onclick="showToast('💬 CSKH: Đội ngũ hỗ trợ 24/7 trực tuyến.')">
-          <svg viewBox="0 0 24 24"><path d="M20 15.5c-1.25 0-2.45-.2-3.57-.57a1.02 1.02 0 0 0-1.02.24l-2.2 2.2a15.045 15.045 0 0 1-6.59-6.59l2.2-2.21a.96.96 0 0 0 .25-1A11.36 11.36 0 0 1 8.5 4c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.5c0-.55-.45-1-1-1zM19 12h2a9 9 0 0 0-9-9v2a7 7 0 0 1 7 7z"/></svg>
-          <span>CSKH</span>
+        <div class="qa-item" onclick="openReferralModal()">
+          <span class="qa-red-pill">+50K</span>
+          <div class="qa-icon-box">👥</div>
+          <span class="qa-label">Mời Bạn</span>
+        </div>
+        <div class="qa-item" onclick="openAgencyModal()">
+          <div class="qa-icon-box">🤝</div>
+          <span class="qa-label">Đại Lý</span>
         </div>
       </div>
     </div>
 
-    <!-- 5. Main Game Layout (Menu Phân Loại Trái & Lưới Game Phải) -->
+    <!-- 4. Main Content (Sidebar Left + 3-Col Game Grid Right) -->
     <div class="main-game-layout">
-      <!-- Cột danh mục bên trái -->
+      <!-- Left Category Rail -->
       <aside class="sidebar-categories">
-        <button class="cat-btn active" onclick="switchCategory('all', this)">
+        <button class="cat-btn active" data-cat-btn="all" onclick="switchCategory('all', this)">
           <span class="cat-icon">🔥</span>
           <span class="cat-name">Tất Cả</span>
         </button>
-        <button class="cat-btn" onclick="switchCategory('slot', this)">
+        <button class="cat-btn" data-cat-btn="slot" onclick="switchCategory('slot', this)">
           <span class="cat-icon">🎡</span>
           <span class="cat-name">Vòng Quay</span>
         </button>
-        <button class="cat-btn" onclick="switchCategory('arcade', this)">
-          <span class="cat-icon">⛏️</span>
-          <span class="cat-name">Arcade / Đào Kho Báu</span>
-        </button>
-        <button class="cat-btn" onclick="switchCategory('crash', this)">
-          <span class="cat-icon">✈️</span>
-          <span class="cat-name">Bay Lượn / Crash</span>
-        </button>
-        <button class="cat-btn" onclick="switchCategory('fish', this)">
+        <button class="cat-btn" data-cat-btn="fish" onclick="switchCategory('fish', this)">
           <span class="cat-icon">🐟</span>
           <span class="cat-name">Bắn Cá</span>
         </button>
+        <button class="cat-btn" data-cat-btn="casino" onclick="switchCategory('casino', this)">
+          <span class="cat-icon">🎲</span>
+          <span class="cat-name">Casino</span>
+        </button>
+        <button class="cat-btn" data-cat-btn="card" onclick="switchCategory('card', this)">
+          <span class="cat-icon">🃏</span>
+          <span class="cat-name">Game Bài</span>
+        </button>
+        <button class="cat-btn" data-cat-btn="crash" onclick="switchCategory('crash', this)">
+          <span class="cat-icon">✈️</span>
+          <span class="cat-name">Bay Lượn</span>
+        </button>
+        <button class="cat-btn" data-cat-btn="arcade" onclick="switchCategory('arcade', this)">
+          <span class="cat-icon">⛏️</span>
+          <span class="cat-name">Kho Báu</span>
+        </button>
+        <button class="cat-btn" data-cat-btn="favorite" onclick="switchCategory('favorite', this)">
+          <span class="cat-icon">⭐</span>
+          <span class="cat-name">Yêu Thích</span>
+        </button>
       </aside>
 
-      <!-- Danh sách game bên phải -->
+      <!-- Right Game Area -->
       <main class="game-content-area">
         <div class="sub-tabs-header">
-          <div class="sub-tab active" onclick="switchSubTab(this)">Hot Nhất</div>
-          <div class="sub-tab" onclick="switchSubTab(this)">Mới Nhất</div>
-          <div class="sub-tab" onclick="switchSubTab(this)">Yêu Thích</div>
+          <div class="sub-tabs-group">
+            <div class="sub-tab active" onclick="switchSubTab('hot', this)">Hot Nhất</div>
+            <div class="sub-tab" onclick="switchSubTab('new', this)">Mới Nhất</div>
+            <div class="sub-tab" onclick="switchSubTab('fav', this)">Yêu Thích</div>
+          </div>
+          <span class="game-count-pill" id="gameCountBadge">42 Game</span>
         </div>
 
-        <!-- Lưới game chính -->
+        <!-- 3-Column Game Grid (42 Real Playable Games) -->
         <div class="game-grid" id="gameGrid">
 
-          <!-- Game 1: Quyết Chiến Giành Tiền Thưởng (Wild Bounty Showdown - Slot 135) -->
-          <div class="game-card" data-cat="slot" onclick="launchGame('slot135')">
+          <!-- 1. Quyết Chiến Giành Tiền Thưởng (135) -->
+          <div class="game-card" data-cat="slot" data-game="pg:135" data-tier="hot" onclick="launchGame('pg:135')">
             <div class="game-card-banner">
-              <span class="card-hot-badge">HOT</span>
+              <span class="card-badge-pill badge-best">BEST</span>
+              <button class="card-fav-btn" data-fav-id="pg:135" onclick="toggleFavorite(event, 'pg:135')">★</button>
               <img src="/images/game135.png" alt="Quyết Chiến Giành Tiền Thưởng">
             </div>
+            <div class="game-provider-tag">PG</div>
             <div class="game-card-title">Quyết Chiến Giành...</div>
-            <div class="game-card-tag">Vòng Quay • PG Soft</div>
           </div>
 
-          <!-- Game 2: Falling Pickaxe (Arcade / Đào Kho Báu) -->
-          <div class="game-card" data-cat="arcade" onclick="launchGame('falling-pickaxe')">
+          <!-- === GAME MỚI: TIẾN LÊN MIỀN NAM, XÌ DÁCH PHÒNG & BỘ 3 DJ/CLUB === -->
+          <div class="game-card" data-cat="card" data-game="tien-len" data-tier="hot" onclick="launchGame('tien-len')">
             <div class="game-card-banner">
-              <span class="card-new-badge">MỚI</span>
-              <img src="/images/falling_pickaxe.png" alt="Falling Pickaxe">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="tien-len" onclick="toggleFavorite(event, 'tien-len')">★</button>
+              <img src="/images/tien_len.png" alt="Tiến Lên Miền Nam">
             </div>
-            <div class="game-card-title">Falling Pickaxe</div>
-            <div class="game-card-tag">Arcade • Đào Kho Báu</div>
+            <div class="game-provider-tag v8">V8</div>
+            <div class="game-card-title">Tiến Lên Miền Nam</div>
           </div>
 
-          <!-- Game 3: Aviamasters 2 (Bay Lượn / Crash) -->
-          <div class="game-card" data-cat="crash" onclick="launchGame('aviamasters2')">
+          <div class="game-card" data-cat="card" data-game="xi-dach" data-tier="hot" onclick="launchGame('xi-dach')">
             <div class="game-card-banner">
-              <span class="card-hot-badge">HOT</span>
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="xi-dach" onclick="toggleFavorite(event, 'xi-dach')">★</button>
+              <img src="/images/xi_dach_room.png" alt="Xì Dách Phòng">
+            </div>
+            <div class="game-provider-tag v8">V8</div>
+            <div class="game-card-title">Xì Dách Phòng</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pp:vs10djneko" data-tier="hot" onclick="launchGame('pp:vs10djneko')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pp:vs10djneko" onclick="toggleFavorite(event, 'pp:vs10djneko')">★</button>
+              <img src="/images/pp_djneko.png" alt="DJ Mèo (Neko)">
+            </div>
+            <div class="game-provider-tag pp">PP</div>
+            <div class="game-card-title">DJ Mèo (Neko)</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:1420892" data-tier="hot" onclick="launchGame('pg:1420892')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:1420892" onclick="toggleFavorite(event, 'pg:1420892')">★</button>
+              <img src="/images/pg1420892.png" alt="DJ Vàng Sôi Động">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">DJ Vàng Sôi Động</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:117" data-tier="new" onclick="launchGame('pg:117')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:117" onclick="toggleFavorite(event, 'pg:117')">★</button>
+              <img src="/images/pg117.png" alt="Đêm Cocktail">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Đêm Cocktail</div>
+          </div>
+
+          <!-- === 10 GAME DEMO BGAMING MỚI (ĐA THỂ LOẠI) === -->
+          <div class="game-card" data-cat="fish" data-game="bg:FishingClub" data-tier="hot" onclick="launchGame('bg:FishingClub')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="bg:FishingClub" onclick="toggleFavorite(event, 'bg:FishingClub')">★</button>
+              <img src="/images/bg_FishingClub.png" alt="Câu Cá Hoàng Kim">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Câu Cá Hoàng Kim</div>
+          </div>
+
+          <div class="game-card" data-cat="crash" data-game="bg:SpaceXY" data-tier="hot" onclick="launchGame('bg:SpaceXY')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="bg:SpaceXY" onclick="toggleFavorite(event, 'bg:SpaceXY')">★</button>
+              <img src="/images/bg_SpaceXY.png" alt="Tàu Vũ Trụ XY">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Tàu Vũ Trụ XY</div>
+          </div>
+
+          <div class="game-card" data-cat="crash" data-game="bg:Aviamasters" data-tier="hot" onclick="launchGame('bg:Aviamasters')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="bg:Aviamasters" onclick="toggleFavorite(event, 'bg:Aviamasters')">★</button>
+              <img src="/images/bg_Aviamasters.png" alt="Aviamasters">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Aviamasters</div>
+          </div>
+
+          <div class="game-card" data-cat="arcade" data-game="bg:Plinko2" data-tier="hot" onclick="launchGame('bg:Plinko2')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="bg:Plinko2" onclick="toggleFavorite(event, 'bg:Plinko2')">★</button>
+              <img src="/images/bg_Plinko2.png" alt="Plinko 2">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Plinko 2</div>
+          </div>
+
+          <div class="game-card" data-cat="arcade" data-game="bg:MinesweeperXY" data-tier="new" onclick="launchGame('bg:MinesweeperXY')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="bg:MinesweeperXY" onclick="toggleFavorite(event, 'bg:MinesweeperXY')">★</button>
+              <img src="/images/bg_MinesweeperXY.png" alt="Dò Mìn XY">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Dò Mìn XY</div>
+          </div>
+
+          <div class="game-card" data-cat="arcade" data-game="bg:HeadsTailsXY" data-tier="new" onclick="launchGame('bg:HeadsTailsXY')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="bg:HeadsTailsXY" onclick="toggleFavorite(event, 'bg:HeadsTailsXY')">★</button>
+              <img src="/images/bg_HeadsTailsXY.png" alt="Sấp Ngửa XY">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Sấp Ngửa XY</div>
+          </div>
+
+          <div class="game-card" data-cat="arcade" data-game="bg:ScratchDice" data-tier="new" onclick="launchGame('bg:ScratchDice')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="bg:ScratchDice" onclick="toggleFavorite(event, 'bg:ScratchDice')">★</button>
+              <img src="/images/bg_ScratchDice.png" alt="Cào Xí Ngầu">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Cào Xí Ngầu</div>
+          </div>
+
+          <div class="game-card" data-cat="casino" data-game="bg:EuropeanRoulette" data-tier="hot" onclick="launchGame('bg:EuropeanRoulette')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="bg:EuropeanRoulette" onclick="toggleFavorite(event, 'bg:EuropeanRoulette')">★</button>
+              <img src="/images/bg_EuropeanRoulette.png" alt="Roulette Châu Âu">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Roulette Châu Âu</div>
+          </div>
+
+          <div class="game-card" data-cat="casino" data-game="bg:RocketDiceXY" data-tier="new" onclick="launchGame('bg:RocketDiceXY')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="bg:RocketDiceXY" onclick="toggleFavorite(event, 'bg:RocketDiceXY')">★</button>
+              <img src="/images/bg_RocketDiceXY.png" alt="Xúc Xắc Tên Lửa">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Xúc Xắc Tên Lửa</div>
+          </div>
+
+          <div class="game-card" data-cat="card" data-game="bg:MultihandBlackjack" data-tier="hot" onclick="launchGame('bg:MultihandBlackjack')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="bg:MultihandBlackjack" onclick="toggleFavorite(event, 'bg:MultihandBlackjack')">★</button>
+              <img src="/images/bg_MultihandBlackjack.png" alt="Blackjack Đa Tay">
+            </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
+            <div class="game-card-title">Blackjack Đa Tay</div>
+          </div>
+
+          <!-- === 10 GAME DEMO PG SOFT MỚI === -->
+          <div class="game-card" data-cat="arcade" data-game="pg:1738001" data-tier="hot" onclick="launchGame('pg:1738001')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:1738001" onclick="toggleFavorite(event, 'pg:1738001')">★</button>
+              <img src="/images/pg1738001.png" alt="Gà Chạy Thoát">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Gà Chạy Thoát</div>
+          </div>
+
+          <div class="game-card" data-cat="card" data-game="pg:63" data-tier="hot" onclick="launchGame('pg:63')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:63" onclick="toggleFavorite(event, 'pg:63')">★</button>
+              <img src="/images/pg63.png" alt="Rồng Hổ PG">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Rồng Hổ PG</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:71" data-tier="hot" onclick="launchGame('pg:71')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:71" onclick="toggleFavorite(event, 'pg:71')">★</button>
+              <img src="/images/pg71.png" alt="Thần Tài Gõ Cửa">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Thần Tài Gõ Cửa</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:57" data-tier="hot" onclick="launchGame('pg:57')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:57" onclick="toggleFavorite(event, 'pg:57')">★</button>
+              <img src="/images/pg57.png" alt="Ấp Trứng Rồng">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Ấp Trứng Rồng</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:67" data-tier="new" onclick="launchGame('pg:67')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:67" onclick="toggleFavorite(event, 'pg:67')">★</button>
+              <img src="/images/pg67.png" alt="Bóng Đá Thiếu Lâm">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Bóng Đá Thiếu Lâm</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:70" data-tier="new" onclick="launchGame('pg:70')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:70" onclick="toggleFavorite(event, 'pg:70')">★</button>
+              <img src="/images/pg70.png" alt="Kẹo Ngọt Bùng Nổ">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Kẹo Ngọt Bùng Nổ</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:104" data-tier="hot" onclick="launchGame('pg:104')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:104" onclick="toggleFavorite(event, 'pg:104')">★</button>
+              <img src="/images/pg104.png" alt="Kẻ Cướp Mexico">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Kẻ Cướp Mexico</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:124" data-tier="new" onclick="launchGame('pg:124')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:124" onclick="toggleFavorite(event, 'pg:124')">★</button>
+              <img src="/images/pg124.png" alt="Đấu Trường Sinh Tử">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Đấu Trường Sinh Tử</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:53" data-tier="new" onclick="launchGame('pg:53')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:53" onclick="toggleFavorite(event, 'pg:53')">★</button>
+              <img src="/images/pg53.png" alt="Chim Cánh Cụt Băng">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Chim Cánh Cụt Băng</div>
+          </div>
+
+          <div class="game-card" data-cat="slot" data-game="pg:130" data-tier="new" onclick="launchGame('pg:130')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:130" onclick="toggleFavorite(event, 'pg:130')">★</button>
+              <img src="/images/pg130.png" alt="Heo Vàng May Mắn">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Heo Vàng May Mắn</div>
+          </div>
+
+          <!-- Bắn Cá Đại Dương -->
+          <div class="game-card" data-cat="fish" data-game="ban-ca" data-tier="hot" onclick="launchGame('ban-ca')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="ban-ca" onclick="toggleFavorite(event, 'ban-ca')">★</button>
+              <img src="/images/ban_ca.png" alt="Bắn Cá Đại Dương">
+            </div>
+            <div class="game-provider-tag jili">JILI</div>
+            <div class="game-card-title">Bắn Cá Đại Dương</div>
+          </div>
+
+          <!-- Tài Xỉu Siêu Tốc -->
+          <div class="game-card" data-cat="casino" data-game="tai-xiu" data-tier="hot" onclick="launchGame('tai-xiu')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="tai-xiu" onclick="toggleFavorite(event, 'tai-xiu')">★</button>
+              <img src="/images/tai_xiu.png" alt="Tài Xỉu Siêu Tốc">
+            </div>
+            <div class="game-provider-tag sexy">SEXY</div>
+            <div class="game-card-title">Tài Xỉu Siêu Tốc</div>
+          </div>
+
+          <!-- Xóc Đĩa Hoàng Gia -->
+          <div class="game-card" data-cat="casino" data-game="xoc-dia" data-tier="new" onclick="launchGame('xoc-dia')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="xoc-dia" onclick="toggleFavorite(event, 'xoc-dia')">★</button>
+              <img src="/images/xoc_dia.png" alt="Xóc Đĩa Hoàng Gia">
+            </div>
+            <div class="game-provider-tag dg">DG</div>
+            <div class="game-card-title">Xóc Đĩa Hoàng Gia</div>
+          </div>
+
+          <!-- Rồng Hổ -->
+          <div class="game-card" data-cat="card" data-game="rong-ho" data-tier="new" onclick="launchGame('rong-ho')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="rong-ho" onclick="toggleFavorite(event, 'rong-ho')">★</button>
+              <img src="/images/rong_ho.png" alt="Rồng Hổ">
+            </div>
+            <div class="game-provider-tag v8">V8</div>
+            <div class="game-card-title">Rồng Hổ</div>
+          </div>
+
+          <!-- Xì Dách 21 -->
+          <div class="game-card" data-cat="card" data-game="blackjack" data-tier="new" onclick="launchGame('blackjack')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="blackjack" onclick="toggleFavorite(event, 'blackjack')">★</button>
+              <img src="/images/blackjack.png" alt="Xì Dách 21">
+            </div>
+            <div class="game-provider-tag jili">JILI</div>
+            <div class="game-card-title">Xì Dách 21</div>
+          </div>
+
+          <!-- 2. Kho Báu Aztec (87) -->
+          <div class="game-card" data-cat="slot" data-game="pg:87" data-tier="hot" onclick="launchGame('pg:87')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-best">BEST</span>
+              <button class="card-fav-btn" data-fav-id="pg:87" onclick="toggleFavorite(event, 'pg:87')">★</button>
+              <img src="/images/pg87.png" alt="Kho Báu Aztec">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Kho Báu Aztec</div>
+          </div>
+
+          <!-- 3. Đường Mạt Chược 2 (74) -->
+          <div class="game-card" data-cat="slot" data-game="pg:74" data-tier="hot" onclick="launchGame('pg:74')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-best">BEST</span>
+              <button class="card-fav-btn" data-fav-id="pg:74" onclick="toggleFavorite(event, 'pg:74')">★</button>
+              <img src="/images/pg74.png" alt="Đường Mạt Chược 2">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Đường Mạt Chược 2</div>
+          </div>
+
+          <!-- 4. Đường Mạt Chược (65) -->
+          <div class="game-card" data-cat="slot" data-game="pg:65" data-tier="hot" onclick="launchGame('pg:65')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:65" onclick="toggleFavorite(event, 'pg:65')">★</button>
+              <img src="/images/pg65.png" alt="Đường Mạt Chược">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Đường Mạt Chược</div>
+          </div>
+
+          <!-- 5. Neko May Mắn (89) -->
+          <div class="game-card" data-cat="slot" data-game="pg:89" data-tier="hot" onclick="launchGame('pg:89')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-best">BEST</span>
+              <button class="card-fav-btn" data-fav-id="pg:89" onclick="toggleFavorite(event, 'pg:89')">★</button>
+              <img src="/images/pg89.png" alt="Neko May Mắn">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Neko May Mắn</div>
+          </div>
+
+          <!-- 6. Năm Mới Lộ Lộ Phát (1312883) -->
+          <div class="game-card" data-cat="slot" data-game="pg:1312883" data-tier="new" onclick="launchGame('pg:1312883')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:1312883" onclick="toggleFavorite(event, 'pg:1312883')">★</button>
+              <img src="/images/pg1312883.png" alt="Năm Mới Lộ Lộ Phát">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Năm Mới Lộ Lộ Phát</div>
+          </div>
+
+          <!-- 7. Aviamasters 2 -->
+          <div class="game-card" data-cat="crash" data-game="aviamasters2" data-tier="hot" onclick="launchGame('aviamasters2')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="aviamasters2" onclick="toggleFavorite(event, 'aviamasters2')">★</button>
               <img src="/images/aviamasters2.png" alt="Aviamasters 2">
             </div>
+            <div class="game-provider-tag bgaming">BGAMING</div>
             <div class="game-card-title">Aviamasters 2</div>
-            <div class="game-card-tag">Bay Lượn • Crash Game</div>
+          </div>
+
+          <!-- 8. Falling Pickaxe -->
+          <div class="game-card" data-cat="arcade" data-game="falling-pickaxe" data-tier="new" onclick="launchGame('falling-pickaxe')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="falling-pickaxe" onclick="toggleFavorite(event, 'falling-pickaxe')">★</button>
+              <img src="/images/falling_pickaxe.png" alt="Falling Pickaxe">
+            </div>
+            <div class="game-provider-tag pixmove">PIXMOVE</div>
+            <div class="game-card-title">Falling Pickaxe</div>
+          </div>
+
+          <!-- 9. Hổ May Mắn (126) -->
+          <div class="game-card" data-cat="slot" data-game="pg:126" data-tier="hot" onclick="launchGame('pg:126')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:126" onclick="toggleFavorite(event, 'pg:126')">★</button>
+              <img src="/images/pg126.png" alt="Hổ May Mắn">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Hổ May Mắn</div>
+          </div>
+
+          <!-- 10. Trâu May Mắn (98) -->
+          <div class="game-card" data-cat="slot" data-game="pg:98" data-tier="hot" onclick="launchGame('pg:98')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-hot">HOT</span>
+              <button class="card-fav-btn" data-fav-id="pg:98" onclick="toggleFavorite(event, 'pg:98')">★</button>
+              <img src="/images/pg98.png" alt="Trâu May Mắn">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Trâu May Mắn</div>
+          </div>
+
+          <!-- 11. Thỏ May Mắn (1543462) -->
+          <div class="game-card" data-cat="slot" data-game="pg:1543462" data-tier="new" onclick="launchGame('pg:1543462')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:1543462" onclick="toggleFavorite(event, 'pg:1543462')">★</button>
+              <img src="/images/pg1543462.png" alt="Thỏ May Mắn">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Thỏ May Mắn</div>
+          </div>
+
+          <!-- 12. Rồng May Mắn (1695365) -->
+          <div class="game-card" data-cat="slot" data-game="pg:1695365" data-tier="new" onclick="launchGame('pg:1695365')">
+            <div class="game-card-banner">
+              <span class="card-badge-pill badge-new">MỚI</span>
+              <button class="card-fav-btn" data-fav-id="pg:1695365" onclick="toggleFavorite(event, 'pg:1695365')">★</button>
+              <img src="/images/pg1695365.png" alt="Rồng May Mắn">
+            </div>
+            <div class="game-provider-tag">PG</div>
+            <div class="game-card-title">Rồng May Mắn</div>
           </div>
 
         </div>
 
-        <!-- Màn hình trạng thái trống cho các danh mục đang cập nhật -->
+        <!-- Trạng thái trống cho mục Yêu Thích nếu chưa thả sao -->
         <div class="empty-category-view" id="emptyCategoryView">
-          <div class="empty-category-icon" id="emptyIcon">🚀</div>
-          <div class="empty-category-title" id="emptyTitle">Đang Cập Nhật Nội Dung</div>
-          <div class="empty-category-desc" id="emptyDesc">Chuyên mục đang trong quá trình chuẩn bị máy chủ game bản quyền. Vui lòng quay lại sau!</div>
+          <div class="empty-category-icon" id="emptyIcon">⭐</div>
+          <div class="empty-category-title" id="emptyTitle">Chưa Có Game Yêu Thích</div>
+          <div class="empty-category-desc" id="emptyDesc">Bấm vào biểu tượng ★ ở góc phải thẻ game để lưu trò chơi bạn thích nhất!</div>
           <button class="btn-return-all" onclick="resetToAllCategories()">Xem Tất Cả Trò Chơi</button>
         </div>
-
       </main>
     </div>
 
-    <!-- 6. Bottom Navigation Bar -->
+    <button class="floating-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ TOP</button>
+
+    <!-- 5. Bottom Navigation Bar -->
     <nav class="bottom-nav-bar">
       <div class="nav-item active" id="navHome" onclick="resetToAllCategories()">
-        <span class="nav-icon">🏠</span>
+        <div class="nav-icon-wrap">🏠</div>
         <span class="nav-label">Trang Chủ</span>
       </div>
-      <div class="nav-item" onclick="openGiftcodeModal()">
-        <span class="nav-icon">🎁</span>
-        <span class="nav-label">Nhận Code</span>
+      <div class="nav-item" onclick="openCheckinModal()">
+        <div class="nav-icon-wrap">💰</div>
+        <span class="nav-label">Hoàn Trả</span>
       </div>
-      <div class="nav-item" onclick="openLeaderboardModal()">
-        <span class="nav-icon">🏆</span>
-        <span class="nav-label">Xếp Hạng</span>
+      <div class="nav-item" onclick="openPromoModal()">
+        <span class="nav-badge-count">3</span>
+        <div class="nav-icon-wrap">🎁</div>
+        <span class="nav-label">Khuyến Mãi</span>
       </div>
-      <div class="nav-item" onclick="showToast('📋 Nhiệm Vụ: Hoàn thành 10 vòng quay mỗi ngày để nhận quà!')">
-        <span class="nav-icon">📋</span>
-        <span class="nav-label">Nhiệm Vụ</span>
-        <span class="nav-badge-dot"></span>
+      <div class="nav-item" onclick="openSupportModal()">
+        <div class="nav-icon-wrap">🎧</div>
+        <span class="nav-label">CSKH</span>
       </div>
       <div class="nav-item" onclick="handleProfileNav()">
-        <span class="nav-icon">👤</span>
-        <span class="nav-label">Cá Nhân</span>
+        <div class="nav-icon-wrap">👤</div>
+        <span class="nav-label">Tôi</span>
       </div>
     </nav>
   </div>
 
-  <!-- 7. Modal Đăng nhập / Đăng ký -->
-  <div class="modal-overlay" id="authModal">
+  <!-- MODAL 1: Đăng nhập / Đăng ký -->
+  <div class="modal-overlay" id="authModal" onclick="if(event.target === this) closeAuthModal()">
     <div class="modal-box">
       <div class="modal-header-tabs">
         <button class="auth-tab-btn active" id="tabBtnLogin" onclick="switchAuthTab('login')">Đăng Nhập</button>
         <button class="auth-tab-btn" id="tabBtnRegister" onclick="switchAuthTab('register')">Đăng Ký</button>
       </div>
-
       <div class="modal-body">
-        <div id="promoRegisterBadge" class="promo-banner-badge" style="display:none; background:rgba(245,158,11,0.15); border-color:rgba(245,158,11,0.35); color:#f59e0b;">
-          🎁 <strong>NHẬP GIFTCODE</strong> để nhận tiền thưởng trải nghiệm trực tiếp vào ví!
+        <div id="promoRegisterBadge" class="info-callout" style="display:none;">
+          🎁 Đăng ký mới xong bạn có thể <strong>Điểm Danh Hoàn Trả (+20.000đ)</strong> và nhập <strong>Giftcode</strong> từ Admin!
         </div>
-
         <div class="error-msg-box" id="authErrorMsg"></div>
-
         <form id="authForm" onsubmit="handleAuthSubmit(event)">
           <div class="form-group">
             <label for="inputUsername">Tên tài khoản</label>
             <input type="text" id="inputUsername" class="form-control" placeholder="Nhập tên đăng nhập..." required autocomplete="username">
           </div>
-
           <div class="form-group">
             <label for="inputPassword">Mật khẩu</label>
             <input type="password" id="inputPassword" class="form-control" placeholder="Nhập mật khẩu..." required autocomplete="current-password">
           </div>
-
-          <button type="submit" class="btn-submit-auth" id="btnSubmitAuth">Đăng Nhập</button>
+          <div class="form-group" id="refInputGroup" style="display:none;">
+            <label for="inputReferralCode">Mã người giới thiệu (Tùy chọn)</label>
+            <input type="text" id="inputReferralCode" class="form-control" placeholder="Tên bạn bè đã mời bạn...">
+          </div>
+          <button type="submit" class="btn-primary-full" id="btnSubmitAuth">Đăng Nhập</button>
           <button type="button" class="btn-close-modal" onclick="closeAuthModal()">Đóng cửa sổ</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- 8. Modal Thông Tin Cá Nhân (Profile Modal) -->
-  <div class="modal-overlay" id="profileModal">
-    <div class="modal-box">
-      <div style="background:#0b1324; padding:16px 20px; border-bottom:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:800; font-size:15px; color:#f59e0b;">👤 Thông Tin Tài Khoản</span>
-        <button onclick="closeProfileModal()" style="background:none; border:none; color:#94a3b8; font-size:18px; cursor:pointer;">✕</button>
+  <!-- MODAL 2: Thông Tin Cá Nhân (VIP, Đổi Ảnh Đại Diện & Khung) -->
+  <div class="modal-overlay" id="profileModal" onclick="if(event.target === this) closeModal('profileModal')">
+    <div class="modal-box" style="max-height:88vh; overflow-y:auto;">
+      <div class="modal-top-header">
+        <h3>👤 Tài Khoản & VIP</h3>
+        <button class="modal-x-btn" onclick="closeModal('profileModal')">✕</button>
       </div>
       <div class="modal-body">
-        <div class="profile-card-content">
-          <div class="profile-field">
-            <span style="color:#94a3b8;">Tên tài khoản:</span>
-            <strong id="profUsername" style="color:#fff;">-</strong>
+        <div style="display:flex; align-items:center; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
+          <div class="av-wrap av-lg frame-none" id="profAvatarWrap">
+            <div class="av-inner" id="profAvatarInner">U</div>
+            <span class="av-frame-icon" id="profFrameIcon"></span>
           </div>
-          <div class="profile-field">
-            <span style="color:#94a3b8;">Số dư khả dụng:</span>
-            <strong id="profBalance" style="color:#10b981;">0 đ</strong>
-          </div>
-          <div class="profile-field">
-            <span style="color:#94a3b8;">Cấp bậc thành viên:</span>
-            <span id="profRole" style="color:#38bdf8; font-weight:700;">Thành Viên</span>
+          <div style="flex:1; min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <strong id="profUsername" style="color:#0f172a; font-size:15px;">-</strong>
+              <span class="vip-badge" id="profVipBadge">VIP 0</span>
+            </div>
+            <div style="font-size:13px; font-weight:800; color:#059669; margin-top:2px;" id="profBalance">0 đ</div>
+            <div style="font-size:11px; color:#b45309; font-weight:700; margin-top:3px;" id="profVipBonus">Nhập Giftcode: +0% thưởng thêm</div>
+            <div class="vip-progress-track"><div class="vip-progress-fill" id="profVipBar" style="width:0%"></div></div>
+            <div style="font-size:10px; color:#64748b; margin-top:2px;" id="profVipNext">Tiến trình VIP tiếp theo</div>
           </div>
         </div>
 
-        <div style="margin-top:16px; display:flex; flex-direction:column; gap:8px;">
-          <button onclick="closeProfileModal(); openGiftcodeModal();" style="background:linear-gradient(135deg, #f59e0b, #d97706); color:#000; padding:10px; border-radius:8px; font-weight:800; cursor:pointer; border:none;">🎁 Nhập Mã Giftcode Nhận Thưởng</button>
-          <a href="/admin" id="profAdminBtn" style="display:none; text-align:center; background:#f59e0b; color:#000; padding:10px; border-radius:8px; font-weight:800; text-decoration:none;">Truy Cập Trang Quản Trị (Admin)</a>
-          <button onclick="handleLogout()" style="background:rgba(239,68,68,0.2); border:1px solid rgba(239,68,68,0.4); color:#ef4444; padding:10px; border-radius:8px; font-weight:700; cursor:pointer;">Đăng Xuất</button>
+        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+          <div class="profile-field">
+            <span style="color:#64748b;">Vai trò:</span>
+            <span id="profRole" style="color:#1d6ef2; font-weight:800;">Thành Viên</span>
+          </div>
+          <div class="profile-field">
+            <span style="color:#64748b;">Đã mời bạn bè:</span>
+            <strong id="profRefStats" style="color:#d97706;">0 người (0 đ)</strong>
+          </div>
+        </div>
+
+        <!-- Đổi Ảnh Đại Diện -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <strong style="font-size:12.5px; color:#1e293b;">🖼️ Ảnh Đại Diện</strong>
+            <label style="background:#1d6ef2; color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer;">
+              Tải ảnh lên
+              <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
+            </label>
+          </div>
+          <div class="preset-av-grid" id="presetAvatarGrid"></div>
+        </div>
+
+        <!-- Tủ Khung Avatar -->
+        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
+          <strong style="font-size:12.5px; color:#1e293b;">✨ Khung Đại Diện (Phân loại độ hiếm)</strong>
+          <div class="rarity-filter-bar" id="lobbyRarityBar">
+            <button type="button" class="rarity-pill active" data-r="all" onclick="setLobbyFrameRarity('all', this)">Tất Cả</button>
+            <button type="button" class="rarity-pill" data-r="common" onclick="setLobbyFrameRarity('common', this)">Bình Thường</button>
+            <button type="button" class="rarity-pill" data-r="rare" onclick="setLobbyFrameRarity('rare', this)">Hiếm</button>
+            <button type="button" class="rarity-pill" data-r="epic" onclick="setLobbyFrameRarity('epic', this)">Sử Thi</button>
+            <button type="button" class="rarity-pill" data-r="legendary" onclick="setLobbyFrameRarity('legendary', this)">Huyền Thoại</button>
+            <button type="button" class="rarity-pill" data-r="special" onclick="setLobbyFrameRarity('special', this)">Đặc Biệt</button>
+          </div>
+          <div class="frame-wardrobe" id="frameWardrobe"></div>
+        </div>
+
+        <div class="prof-section" style="margin-top:10px;">
+          <div class="prof-section-title" style="font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:6px;">🃏 Skin Bộ Bài Đặc Quyền (Tiến Lên & Xì Dách)</div>
+          <div class="rarity-filter-bar" id="lobbySkinRarityBar">
+            <button type="button" class="rarity-pill active" data-r="all" onclick="setLobbySkinRarity('all', this)">Tất Cả</button>
+            <button type="button" class="rarity-pill" data-r="common" onclick="setLobbySkinRarity('common', this)">Bình Thường</button>
+            <button type="button" class="rarity-pill" data-r="rare" onclick="setLobbySkinRarity('rare', this)">Hiếm</button>
+            <button type="button" class="rarity-pill" data-r="epic" onclick="setLobbySkinRarity('epic', this)">Sử Thi</button>
+            <button type="button" class="rarity-pill" data-r="legendary" onclick="setLobbySkinRarity('legendary', this)">Huyền Thoại</button>
+            <button type="button" class="rarity-pill" data-r="special" onclick="setLobbySkinRarity('special', this)">Đặc Biệt</button>
+          </div>
+          <div class="frame-wardrobe" id="cardSkinWardrobe"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn-gold-full" onclick="closeModal('profileModal'); openGiftcodeModal();">🎁 Nhập Mã Giftcode</button>
+          <button class="btn-primary-full" onclick="closeModal('profileModal'); openCheckinModal();">💰 Điểm Danh Hoàn Trả Hôm Nay</button>
+          <a href="/admin" id="profAdminBtn" style="display:none; text-align:center; background:#0f172a; color:#fbbf24; padding:11px; border-radius:10px; font-weight:800; text-decoration:none; font-size:13px;">⚙️ Trang Quản Trị (Admin)</a>
+          <button onclick="handleLogout()" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:10px; border-radius:10px; font-weight:700; cursor:pointer; font-size:13px;">Đăng Xuất</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 8.5. Modal Nhập Gift Code (Mã Quà Tặng Do Admin Ban Hành) -->
+  <!-- MODAL 3: Nhập Giftcode -->
   <div class="modal-overlay" id="giftcodeModal" onclick="if(event.target === this) closeGiftcodeModal()">
-    <div class="modal-box" style="border: 1px solid rgba(245, 158, 11, 0.4); box-shadow: 0 20px 60px rgba(0,0,0,0.8), 0 0 25px rgba(245, 158, 11, 0.2);">
-      <div style="background: linear-gradient(180deg, #182542 0%, #0d1527 100%); padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; justify-content: space-between; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <span style="font-size: 22px;">🎁</span>
-          <strong style="color: #ffffff; font-size: 15px; font-weight: 800;">NHẬP MÃ GIFT CODE</strong>
-        </div>
-        <button onclick="closeGiftcodeModal()" style="background: none; border: none; color: #94a3b8; font-size: 18px; cursor: pointer;">✕</button>
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>🎁 NHẬP MÃ GIFT CODE</h3>
+        <button class="modal-x-btn" onclick="closeGiftcodeModal()">✕</button>
       </div>
-
       <div class="modal-body">
-        <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 12px; color: #f59e0b; line-height: 1.5;">
-          ✨ Nhập mã Giftcode do Ban Quản Trị (Admin) cấp để nhận thưởng tức thì vào ví của bạn!
+        <div class="info-callout" id="giftcodeVipCallout">
+          ✨ Nhập mã Giftcode do Ban Quản Trị (Admin) phát để nhận thưởng tức thì vào ví! (VIP 1–10 nhận thêm <strong>+1% đến +10%</strong>)
         </div>
-
-        <div id="giftcodeAlertBox" style="display: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; margin-bottom: 14px;"></div>
-
+        <div id="giftcodeAlertBox" style="display:none; padding:10px 12px; border-radius:9px; font-size:12.5px; font-weight:700; margin-bottom:12px;"></div>
         <form onsubmit="handleRedeemGiftcode(event)">
           <div class="form-group">
-            <label for="inputGiftcode" style="color: #cbd5e1; font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px;">Mã Quà Tặng (Giftcode)</label>
-            <input type="text" id="inputGiftcode" class="form-control" placeholder="VD: TANTHU500K..." style="text-transform: uppercase; font-weight: 800; letter-spacing: 1.5px; color: #f59e0b; font-size: 15px; text-align: center;" required autocomplete="off">
+            <label for="inputGiftcode">Mã Quà Tặng (Giftcode)</label>
+            <input type="text" id="inputGiftcode" class="form-control" placeholder="VD: TANTHU500K..." style="text-transform:uppercase; font-weight:800; letter-spacing:1.2px; color:#d97706; text-align:center; font-size:15px;" required autocomplete="off">
           </div>
-
-          <button type="submit" id="btnSubmitGiftcode" class="btn-submit-auth" style="margin-top: 10px; background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);">
-            🎁 Nhận Thưởng Ngay
-          </button>
+          <button type="submit" id="btnSubmitGiftcode" class="btn-gold-full">🎁 Nhận Thưởng Ngay</button>
           <button type="button" class="btn-close-modal" onclick="closeGiftcodeModal()">Đóng cửa sổ</button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- 9. Modal Bảng Xếp Hạng (Leaderboard Modal) -->
+  <!-- MODAL 4: Bảng Xếp Hạng Tài Phú -->
   <div class="modal-overlay" id="leaderboardModal" onclick="if(event.target === this) closeLeaderboardModal()">
-    <div class="lb-modal-box">
-      <div class="lb-header">
-        <div class="lb-title-group">
-          <div class="lb-title-icon">🏆</div>
-          <div class="lb-title-text">
-            <h3>BẢNG XẾP HẠNG TÀI PHÚ</h3>
-            <p>Top 20 cao thủ nắm giữ số dư lớn nhất</p>
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>🏆 BẢNG XẾP HẠNG TÀI PHÚ</h3>
+        <button class="modal-x-btn" onclick="closeLeaderboardModal()">✕</button>
+      </div>
+      <div class="lb-podium" id="lbPodium"></div>
+      <div class="lb-list" id="lbList">
+        <div style="text-align:center; padding:24px; color:#64748b; font-size:13px;">Đang tải bảng xếp hạng...</div>
+      </div>
+      <div class="lb-footer">
+        <div>
+          <div style="font-size:10px; color:#64748b; font-weight:700; text-transform:uppercase;">Vị Trí Của Bạn</div>
+          <div id="lbMyRankDisplay" style="font-weight:800; color:#1d6ef2;">Chưa đăng nhập</div>
+        </div>
+        <button onclick="loadLeaderboardData()" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d6ef2; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">🔄 Làm mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Điểm Danh Hoàn Trả Hàng Ngày -->
+  <div class="modal-overlay" id="checkinModal" onclick="if(event.target === this) closeModal('checkinModal')">
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>💰 ĐIỂM DANH HOÀN TRẢ</h3>
+        <button class="modal-x-btn" onclick="closeModal('checkinModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-callout">
+          🔥 Điểm danh mỗi ngày để nhận Hoàn Trả cộng thẳng vào ví! Chuỗi càng dài thưởng càng lớn (từ <strong>20.000 đ</strong> tới <strong>50.000 đ</strong>/ngày).
+        </div>
+        <div class="checkin-days-grid" id="checkinDaysGrid"></div>
+        <div id="checkinStatusText" style="text-align:center; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:10px;"></div>
+        <button id="btnClaimCheckin" class="btn-primary-full" onclick="handleClaimCheckin()">💰 Nhận Hoàn Trả Hôm Nay</button>
+        <button type="button" class="btn-close-modal" onclick="closeModal('checkinModal')">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: Mời Bạn Bè (+50K) -->
+  <div class="modal-overlay" id="referralModal" onclick="if(event.target === this) closeModal('referralModal')">
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>👥 MỜI BẠN BÈ NHẬN +50K</h3>
+        <button class="modal-x-btn" onclick="closeModal('referralModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-callout">
+          🎉 Chia sẻ liên kết mời bên dưới cho bạn bè. Khi bạn bè đăng ký thành công qua liên kết hoặc nhập tên bạn, hệ thống tự động cộng ngay <strong>+50.000 đ</strong> vào ví của bạn!
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:12px;">
+          <div class="profile-field">
+            <span style="color:#64748b;">Số bạn đã mời thành công:</span>
+            <strong id="refModalCount" style="color:#1d6ef2;">0 người</strong>
+          </div>
+          <div class="profile-field">
+            <span style="color:#64748b;">Tổng thưởng hoa hồng:</span>
+            <strong id="refModalEarnings" style="color:#059669;">0 đ</strong>
           </div>
         </div>
-        <button class="btn-close-lb" onclick="closeLeaderboardModal()">✕</button>
+        <div class="form-group">
+          <label>Link giới thiệu của bạn</label>
+          <input type="text" id="refShareLinkInput" class="form-control" readonly style="font-size:12px; color:#1d6ef2; font-weight:700;">
+        </div>
+        <button class="btn-primary-full" onclick="copyReferralLink()">📋 Sao Chép Link Mời Bạn</button>
+        <button type="button" class="btn-close-modal" onclick="closeModal('referralModal')">Đóng</button>
       </div>
+    </div>
+  </div>
 
-      <!-- Bục vinh danh Top 3 (Podium) -->
-      <div class="lb-podium" id="lbPodium">
-        <!-- Render bằng JavaScript -->
+  <!-- MODAL 7: Trung Tâm Sự Kiện & Giải Đấu -->
+  <div class="modal-overlay" id="promoModal" onclick="if(event.target === this) closeModal('promoModal')">
+    <div class="modal-box" style="max-height:85vh; overflow-y:auto;">
+      <div class="modal-top-header">
+        <h3>🎉 SỰ KIỆN & GIẢI ĐẤU</h3>
+        <button class="modal-x-btn" onclick="closeModal('promoModal')">✕</button>
       </div>
-
-      <!-- Danh sách từ Hạng 4 - 20 -->
-      <div class="lb-list" id="lbList">
-        <div style="text-align:center; padding:30px; color:#94a3b8; font-size:13px;">
-          Đang tải bảng xếp hạng cao thủ...
+      <div class="promo-tabs">
+        <button type="button" class="promo-tab-btn active" id="promoTabEvents" onclick="switchPromoTab('events')">🎁 Sự Kiện</button>
+        <button type="button" class="promo-tab-btn" id="promoTabTournaments" onclick="switchPromoTab('tournaments')">🏆 Giải Đấu</button>
+      </div>
+      <div class="modal-body" id="promoEventsPanel" style="display:flex; flex-direction:column; gap:10px;">
+        <div id="dynamicEventsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:12px; padding:12px;">
+          <div style="font-weight:800; color:#b45309; font-size:13.5px; margin-bottom:4px;">🎁 Nhập Giftcode + Thưởng VIP</div>
+          <div style="font-size:12px; color:#78350f; margin-bottom:8px;">VIP 1–10 nhận thêm +1% đến +10% tiền thưởng mỗi khi nhập mã quà tặng!</div>
+          <button class="btn-gold-full" style="padding:8px; font-size:12px;" onclick="closeModal('promoModal'); openGiftcodeModal();">Nhập Code Ngay</button>
+        </div>
+        <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px;">
+          <div style="font-weight:800; color:#1d4ed8; font-size:13.5px; margin-bottom:4px;">💰 Điểm Danh Hoàn Trả Mỗi Ngày</div>
+          <div style="font-size:12px; color:#1e40af; margin-bottom:8px;">Điểm danh liên tiếp nhận thưởng từ 20.000 đ đến 50.000 đ mỗi ngày.</div>
+          <button class="btn-primary-full" style="padding:8px; font-size:12px;" onclick="closeModal('promoModal'); openCheckinModal();">Điểm Danh Ngay</button>
+        </div>
+        <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px;">
+          <div style="font-weight:800; color:#047857; font-size:13.5px; margin-bottom:4px;">👥 Mời Bạn Bè +50.000 đ / Lượt</div>
+          <div style="font-size:12px; color:#065f46; margin-bottom:8px;">Mỗi người bạn đăng ký qua link giới thiệu giúp bạn nhận ngay 50.000 đ.</div>
+          <button class="btn-primary-full" style="padding:8px; font-size:12px; background:linear-gradient(180deg,#10b981,#059669);" onclick="closeModal('promoModal'); openReferralModal();">Lấy Link Mời Bạn</button>
         </div>
       </div>
+      <div class="modal-body" id="promoTournamentsPanel" style="display:none; flex-direction:column; gap:10px;">
+        <div id="dynamicTournamentsList" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+    </div>
+  </div>
 
-      <!-- Thanh trạng thái thứ hạng của người dùng hiện tại -->
-      <div class="lb-footer">
-        <div class="lb-my-rank">
-          <div class="lb-my-rank-title">Vị Trí Của Bạn</div>
-          <div class="lb-my-rank-val" id="lbMyRankDisplay">Chưa đăng nhập</div>
+  <!-- MODAL THÔNG BÁO TOÀN SERVER -->
+  <div class="modal-overlay" id="serverNoticeModal" onclick="if(event.target === this) dismissServerNotice()">
+    <div class="modal-box">
+      <div class="modal-top-header" style="background:linear-gradient(135deg,#dc2626,#b45309);">
+        <h3 id="srvNoticeTitle">📢 THÔNG BÁO SERVER</h3>
+        <button class="modal-x-btn" onclick="dismissServerNotice()">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div id="srvNoticeContent" style="font-size:13.5px; line-height:1.6; color:#1e293b; margin-bottom:16px; white-space:pre-line;"></div>
+        <button class="btn-primary-full" onclick="dismissServerNotice()">Đã Hiểu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: Đại Lý -->
+  <div class="modal-overlay" id="agencyModal" onclick="if(event.target === this) closeModal('agencyModal')">
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>🤝 CHƯƠNG TRÌNH ĐẠI LÝ</h3>
+        <button class="modal-x-btn" onclick="closeModal('agencyModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="info-callout">
+          🚀 Trở thành Đại Lý giới thiệu của <strong>GAMEVUI 24H</strong> để nhận thưởng <strong>+50.000 đ</strong> cho mỗi tài khoản đăng ký mới qua mã giới thiệu của bạn!
         </div>
-        <button class="btn-refresh-lb" onclick="loadLeaderboardData()">
-          <span>🔄</span> Làm mới
-        </button>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button class="btn-primary-full" onclick="closeModal('agencyModal'); openReferralModal();">👥 Xem Thống Kê & Link Mời</button>
+          <a href="/admin" id="agencyAdminLink" style="display:none; text-align:center; background:#0f172a; color:#fbbf24; padding:11px; border-radius:10px; font-weight:800; text-decoration:none; font-size:13px;">⚙️ Mở Trang Quản Trị (Admin)</a>
+          <button type="button" class="btn-close-modal" onclick="closeModal('agencyModal')">Đóng</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: CSKH 24/7 -->
+  <div class="modal-overlay" id="supportModal" onclick="if(event.target === this) closeModal('supportModal')">
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>🎧 CHĂM SÓC KHÁCH HÀNG 24/7</h3>
+        <button class="modal-x-btn" onclick="closeModal('supportModal')">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="info-callout" style="margin-bottom:0;">
+          💬 Hệ thống hỗ trợ trực tuyến hoạt động 24/7. Toàn bộ dữ liệu ví của 12 trò chơi đều được đồng bộ tức thì với máy chủ.
+        </div>
+        <div class="profile-field">
+          <span style="color:#64748b;">Trạng thái máy chủ:</span>
+          <strong style="color:#10b981;">🟢 Hoạt động ổn định</strong>
+        </div>
+        <div class="profile-field">
+          <span style="color:#64748b;">Xin Giftcode / Nạp số dư:</span>
+          <strong style="color:#1d6ef2;">Liên hệ Admin</strong>
+        </div>
+        <button class="btn-primary-full" onclick="closeModal('supportModal'); openGiftcodeModal();">🎁 Tôi Đã Có Giftcode</button>
+        <button type="button" class="btn-close-modal" onclick="closeModal('supportModal')">Đóng</button>
       </div>
     </div>
   </div>
@@ -1424,43 +2320,106 @@
     let currentAuthMode = 'login';
     let currentUserSession = null;
     let currentCategory = 'all';
+    let currentSubFilter = 'hot';
 
-    function showToast(msg, duration = 3000) {
+    // Bắt mã giới thiệu ?ref=... từ URL ngay khi vừa truy cập
+    (function captureReferralFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const ref = params.get('ref');
+        if (ref && ref.trim().length >= 3) {
+          localStorage.setItem('pending_ref_code', ref.trim().toLowerCase());
+        }
+      } catch (e) {}
+    })();
+
+    function getFavorites() {
+      try {
+        return JSON.parse(localStorage.getItem('fav_games') || '[]');
+      } catch (e) { return []; }
+    }
+
+    function saveFavorites(list) {
+      localStorage.setItem('fav_games', JSON.stringify(list));
+    }
+
+    function renderFavoriteStars() {
+      const favs = getFavorites();
+      document.querySelectorAll('.card-fav-btn').forEach(btn => {
+        const gid = btn.getAttribute('data-fav-id');
+        if (favs.includes(gid)) btn.classList.add('favorited');
+        else btn.classList.remove('favorited');
+      });
+    }
+
+    function toggleFavorite(event, gameKey) {
+      event.stopPropagation();
+      const favs = getFavorites();
+      const idx = favs.indexOf(gameKey);
+      if (idx === -1) {
+        favs.push(gameKey);
+        showToast('⭐ Đã thêm game vào mục Yêu Thích!');
+      } else {
+        favs.splice(idx, 1);
+        showToast('Đã bỏ game khỏi mục Yêu Thích.');
+      }
+      saveFavorites(favs);
+      renderFavoriteStars();
+      if (currentCategory === 'favorite' || currentSubFilter === 'fav') {
+        applyGameFilters();
+      }
+    }
+
+    function showToast(msg, duration = 2800) {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       toast.className = 'toast-item';
       toast.innerHTML = `<span>⚡</span> <span>${msg}</span>`;
       container.appendChild(toast);
-
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(-10px)';
-        toast.style.transition = 'all 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
       }, duration);
     }
 
-    function switchSubTab(el) {
-      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-      showToast(`Đã chuyển sang chế độ "${el.textContent}"`);
+    function openModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.add('show', 'active');
+      m.style.display = 'flex';
     }
 
-    // Chuyển đổi danh mục trò chơi bên trái
-    function switchCategory(cat, btnEl) {
-      currentCategory = cat;
-      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
-      if (btnEl) btnEl.classList.add('active');
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (!m) return;
+      m.classList.remove('show', 'active');
+      m.style.display = 'none';
+    }
 
+    function applyGameFilters() {
       const cards = document.querySelectorAll('.game-card');
       const emptyView = document.getElementById('emptyCategoryView');
       const gameGrid = document.getElementById('gameGrid');
-
+      const favs = getFavorites();
       let visibleCount = 0;
 
       cards.forEach(card => {
         const cardCat = card.getAttribute('data-cat');
-        if (cat === 'all' || cardCat === cat) {
+        const gameKey = card.getAttribute('data-game');
+        const tier = card.getAttribute('data-tier');
+
+        let matchCat = (currentCategory === 'all') ||
+          (currentCategory === 'favorite' ? favs.includes(gameKey) : cardCat === currentCategory);
+
+        let matchSub = true;
+        if (currentSubFilter === 'fav') {
+          matchSub = favs.includes(gameKey);
+        } else if (currentSubFilter === 'new') {
+          matchSub = (tier === 'new');
+        }
+
+        if (matchCat && matchSub) {
           card.style.display = 'flex';
           visibleCount++;
         } else {
@@ -1468,58 +2427,177 @@
         }
       });
 
+      document.getElementById('gameCountBadge').textContent = `${visibleCount} Game`;
+
       if (visibleCount === 0) {
         gameGrid.style.display = 'none';
         emptyView.style.display = 'flex';
-        const icons = { fish: '🐟' };
-        const titles = { fish: 'Bắn Cá Đại Dương' };
-        document.getElementById('emptyIcon').textContent = icons[cat] || '🎮';
-        document.getElementById('emptyTitle').textContent = `Chuyên Mục ${titles[cat] || 'Game'} Đang Cập Nhật`;
       } else {
         gameGrid.style.display = 'grid';
         emptyView.style.display = 'none';
       }
     }
 
+    function switchCategory(cat, btnEl) {
+      currentCategory = cat;
+      if (cat === 'favorite') currentSubFilter = 'fav';
+      else if (currentSubFilter === 'fav') currentSubFilter = 'hot';
+
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      applyGameFilters();
+    }
+
+    function switchSubTab(mode, el) {
+      currentSubFilter = mode;
+      document.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      applyGameFilters();
+    }
+
     function resetToAllCategories() {
-      const allBtn = document.querySelector('.cat-btn');
-      switchCategory('all', allBtn);
+      currentCategory = 'all';
+      currentSubFilter = 'hot';
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      const firstCat = document.querySelector('.cat-btn[data-cat-btn="all"]');
+      if (firstCat) firstCat.classList.add('active');
+      document.querySelectorAll('.sub-tab').forEach((t, i) => t.classList.toggle('active', i === 0));
+      applyGameFilters();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function formatVND(num) {
+      return (Math.max(0, Number(num) || 0) * 1000).toLocaleString('vi-VN') + ' đ';
+    }
+
+    // -------------------------------------------------------------
+    // HIỆU ỨNG ÂM THANH & HIỂN THỊ NHẬN TIỀN Ở SẢNH (SYNC gw_muted)
+    // -------------------------------------------------------------
+    let lobbyAudioCtx = null;
+    let lobbyMuted = false;
+    let lastLobbyMoneySfxAt = 0;
+    try { lobbyMuted = localStorage.getItem('gw_muted') === '1'; } catch (e) {}
+
+    function syncLobbySoundBtn() {
+      const btn = document.getElementById('lobbySoundBtn');
+      if (btn) {
+        btn.textContent = lobbyMuted ? '🔇' : '🔊';
+        btn.title = lobbyMuted ? 'Âm thanh đang tắt (bấm để bật)' : 'Âm thanh nhận tiền đang bật (bấm để tắt)';
+      }
+    }
+
+    function ensureLobbyAudio() {
+      if (lobbyMuted) return null;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!lobbyAudioCtx) lobbyAudioCtx = new AC();
+        if (lobbyAudioCtx.state === 'suspended') lobbyAudioCtx.resume().catch(() => {});
+        return lobbyAudioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playLobbyMoneySound(amountUnits = 10) {
+      const nowMs = Date.now();
+      if (nowMs - lastLobbyMoneySfxAt < 180) return;
+      lastLobbyMoneySfxAt = nowMs;
+      const ctx = ensureLobbyAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime;
+        const tone = (freq, dur, vol, wave, offset, endFreq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const t0 = now + (offset || 0);
+          osc.type = wave || 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          if (endFreq && endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(vol || 0.09, t0 + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t0 + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.025);
+        };
+        const big = Number(amountUnits) >= 50; // >= 50.000 đ
+        if (big) {
+          [1046.5, 1318.5, 1568.0, 2093.0, 2637.0].forEach((f, i) => {
+            const off = i * 0.065;
+            tone(f, 0.24, 0.09, 'sine', off);
+            tone(f * 2, 0.14, 0.032, 'triangle', off + 0.01);
+          });
+          tone(1568.0, 0.38, 0.045, 'triangle', 0.30, 1572.0);
+          tone(2093.0, 0.42, 0.05, 'sine', 0.34, 2098.0);
+        } else {
+          tone(1318.5, 0.16, 0.085, 'sine', 0);
+          tone(2637.0, 0.09, 0.028, 'triangle', 0.005);
+          tone(1760.0, 0.19, 0.085, 'sine', 0.065);
+          tone(2093.0, 0.26, 0.095, 'sine', 0.12);
+          tone(4186.0, 0.12, 0.022, 'triangle', 0.125);
+        }
+      } catch (e) {}
+    }
+
+    function triggerLobbyMoneyEffect(deltaUnits) {
+      const safe = Number(deltaUnits) || 0;
+      if (safe <= 0.005) return;
+      playLobbyMoneySound(safe);
+      const balEl = document.getElementById('displayUserBalance');
+      if (balEl) {
+        balEl.classList.remove('lobby-bal-flash');
+        void balEl.offsetWidth;
+        balEl.classList.add('lobby-bal-flash');
+        try {
+          const rect = balEl.getBoundingClientRect();
+          const floatEl = document.createElement('div');
+          floatEl.className = 'lobby-coin-float';
+          floatEl.textContent = '+' + formatVND(safe);
+          if (rect && rect.width > 0) {
+            floatEl.style.left = Math.min(window.innerWidth - 65, Math.max(65, rect.left + rect.width / 2)) + 'px';
+            floatEl.style.top = Math.max(12, rect.top - 4) + 'px';
+          } else {
+            floatEl.style.left = '50%';
+            floatEl.style.top = '72px';
+          }
+          document.body.appendChild(floatEl);
+          setTimeout(() => floatEl.remove(), 1020);
+        } catch (e) {}
+      }
+    }
+
+    function toggleLobbySound() {
+      lobbyMuted = !lobbyMuted;
+      try { localStorage.setItem('gw_muted', lobbyMuted ? '1' : '0'); } catch (e) {}
+      syncLobbySoundBtn();
+      if (!lobbyMuted) {
+        ensureLobbyAudio();
+        playLobbyMoneySound(10);
+        showToast('🔊 Đã bật âm thanh nhận tiền!');
+      } else {
+        showToast('🔇 Đã tắt âm thanh nhận tiền.');
+      }
+    }
+
+    window.playLobbyMoneySound = playLobbyMoneySound;
+    window.triggerLobbyMoneyEffect = triggerLobbyMoneyEffect;
+    ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
+      document.addEventListener(ev, ensureLobbyAudio, { once: true, passive: true });
+    });
+
     function openAuthModal(mode = 'login') {
       currentAuthMode = mode;
-      document.getElementById('authModal').classList.add('show');
+      openModal('authModal');
       switchAuthTab(mode);
     }
 
     function closeAuthModal() {
-      document.getElementById('authModal').classList.remove('show');
+      closeModal('authModal');
       document.getElementById('authErrorMsg').style.display = 'none';
-    }
-
-    function openProfileModal() {
-      if (!currentUserSession) {
-        openAuthModal('login');
-        return;
-      }
-      document.getElementById('profUsername').textContent = currentUserSession.username;
-      document.getElementById('profBalance').textContent = formatVND(currentUserSession.balance);
-      document.getElementById('profRole').textContent = currentUserSession.role === 'admin' ? 'Quản Trị Viên (Admin)' : 'Thành Viên VIP';
-      document.getElementById('profAdminBtn').style.display = currentUserSession.role === 'admin' ? 'block' : 'none';
-      document.getElementById('profileModal').classList.add('show');
-    }
-
-    function closeProfileModal() {
-      document.getElementById('profileModal').classList.remove('show');
-    }
-
-    function handleProfileNav() {
-      if (currentUserSession) {
-        openProfileModal();
-      } else {
-        openAuthModal('login');
-      }
     }
 
     function switchAuthTab(mode) {
@@ -1528,93 +2606,42 @@
       const tabReg = document.getElementById('tabBtnRegister');
       const btnSubmit = document.getElementById('btnSubmitAuth');
       const promoBadge = document.getElementById('promoRegisterBadge');
-      const errorBox = document.getElementById('authErrorMsg');
-
-      errorBox.style.display = 'none';
+      const refGroup = document.getElementById('refInputGroup');
+      document.getElementById('authErrorMsg').style.display = 'none';
 
       if (mode === 'login') {
         tabLogin.classList.add('active');
         tabReg.classList.remove('active');
         btnSubmit.textContent = 'Đăng Nhập';
         promoBadge.style.display = 'none';
+        refGroup.style.display = 'none';
       } else {
         tabLogin.classList.remove('active');
         tabReg.classList.add('active');
         btnSubmit.textContent = 'Đăng Ký Tài Khoản';
         promoBadge.style.display = 'block';
+        refGroup.style.display = 'block';
+        const savedRef = localStorage.getItem('pending_ref_code') || '';
+        if (savedRef) document.getElementById('inputReferralCode').value = savedRef;
       }
     }
 
-    function formatVND(num) {
-      return (Number(num) * 1000).toLocaleString('vi-VN') + ' đ';
-    }
-
-    // Kiểm tra trạng thái phiên làm việc từ MongoDB backend
-    async function checkAuthStatus() {
-      const token = localStorage.getItem('game_token');
-      if (!token) {
-        showGuestState();
-        return;
-      }
-
-      try {
-        const res = await fetch('/api/auth/me', {
-          headers: { 'Authorization': 'Bearer ' + token }
-        });
-        const data = await res.json();
-        if (data.ok && data.user) {
-          currentUserSession = data.user;
-          showLoggedInState(data.user);
-        } else {
-          if (data.isBanned) {
-            alert('🚫 Tài khoản của bạn đã bị khóa bởi Quản trị viên (Admin)!');
-            showToast('🚫 Tài khoản của bạn đã bị khóa!', 5000);
-          }
-          localStorage.removeItem('game_token');
-          showGuestState();
-        }
-      } catch (e) {
-        showGuestState();
-      }
-    }
-
-    function showGuestState() {
-      currentUserSession = null;
-      document.getElementById('guestAuthGroup').style.display = 'flex';
-      document.getElementById('loggedUserInfo').style.display = 'none';
-    }
-
-    function showLoggedInState(user) {
-      document.getElementById('guestAuthGroup').style.display = 'none';
-      document.getElementById('loggedUserInfo').style.display = 'flex';
-
-      document.getElementById('displayUsername').textContent = user.username;
-      document.getElementById('displayUserBalance').textContent = formatVND(user.balance);
-      document.getElementById('userAvatarText').textContent = user.username.charAt(0).toUpperCase();
-
-      if (user.role === 'admin') {
-        document.getElementById('btnAdminLink').style.display = 'block';
-      } else {
-        document.getElementById('btnAdminLink').style.display = 'none';
-      }
-    }
-
-    // Xử lý gửi form Đăng nhập / Đăng ký qua MongoDB
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const username = document.getElementById('inputUsername').value.trim();
       const password = document.getElementById('inputPassword').value.trim();
+      const ref = document.getElementById('inputReferralCode').value.trim();
       const errorBox = document.getElementById('authErrorMsg');
-
       errorBox.style.display = 'none';
 
       const endpoint = currentAuthMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const payload = currentAuthMode === 'register' ? { username, password, ref } : { username, password };
 
       try {
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ username, password })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
 
@@ -1625,8 +2652,8 @@
           closeAuthModal();
 
           if (currentAuthMode === 'register') {
-            showToast(`🎉 Chúc mừng ${data.user.username} đã tạo tài khoản thành công! Hãy nhập Giftcode để nhận thưởng!`, 4000);
-            setTimeout(() => { openGiftcodeModal(); }, 600);
+            showToast(`🎉 Chào mừng ${data.user.username}! Hãy Điểm Danh Hoàn Trả hoặc nhập Giftcode nhé!`, 4000);
+            setTimeout(() => openCheckinModal(), 500);
           } else {
             showToast(`👋 Chào mừng ${data.user.username} đã quay trở lại!`);
           }
@@ -1640,31 +2667,444 @@
       }
     }
 
+    async function checkAuthStatus() {
+      const token = localStorage.getItem('game_token');
+      if (!token) { showGuestState(); return; }
+      try {
+        const res = await fetch('/api/auth/me', { headers: { 'Authorization': 'Bearer ' + token } });
+        const data = await res.json();
+        if (data.ok && data.user) {
+          currentUserSession = data.user;
+          showLoggedInState(data.user);
+        } else {
+          if (data.isBanned) showToast('🚫 Tài khoản của bạn đã bị khóa!', 5000);
+          localStorage.removeItem('game_token');
+          showGuestState();
+        }
+      } catch (e) { showGuestState(); }
+    }
+
+    function showGuestState() {
+      currentUserSession = null;
+      document.getElementById('guestAuthGroup').style.display = 'flex';
+      document.getElementById('loggedUserInfo').style.display = 'none';
+    }
+
+    const PRESET_AVATARS = {
+      'preset:crown': '👑',
+      'preset:dragon': '🐉',
+      'preset:tiger': '🐯',
+      'preset:cat': '🐱',
+      'preset:diamond': '💎',
+      'preset:rocket': '🚀'
+    };
+    let portalState = { announcements: [], events: [], tournaments: [], frames: [], vipThresholds: [0,500,1500,3000,6000,12000,25000,50000,100000,200000,500000] };
+    let activeNoticeId = null;
+
+    function getFrameMeta(frameId) {
+      return (portalState.frames || []).find(f => f.id === frameId) || { id: 'none', name: 'Mặc Định', icon: '', colors: ['#93c5fd', '#60a5fa'] };
+    }
+
+    function applyFrameStyle(wrapEl, iconEl, frameId) {
+      if (!wrapEl) return;
+      wrapEl.className = wrapEl.className.replace(/\bframe-[^\s]+/g, '').replace(/\bhas-svg\b/g, '').trim();
+      const fid = frameId || 'none';
+      const meta = getFrameMeta(fid);
+      const oldSvg = wrapEl.querySelector('.av-svg-layer');
+      if (oldSvg) oldSvg.remove();
+      const svgMarkup = (window.FrameCatalog && fid !== 'none') ? window.FrameCatalog.getFrameSvg(fid, meta) : '';
+      if (svgMarkup) {
+        wrapEl.style.background = '';
+        wrapEl.style.boxShadow = '';
+        wrapEl.classList.add('has-svg');
+        const layer = document.createElement('div');
+        layer.className = 'av-svg-layer';
+        layer.innerHTML = svgMarkup;
+        wrapEl.appendChild(layer);
+        if (iconEl) iconEl.textContent = '';
+        return;
+      }
+      if (fid.startsWith('custom_') && meta.colors) {
+        wrapEl.style.background = `linear-gradient(135deg, ${meta.colors[0]}, ${meta.colors[1]})`;
+        wrapEl.style.boxShadow = `0 0 12px ${meta.colors[0]}aa`;
+      } else {
+        wrapEl.style.background = '';
+        wrapEl.style.boxShadow = '';
+        wrapEl.classList.add('frame-' + fid);
+      }
+      if (iconEl) iconEl.textContent = meta.icon || '';
+    }
+
+    function renderAvatarContent(innerEl, username, avatarVal) {
+      if (!innerEl) return;
+      const safeAv = avatarVal || '';
+      if (safeAv.startsWith('data:image/')) {
+        innerEl.innerHTML = `<img src="${safeAv}" alt="Avatar">`;
+      } else if (PRESET_AVATARS[safeAv]) {
+        innerEl.textContent = PRESET_AVATARS[safeAv];
+      } else {
+        innerEl.textContent = (username || 'U').charAt(0).toUpperCase();
+      }
+    }
+
+    function renderVipBadgeEl(el, vipLevel) {
+      if (!el) return;
+      const lvl = Math.min(10, Math.max(0, Number(vipLevel) || 0));
+      el.textContent = `VIP ${lvl}`;
+      el.className = `vip-badge v${lvl}`;
+    }
+
+    function showLoggedInState(user) {
+      document.getElementById('guestAuthGroup').style.display = 'none';
+      document.getElementById('loggedUserInfo').style.display = 'flex';
+      document.getElementById('displayUsername').textContent = user.username;
+      document.getElementById('displayUserBalance').textContent = formatVND(user.balance);
+      renderAvatarContent(document.getElementById('userAvatarInner'), user.username, user.avatar);
+      applyFrameStyle(document.getElementById('headerAvatarWrap'), document.getElementById('headerFrameIcon'), user.equippedFrame);
+      const vb = document.getElementById('userVipBadge');
+      if (vb) {
+        vb.style.display = 'inline-flex';
+        renderVipBadgeEl(vb, user.vipLevel || 0);
+      }
+      document.getElementById('btnAdminLink').style.display = user.role === 'admin' ? 'inline-block' : 'none';
+      document.getElementById('agencyAdminLink').style.display = user.role === 'admin' ? 'block' : 'none';
+    }
+
+    function copyUsername() {
+      if (!currentUserSession) return;
+      navigator.clipboard?.writeText(currentUserSession.username).catch(() => {});
+      showToast(`📋 Đã sao chép tên tài khoản: ${currentUserSession.username}`);
+    }
+
+    async function manualRefreshBalance() {
+      if (!currentUserSession) return;
+      try {
+        const res = await fetch(`/api/state?user=${encodeURIComponent(currentUserSession.username)}`);
+        const d = await res.json();
+        if (typeof d.balance === 'number') {
+          const prevBal = Number(currentUserSession.balance) || 0;
+          currentUserSession.balance = d.balance;
+          document.getElementById('displayUserBalance').textContent = formatVND(d.balance);
+          if (d.balance > prevBal + 0.005) {
+            triggerLobbyMoneyEffect(d.balance - prevBal);
+          }
+          showToast('🔄 Đã đồng bộ số dư mới nhất: ' + formatVND(d.balance));
+        }
+      } catch (e) {}
+    }
+
     function handleLogout() {
       const token = localStorage.getItem('game_token');
       if (token) {
-        fetch('/api/auth/logout', {
-          method: 'POST',
-          headers: { 'Authorization': 'Bearer ' + token }
-        }).catch(() => {});
+        fetch('/api/auth/logout', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } }).catch(() => {});
       }
       localStorage.removeItem('game_token');
       showGuestState();
-      closeProfileModal();
+      closeModal('profileModal');
       showToast('Đã đăng xuất tài khoản an toàn.');
     }
 
-    // KHỞI ĐỘNG CÁC TRÒ CHƠI LIÊN KẾT VỚI TÀI KHOẢN VÀ SỐ DƯ
+    function renderProfileCustomization() {
+      if (!currentUserSession) return;
+      const u = currentUserSession;
+      const vip = Math.min(10, Math.max(0, Number(u.vipLevel) || 0));
+      renderAvatarContent(document.getElementById('profAvatarInner'), u.username, u.avatar);
+      applyFrameStyle(document.getElementById('profAvatarWrap'), document.getElementById('profFrameIcon'), u.equippedFrame);
+      renderVipBadgeEl(document.getElementById('profVipBadge'), vip);
+      document.getElementById('profVipBonus').textContent = vip > 0
+        ? `Đặc quyền VIP ${vip}: +${vip}% tiền thưởng khi nhập Giftcode`
+        : 'Đạt VIP 1 trở lên để nhận +1% đến +10% khi nhập Giftcode';
+
+      const th = portalState.vipThresholds || [];
+      const bar = document.getElementById('profVipBar');
+      const nextTxt = document.getElementById('profVipNext');
+      if (vip >= 10) {
+        bar.style.width = '100%';
+        nextTxt.textContent = '👑 Đã đạt cấp VIP tối đa (VIP 10: +10%)';
+      } else {
+        const nextGoal = th[vip + 1] || 500;
+        const pct = Math.min(100, Math.max(0, Math.round(((u.balance || 0) / nextGoal) * 100)));
+        bar.style.width = pct + '%';
+        nextTxt.textContent = `Lên VIP ${vip + 1} (+${vip + 1}%): cần số dư ${formatVND(nextGoal)}`;
+      }
+
+      const presetEl = document.getElementById('presetAvatarGrid');
+      if (presetEl) {
+        presetEl.innerHTML = Object.entries(PRESET_AVATARS).map(([key, emoji]) =>
+          `<button type="button" class="preset-av-btn ${u.avatar === key ? 'active' : ''}" onclick="updateUserProfile({ avatar: '${key}' })">${emoji}</button>`
+        ).join('');
+      }
+
+      const wardEl = document.getElementById('frameWardrobe');
+      if (wardEl) {
+        const activeRarity = window._lobbyFrameRarity || 'all';
+        window.setLobbyFrameRarity = function (rarity, btn) {
+          window._lobbyFrameRarity = rarity;
+          document.querySelectorAll('#lobbyRarityBar .rarity-pill').forEach(b => b.classList.remove('active'));
+          if (btn) btn.classList.add('active');
+          renderProfileCustomization();
+        };
+        const unlocked = Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [];
+        const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
+        const filteredFrames = (portalState.frames || [])
+          .filter(f => activeRarity === 'all' || (f.rarity || 'common') === activeRarity)
+          .slice()
+          .sort((a, b) => (orderMap[a.rarity || 'common'] - orderMap[b.rarity || 'common']) || ((a.minVip || 0) - (b.minVip || 0)));
+
+        wardEl.innerHTML = filteredFrames.map(f => {
+          const rKey = f.rarity || 'common';
+          const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
+          const isUnlocked = f.id === 'none' || u.role === 'admin' || unlocked.includes(f.id) || (!f.exclusive && vip >= (f.minVip || 0));
+          const isEquipped = (u.equippedFrame || 'none') === f.id;
+          const svg = (window.FrameCatalog && f.id !== 'none') ? window.FrameCatalog.getFrameSvg(f.id, f) : '';
+          const ringHtml = svg
+            ? `<div class="av-wrap av-md has-svg" style="margin:6px 0;"><div class="av-inner" style="font-size:14px;">${u.username.charAt(0).toUpperCase()}</div><div class="av-svg-layer">${svg}</div></div>`
+            : `<div class="av-wrap av-md frame-${f.id}" style="margin:6px 0;"><div class="av-inner" style="font-size:14px;">${u.username.charAt(0).toUpperCase()}</div></div>`;
+          const tag = isEquipped
+            ? '<span class="frame-lock-tag" style="background:#d1fae5;color:#047857;">Đang dùng</span>'
+            : (isUnlocked
+              ? '<span class="frame-lock-tag" style="background:#dbeafe;color:#1d4ed8;">Dùng ngay</span>'
+              : (f.exclusive ? '<span class="frame-lock-tag excl">Admin cấp</span>' : `<span class="frame-lock-tag">VIP ${f.minVip}</span>`));
+          return `
+            <div class="frame-tile ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}" data-rarity="${rKey}" onclick="${isUnlocked ? `updateUserProfile({ equippedFrame: '${f.id}' })` : `showToast('🔒 Khung [${f.name}] cần ${f.exclusive ? 'Admin cấp độc quyền' : 'đạt VIP ' + f.minVip}!')`}">
+              ${ringHtml}
+              <div style="font-size:9.5px;line-height:1.15;">${f.name}</div>
+              ${rBadge}
+              ${tag}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const skinWardEl = document.getElementById('cardSkinWardrobe');
+      if (skinWardEl && window.CardSkinCatalog) {
+        window.CardSkinCatalog.injectCardSkinStyles();
+        const activeSR = window._lobbySkinRarity || 'all';
+        window.setLobbySkinRarity = function (rarity, btn) {
+          window._lobbySkinRarity = rarity;
+          document.querySelectorAll('#lobbySkinRarityBar .rarity-pill').forEach(b => b.classList.remove('active'));
+          if (btn) btn.classList.add('active');
+          renderProfileCustomization();
+        };
+        const unlockedSkins = Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [];
+        const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
+        const skinList = (portalState.cardSkins && portalState.cardSkins.length ? portalState.cardSkins : window.CardSkinCatalog.SKINS)
+          .filter(s => activeSR === 'all' || (s.rarity || 'common') === activeSR)
+          .slice()
+          .sort((a, b) => (orderMap[a.rarity || 'common'] - orderMap[b.rarity || 'common']) || ((a.minVip || 0) - (b.minVip || 0)));
+
+        skinWardEl.innerHTML = skinList.map(s => {
+          const rKey = s.rarity || 'common';
+          const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
+          const isUnlocked = s.id === 'classic_red' || u.role === 'admin' || unlockedSkins.includes(s.id) || (!s.exclusive && vip >= (s.minVip || 0));
+          const isEquipped = (u.equippedCardSkin || 'classic_red') === s.id;
+          const tag = isEquipped
+            ? '<span class="frame-lock-tag" style="background:#d1fae5;color:#047857;">Đang dùng</span>'
+            : (isUnlocked
+              ? '<span class="frame-lock-tag" style="background:#dbeafe;color:#1d4ed8;">Dùng ngay</span>'
+              : (s.exclusive ? '<span class="frame-lock-tag excl">Admin cấp</span>' : `<span class="frame-lock-tag">VIP ${s.minVip}</span>`));
+          return `
+            <div class="frame-tile ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}" data-rarity="${rKey}" onclick="${isUnlocked ? `updateUserProfile({ equippedCardSkin: '${s.id}' })` : `showToast('🔒 Skin bài [${s.name}] cần ${s.exclusive ? 'Admin cấp độc quyền' : 'đạt VIP ' + s.minVip}!')`}">
+              ${window.CardSkinCatalog.renderMiniPreview(s.id)}
+              <div style="font-size:9.5px;line-height:1.15;margin-top:2px;">${s.name}</div>
+              ${rBadge}
+              ${tag}
+            </div>`;
+        }).join('');
+      }
+    }
+
+    async function updateUserProfile(payload) {
+      const token = localStorage.getItem('game_token');
+      if (!token) { openAuthModal('login'); return; }
+      try {
+        const res = await fetch('/api/user/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.ok && data.user) {
+          currentUserSession = data.user;
+          showLoggedInState(data.user);
+          renderProfileCustomization();
+          showToast('✅ Đã cập nhật hồ sơ cá nhân!');
+        } else {
+          showToast(data.msg || 'Không thể cập nhật hồ sơ!', 3000);
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối máy chủ!');
+      }
+    }
+
+    function handleAvatarFileChange(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const size = 160;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          updateUserProfile({ avatar: dataUrl });
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    async function openProfileModal() {
+      if (!currentUserSession) { openAuthModal('login'); return; }
+      document.getElementById('profUsername').textContent = currentUserSession.username;
+      document.getElementById('profBalance').textContent = formatVND(currentUserSession.balance);
+      document.getElementById('profRole').textContent = currentUserSession.role === 'admin' ? 'Quản Trị Viên (Admin)' : 'Thành Viên';
+      document.getElementById('profAdminBtn').style.display = currentUserSession.role === 'admin' ? 'block' : 'none';
+      renderProfileCustomization();
+      openModal('profileModal');
+
+      try {
+        const res = await fetch(`/api/referral/info?user=${encodeURIComponent(currentUserSession.username)}`);
+        const d = await res.json();
+        if (d.ok) {
+          document.getElementById('profRefStats').textContent = `${d.referralCount} người (${d.referralEarningsVND})`;
+        }
+      } catch (e) {}
+    }
+
+    function handleProfileNav() {
+      if (currentUserSession) openProfileModal();
+      else openAuthModal('login');
+    }
+
+    function openAgencyModal() {
+      if (currentUserSession && currentUserSession.role === 'admin') {
+        document.getElementById('agencyAdminLink').style.display = 'block';
+      }
+      openModal('agencyModal');
+    }
+
+    function switchPromoTab(tab) {
+      document.getElementById('promoTabEvents').classList.toggle('active', tab === 'events');
+      document.getElementById('promoTabTournaments').classList.toggle('active', tab === 'tournaments');
+      document.getElementById('promoEventsPanel').style.display = tab === 'events' ? 'flex' : 'none';
+      document.getElementById('promoTournamentsPanel').style.display = tab === 'tournaments' ? 'flex' : 'none';
+    }
+
+    function renderPortalDynamic() {
+      const evEl = document.getElementById('dynamicEventsList');
+      if (evEl) {
+        evEl.innerHTML = (portalState.events || []).map(ev => `
+          <div style="background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1px solid #fdba74; border-radius:12px; padding:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+              <strong style="color:#9a3412; font-size:13.5px;">${ev.title}</strong>
+              <span style="background:#ea580c; color:#fff; font-size:9px; font-weight:800; padding:2px 6px; border-radius:999px;">${ev.tag || 'EVENT'}</span>
+            </div>
+            <div style="font-size:12px; color:#c2410c; font-weight:700; margin-bottom:4px;">🎁 ${ev.reward || ''}${ev.endDate ? ` • Hạn: ${ev.endDate}` : ''}</div>
+            <div style="font-size:11.5px; color:#7c2d12;">${ev.description || ''}</div>
+          </div>
+        `).join('');
+      }
+
+      const trEl = document.getElementById('dynamicTournamentsList');
+      if (trEl) {
+        const list = portalState.tournaments || [];
+        if (!list.length) {
+          trEl.innerHTML = '<div style="text-align:center;color:#64748b;padding:20px;font-size:12.5px;">Hiện chưa có giải đấu nào.</div>';
+        } else {
+          const curU = currentUserSession ? currentUserSession.username : '';
+          trEl.innerHTML = list.map(t => {
+            const joined = curU && (t.participants || []).includes(curU);
+            const statusLbl = t.status === 'live' ? '🟢 ĐANG DIỄN RA' : (t.status === 'upcoming' ? '🟡 SẮP MỞ' : '⚪ ĐÃ KẾT THÚC');
+            const topHtml = (t.topParticipants || []).map(p => `<div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px dashed #e2e8f0;"><span>#${p.rank} <strong>${p.username}</strong> <span class="vip-badge v${p.vipLevel}">VIP ${p.vipLevel}</span></span><strong style="color:#059669;">${p.balanceVND}</strong></div>`).join('');
+            return `
+              <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:14px; padding:12px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:5px;">
+                  <strong style="color:#0f172a; font-size:14px;">🏆 ${t.title}</strong>
+                  <span style="font-size:9.5px; font-weight:800; color:#1d4ed8;">${statusLbl}</span>
+                </div>
+                <div style="font-size:12px; color:#b45309; font-weight:800; margin-bottom:2px;">Tổng giải: ${t.prizePool}</div>
+                <div style="font-size:11px; color:#475569; margin-bottom:8px;">Game: ${t.featuredGame} • ${t.participantCount} người tham gia${t.endDate ? ` • Hạn: ${t.endDate}` : ''}</div>
+                ${topHtml ? `<div style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:6px 8px;margin-bottom:8px;">${topHtml}</div>` : ''}
+                ${t.status !== 'ended'
+                  ? `<button class="btn-primary-full" style="padding:8px;font-size:12px;${joined ? 'background:#10b981;' : ''}" onclick="joinTournament('${t.id}')" ${joined ? 'disabled' : ''}>${joined ? '✅ Đã Ghi Danh Tham Gia' : '⚔️ Tham Gia Giải Đấu'}</button>`
+                  : `<div style="text-align:center;font-size:11.5px;color:#64748b;font-weight:700;">Giải đấu đã khép lại</div>`}
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    async function joinTournament(id) {
+      if (!currentUserSession) { closeModal('promoModal'); openAuthModal('login'); return; }
+      const token = localStorage.getItem('game_token');
+      try {
+        const res = await fetch(`/api/tournaments/${encodeURIComponent(id)}/join`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+        });
+        const d = await res.json();
+        showToast(d.msg || (d.ok ? 'Đã tham gia!' : 'Thất bại!'));
+        if (d.ok) await loadPortalPublic();
+      } catch (e) { showToast('Lỗi kết nối máy chủ!'); }
+    }
+
+    function dismissServerNotice() {
+      if (activeNoticeId) {
+        try { sessionStorage.setItem('dismissed_notice_' + activeNoticeId, '1'); } catch (e) {}
+      }
+      closeModal('serverNoticeModal');
+    }
+
+    async function loadPortalPublic() {
+      try {
+        const res = await fetch('/api/portal/public');
+        const d = await res.json();
+        if (!d.ok) return;
+        portalState = d;
+        const marquee = document.querySelector('.marquee-track');
+        if (marquee && d.announcements && d.announcements.length) {
+          marquee.textContent = d.announcements.map(a => `📢 ${a.title}: ${a.content}`).join('   •   ');
+        }
+        renderPortalDynamic();
+        if (currentUserSession) renderProfileCustomization();
+
+        const popup = (d.announcements || []).find(a => a.isPopup && !sessionStorage.getItem('dismissed_notice_' + a.id));
+        if (popup && !document.getElementById('serverNoticeModal').classList.contains('show')) {
+          activeNoticeId = popup.id;
+          document.getElementById('srvNoticeTitle').textContent = '📢 ' + (popup.title || 'THÔNG BÁO SERVER');
+          document.getElementById('srvNoticeContent').textContent = popup.content || '';
+          openModal('serverNoticeModal');
+        }
+      } catch (e) {}
+    }
+
+    function openPromoModal() {
+      renderPortalDynamic();
+      openModal('promoModal');
+    }
+    function openSupportModal() { openModal('supportModal'); }
+
+    // -------------------------------------------------------------
+    // KHỞI ĐỘNG TẤT CẢ 42 TRÒ CHƠI ĐỒNG BỘ VÍ THỰC TẾ
+    // -------------------------------------------------------------
     function launchGame(gameType) {
       if (!currentUserSession) {
         openAuthModal('login');
         return;
       }
-
-      // Kiểm tra số dư nếu bằng 0 thì cảnh báo
       if (currentUserSession.balance <= 0) {
-        showToast('⚠️ Số dư của bạn đã hết (0 VNĐ). Hãy nạp thêm tiền tại Admin!');
-        alert('⚠️ Số dư của bạn đã hết (0 VNĐ)!\nVui lòng liên hệ Admin để được cấp thêm tiền trước khi chơi.');
+        showToast('⚠️ Số dư của bạn đang 0 đ. Hãy Điểm Danh Hoàn Trả hoặc nhập Giftcode trước khi chơi!');
+        openCheckinModal();
         return;
       }
 
@@ -1672,18 +3112,27 @@
       const u = encodeURIComponent(currentUserSession.username);
       const t = encodeURIComponent(token);
 
-      if (gameType === 'slot135') {
+      if (gameType.startsWith('pg:')) {
+        const gameId = gameType.split(':')[1];
         const GAME_QUERY = '?ot=ca7094186b309ee149c55c8822e7ecf2&l=vi&btt=2&ao=22wle%3Db26tvvy7y%3Dyki&or=11deletn%3Dar-opxz%3Dnzx&__hv=2fMEUCIQDF0iJq%2BNIQQsoh5fQlEkTmrEv4vgZV4bYuMaUcrzI0PwIgMDpsistP9y0FOI7VYtjdVPc17nZdpgfPM4LtReWZ9Es%3D&__sv=010501HSlD3JHtvMhHjGea7u3RdvQg6W6L5QG99dNPORhxcGY';
-        window.location.href = `/135/index.html${GAME_QUERY}&user=${u}&token=${t}`;
+        window.location.href = `/${gameId}/index.html${GAME_QUERY}&user=${u}&token=${t}`;
+      } else if (gameType.startsWith('bg:')) {
+        const slug = gameType.split(':')[1];
+        window.location.href = `/game/bgaming/${slug}?user=${u}&token=${t}`;
+      } else if (gameType.startsWith('pp:')) {
+        const symbol = gameType.split(':')[1];
+        window.location.href = `/game/pragmatic/${symbol}?user=${u}&token=${t}`;
       } else if (gameType === 'falling-pickaxe') {
         window.location.href = `/game/falling-pickaxe?token=KrihrfWXpba7VWVD63aBPHhb8&lang=en&user=${u}&authToken=${t}`;
       } else if (gameType === 'aviamasters2') {
         window.location.href = `/game/aviamasters2?user=${u}&token=${t}`;
+      } else if (['ban-ca', 'tai-xiu', 'xoc-dia', 'rong-ho', 'blackjack', 'tien-len', 'xi-dach'].includes(gameType)) {
+        window.location.href = `/games/${gameType}.html?user=${u}&token=${t}`;
       }
     }
 
     // -------------------------------------------------------------
-    // QUẢN LÝ NHẬP MÃ GIFT CODE (DÀNH CHO NGƯỜI CHƠI)
+    // GIFT CODE
     // -------------------------------------------------------------
     function openGiftcodeModal() {
       if (!currentUserSession) {
@@ -1691,93 +3140,61 @@
         openAuthModal('login');
         return;
       }
-      const modal = document.getElementById('giftcodeModal');
-      const alertBox = document.getElementById('giftcodeAlertBox');
-      const input = document.getElementById('inputGiftcode');
-      alertBox.style.display = 'none';
-      input.value = '';
-      modal.classList.add('show');
-      modal.classList.add('active');
-      modal.style.display = 'flex';
-      setTimeout(() => input.focus(), 150);
+      document.getElementById('giftcodeAlertBox').style.display = 'none';
+      document.getElementById('inputGiftcode').value = '';
+      const callout = document.getElementById('giftcodeVipCallout');
+      if (callout) {
+        const vip = Math.min(10, Math.max(0, Number(currentUserSession.vipLevel) || 0));
+        callout.innerHTML = vip > 0
+          ? `👑 Bạn đang là <strong>VIP ${vip}</strong> — được cộng thêm <strong>+${vip}%</strong> tiền thưởng tự động khi nhập Giftcode!`
+          : `✨ Nhập mã Giftcode do Ban Quản Trị (Admin) phát để nhận thưởng tức thì! Đạt <strong>VIP 1–10</strong> nhận thêm <strong>+1% đến +10%</strong>.`;
+      }
+      openModal('giftcodeModal');
+      setTimeout(() => document.getElementById('inputGiftcode').focus(), 150);
     }
 
-    function closeGiftcodeModal() {
-      const modal = document.getElementById('giftcodeModal');
-      modal.classList.remove('show');
-      modal.classList.remove('active');
-      modal.style.display = 'none';
-    }
+    function closeGiftcodeModal() { closeModal('giftcodeModal'); }
 
     async function handleRedeemGiftcode(e) {
       e.preventDefault();
-      if (!currentUserSession) {
-        openAuthModal('login');
-        return;
-      }
+      if (!currentUserSession) { openAuthModal('login'); return; }
 
       const input = document.getElementById('inputGiftcode');
       const code = input.value.trim().toUpperCase();
       const alertBox = document.getElementById('giftcodeAlertBox');
       const btn = document.getElementById('btnSubmitGiftcode');
-
-      if (!code) {
-        alertBox.textContent = 'Vui lòng nhập mã Giftcode!';
-        alertBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        alertBox.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-        alertBox.style.color = '#ef4444';
-        alertBox.style.display = 'block';
-        return;
-      }
+      if (!code) return;
 
       btn.disabled = true;
       btn.textContent = '⏳ Đang kiểm tra...';
-
       const token = localStorage.getItem('game_token');
+
       try {
         const res = await fetch('/api/giftcode/redeem', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
           body: JSON.stringify({ code, username: currentUserSession.username })
         });
         const data = await res.json();
-
         if (data.ok) {
           alertBox.textContent = data.msg || `🎉 Nhận thành công +${data.rewardVND}!`;
-          alertBox.style.background = 'rgba(16, 185, 129, 0.18)';
-          alertBox.style.border = '1px solid rgba(16, 185, 129, 0.5)';
-          alertBox.style.color = '#10b981';
-          alertBox.style.display = 'block';
-
-          // Cập nhật số dư người chơi ngay tức thì
+          alertBox.style.cssText = 'display:block; background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; padding:10px 12px; border-radius:9px; font-size:12.5px; font-weight:700; margin-bottom:12px;';
+          const prevBal = Number(currentUserSession.balance) || 0;
           if (typeof data.newBalance === 'number') {
             currentUserSession.balance = data.newBalance;
             document.getElementById('displayUserBalance').textContent = formatVND(data.newBalance);
-            const profBal = document.getElementById('profBalance');
-            if (profBal) profBal.textContent = formatVND(data.newBalance);
           }
-
+          const gain = (typeof data.newBalance === 'number' ? data.newBalance - prevBal : 0) || Number(data.rewardAmount) || 10;
+          triggerLobbyMoneyEffect(gain);
           showToast(`🎉 Nhận thành công +${data.rewardVND} từ Giftcode [${data.code}]!`);
           input.value = '';
-
-          setTimeout(() => {
-            closeGiftcodeModal();
-          }, 1800);
+          setTimeout(() => closeGiftcodeModal(), 1500);
         } else {
           alertBox.textContent = data.msg || 'Mã Giftcode không hợp lệ!';
-          alertBox.style.background = 'rgba(239, 68, 68, 0.15)';
-          alertBox.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-          alertBox.style.color = '#ef4444';
-          alertBox.style.display = 'block';
+          alertBox.style.cssText = 'display:block; background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:10px 12px; border-radius:9px; font-size:12.5px; font-weight:700; margin-bottom:12px;';
         }
       } catch (err) {
         alertBox.textContent = 'Lỗi kết nối đến máy chủ!';
-        alertBox.style.background = 'rgba(239, 68, 68, 0.15)';
-        alertBox.style.border = '1px solid rgba(239, 68, 68, 0.4)';
-        alertBox.style.color = '#ef4444';
         alertBox.style.display = 'block';
       } finally {
         btn.disabled = false;
@@ -1786,129 +3203,199 @@
     }
 
     // -------------------------------------------------------------
-    // BẢNG XẾP HẠNG (LEADERBOARD) - TOP TÀI PHÚ NHIỀU TIỀN NHẤT
+    // ĐIỂM DANH HOÀN TRẢ HÀNG NGÀY
+    // -------------------------------------------------------------
+    async function openCheckinModal() {
+      if (!currentUserSession) {
+        showToast('🔑 Vui lòng đăng nhập để Điểm Danh Hoàn Trả!');
+        openAuthModal('login');
+        return;
+      }
+      openModal('checkinModal');
+      await loadCheckinStatus();
+    }
+
+    async function loadCheckinStatus() {
+      const grid = document.getElementById('checkinDaysGrid');
+      const statusTxt = document.getElementById('checkinStatusText');
+      const btn = document.getElementById('btnClaimCheckin');
+      try {
+        const res = await fetch(`/api/checkin/status?user=${encodeURIComponent(currentUserSession.username)}`);
+        const d = await res.json();
+        if (!d.ok) return;
+
+        let html = '';
+        for (let day = 1; day <= 7; day++) {
+          const rewardAmt = (20 + (day - 1) * 5) + 'K';
+          const isDone = day <= d.streak;
+          const isNext = !d.claimedToday && day === (d.streak % 7) + 1;
+          html += `
+            <div class="checkin-day-box ${isDone ? 'done' : ''} ${isNext ? 'next' : ''}">
+              <div style="font-weight:800; margin-bottom:2px;">Ngày ${day}</div>
+              <div style="font-weight:800; color:${isDone ? '#059669' : '#d97706'};">+${rewardAmt}</div>
+              <div style="font-size:10px; margin-top:2px;">${isDone ? '✅ Đã nhận' : (isNext ? '👉 Hôm nay' : '🔒')}</div>
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+
+        if (d.claimedToday) {
+          statusTxt.textContent = `✅ Hôm nay bạn đã nhận Hoàn Trả (Chuỗi ${d.streak} ngày)!`;
+          btn.disabled = true;
+          btn.textContent = '✅ Đã Nhận Hôm Nay';
+          btn.style.opacity = '0.6';
+        } else {
+          statusTxt.textContent = `🔥 Phần thưởng hôm nay của bạn: +${d.nextRewardVND}`;
+          btn.disabled = false;
+          btn.textContent = `💰 Nhận +${d.nextRewardVND} Ngay`;
+          btn.style.opacity = '1';
+        }
+      } catch (e) {}
+    }
+
+    async function handleClaimCheckin() {
+      if (!currentUserSession) return;
+      const btn = document.getElementById('btnClaimCheckin');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang cộng tiền...';
+      try {
+        const token = localStorage.getItem('game_token') || '';
+        const res = await fetch('/api/checkin/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ username: currentUserSession.username })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          const prevBal = Number(currentUserSession.balance) || 0;
+          currentUserSession.balance = d.newBalance;
+          document.getElementById('displayUserBalance').textContent = formatVND(d.newBalance);
+          triggerLobbyMoneyEffect(Math.max(1, d.newBalance - prevBal));
+          showToast(d.msg);
+          await loadCheckinStatus();
+        } else {
+          showToast(d.msg || 'Không thể điểm danh lúc này.');
+          await loadCheckinStatus();
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối máy chủ!');
+        btn.disabled = false;
+      }
+    }
+
+    // -------------------------------------------------------------
+    // MỜI BẠN BÈ (REFERRAL)
+    // -------------------------------------------------------------
+    async function openReferralModal() {
+      if (!currentUserSession) {
+        showToast('🔑 Vui lòng đăng nhập để lấy link mời bạn bè!');
+        openAuthModal('login');
+        return;
+      }
+      const shareUrl = `${window.location.origin}/?ref=${encodeURIComponent(currentUserSession.username)}`;
+      document.getElementById('refShareLinkInput').value = shareUrl;
+      openModal('referralModal');
+      try {
+        const res = await fetch(`/api/referral/info?user=${encodeURIComponent(currentUserSession.username)}`);
+        const d = await res.json();
+        if (d.ok) {
+          document.getElementById('refModalCount').textContent = `${d.referralCount} người`;
+          document.getElementById('refModalEarnings').textContent = d.referralEarningsVND;
+        }
+      } catch (e) {}
+    }
+
+    function copyReferralLink() {
+      const inp = document.getElementById('refShareLinkInput');
+      inp.select();
+      navigator.clipboard?.writeText(inp.value).catch(() => {});
+      showToast('📋 Đã sao chép link mời bạn bè! Gửi cho bạn bè ngay nhé.');
+    }
+
+    // -------------------------------------------------------------
+    // BẢNG XẾP HẠNG (LEADERBOARD)
     // -------------------------------------------------------------
     function openLeaderboardModal() {
-      const modal = document.getElementById('leaderboardModal');
-      modal.classList.add('show');
-      modal.classList.add('active');
-      modal.style.display = 'flex';
+      openModal('leaderboardModal');
       loadLeaderboardData();
     }
 
-    function closeLeaderboardModal() {
-      const modal = document.getElementById('leaderboardModal');
-      modal.classList.remove('show');
-      modal.classList.remove('active');
-      modal.style.display = 'none';
-    }
+    function closeLeaderboardModal() { closeModal('leaderboardModal'); }
 
     async function loadLeaderboardData() {
       const podiumEl = document.getElementById('lbPodium');
       const listEl = document.getElementById('lbList');
       const myRankEl = document.getElementById('lbMyRankDisplay');
-
       const token = localStorage.getItem('game_token');
-      const headers = {};
-      if (token) headers['Authorization'] = 'Bearer ' + token;
+      const headers = token ? { 'Authorization': 'Bearer ' + token } : {};
 
       try {
         const res = await fetch('/api/leaderboard', { headers });
         const data = await res.json();
-
         if (!data.ok || !data.topUsers || data.topUsers.length === 0) {
           podiumEl.innerHTML = '';
-          listEl.innerHTML = '<div style="text-align:center; padding:30px; color:#94a3b8; font-size:13px;">Chưa có dữ liệu người chơi xếp hạng.</div>';
+          listEl.innerHTML = '<div style="text-align:center; padding:24px; color:#64748b;">Chưa có dữ liệu xếp hạng.</div>';
           return;
         }
-
         const topUsers = data.topUsers;
-        const top1 = topUsers[0];
-        const top2 = topUsers[1];
-        const top3 = topUsers[2];
+        const [top1, top2, top3] = topUsers;
         const rest = topUsers.slice(3);
-
         const curUser = currentUserSession ? currentUserSession.username : null;
 
-        // Render Bục Vinh Danh Top 3 (Podium)
+        function renderLbAvatar(u, sizeCls) {
+          const fid = u.equippedFrame || 'none';
+          const meta = getFrameMeta(fid);
+          const svg = (window.FrameCatalog && fid !== 'none') ? window.FrameCatalog.getFrameSvg(fid, meta) : '';
+          const av = u.avatar && u.avatar.startsWith('data:image/')
+            ? `<img src="${u.avatar}" alt="av">`
+            : (PRESET_AVATARS[u.avatar] || u.username.charAt(0).toUpperCase());
+          if (svg) {
+            return `<div class="av-wrap ${sizeCls} has-svg"><div class="av-inner">${av}</div><div class="av-svg-layer">${svg}</div></div>`;
+          }
+          const customStyle = fid.startsWith('custom_') && meta.colors
+            ? `style="background:linear-gradient(135deg,${meta.colors[0]},${meta.colors[1]});"`
+            : '';
+          return `<div class="av-wrap ${sizeCls} ${fid.startsWith('custom_') ? '' : 'frame-' + fid}" ${customStyle}><div class="av-inner">${av}</div><span class="av-frame-icon">${meta.icon || ''}</span></div>`;
+        }
+
         let podiumHtml = '';
-        if (top2) {
-          podiumHtml += `
-            <div class="podium-slot rank-2">
-              <div class="podium-avatar">
-                ${top2.username.charAt(0).toUpperCase()}
-                <div class="podium-badge">🥈 #2</div>
-              </div>
-              <div class="podium-user">${top2.username}${curUser === top2.username ? ' (Bạn)' : ''}</div>
-              <div class="podium-bal">${top2.balanceVND}</div>
-            </div>
-          `;
-        }
-        if (top1) {
-          podiumHtml += `
-            <div class="podium-slot rank-1">
-              <div class="podium-crown">👑</div>
-              <div class="podium-avatar">
-                ${top1.username.charAt(0).toUpperCase()}
-                <div class="podium-badge">🥇 #1</div>
-              </div>
-              <div class="podium-user">${top1.username}${curUser === top1.username ? ' (Bạn)' : ''}</div>
-              <div class="podium-bal">${top1.balanceVND}</div>
-            </div>
-          `;
-        }
-        if (top3) {
-          podiumHtml += `
-            <div class="podium-slot rank-3">
-              <div class="podium-avatar">
-                ${top3.username.charAt(0).toUpperCase()}
-                <div class="podium-badge">🥉 #3</div>
-              </div>
-              <div class="podium-user">${top3.username}${curUser === top3.username ? ' (Bạn)' : ''}</div>
-              <div class="podium-bal">${top3.balanceVND}</div>
-            </div>
-          `;
-        }
+        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div><span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${top2.balanceVND}</div></div>`;
+        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div><span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${top1.balanceVND}</div></div>`;
+        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div><span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${top3.balanceVND}</div></div>`;
         podiumEl.innerHTML = podiumHtml;
 
-        // Render Danh Sách Hạng 4 - 20
-        if (rest.length === 0) {
-          listEl.innerHTML = '<div style="text-align:center; padding:20px; color:#64748b; font-size:12px;">Đang cập nhật thêm thành viên...</div>';
-        } else {
-          listEl.innerHTML = rest.map(u => {
-            const isMe = curUser === u.username;
-            return `
-              <div class="lb-item ${isMe ? 'is-me' : ''}">
-                <div class="lb-item-left">
-                  <div class="lb-item-rank">#${u.rank}</div>
-                  <div class="lb-item-avatar">${u.username.charAt(0).toUpperCase()}</div>
-                  <div class="lb-item-name">
-                    ${u.username}
-                    ${isMe ? '<span class="lb-badge-you">Bạn</span>' : ''}
-                  </div>
-                </div>
-                <div class="lb-item-bal">${u.balanceVND}</div>
+        listEl.innerHTML = rest.length === 0
+          ? '<div style="text-align:center; padding:16px; color:#64748b; font-size:12px;">Đang cập nhật thêm thành viên...</div>'
+          : rest.map(u => `
+            <div class="lb-item ${curUser === u.username ? 'is-me' : ''}">
+              <div class="lb-item-left" style="gap:8px;">
+                <div class="lb-item-rank">#${u.rank}</div>
+                ${renderLbAvatar(u, 'av-sm')}
+                <div class="lb-item-name">${u.username}${curUser === u.username ? ' (Bạn)' : ''} <span class="vip-badge v${u.vipLevel||0}">VIP ${u.vipLevel||0}</span></div>
               </div>
-            `;
-          }).join('');
-        }
+              <div class="lb-item-bal">${u.balanceVND}</div>
+            </div>
+          `).join('');
 
-        // Cập nhật vị trí của user đang đăng nhập
         if (data.currentUserRank) {
-          myRankEl.innerHTML = `Hạng <strong>#${data.currentUserRank.rank}</strong> &bull; <span style="color:#10b981;">${data.currentUserRank.balanceVND}</span>`;
+          myRankEl.innerHTML = `Hạng #${data.currentUserRank.rank} • <span style="color:#059669;">${data.currentUserRank.balanceVND}</span>`;
         } else if (currentUserSession) {
-          myRankEl.innerHTML = `Hạng <strong>#--</strong> &bull; <span style="color:#10b981;">${formatVND(currentUserSession.balance)}</span>`;
+          myRankEl.innerHTML = `Hạng #-- • <span style="color:#059669;">${formatVND(currentUserSession.balance)}</span>`;
         } else {
-          myRankEl.innerHTML = '<span style="color:#94a3b8; font-weight:500; font-size:12px;"><a href="javascript:void(0)" onclick="closeLeaderboardModal(); openAuthModal(\'login\');" style="color:#f59e0b; text-decoration:none;">Đăng nhập</a> để xem thứ hạng</span>';
+          myRankEl.innerHTML = '<a href="javascript:void(0)" onclick="closeLeaderboardModal(); openAuthModal(\'login\');" style="color:#1d6ef2; text-decoration:none;">Đăng nhập để xem</a>';
         }
-
       } catch (err) {
-        listEl.innerHTML = '<div style="text-align:center; padding:30px; color:#ef4444; font-size:13px;">Không thể tải bảng xếp hạng lúc này.</div>';
+        listEl.innerHTML = '<div style="text-align:center; padding:24px; color:#ef4444;">Không thể tải bảng xếp hạng.</div>';
       }
     }
 
-    // Tự động kiểm tra phiên và làm mới số dư với MongoDB mỗi 2 giây
+    // Khởi tạo trạng thái
+    syncLobbySoundBtn();
+    renderFavoriteStars();
+    applyGameFilters();
     checkAuthStatus();
+    loadPortalPublic();
+
     setInterval(async () => {
       if (currentUserSession) {
         try {
@@ -1923,12 +3410,16 @@
           }
           const d = await res.json();
           if (typeof d.balance === 'number') {
+            const prevBal = Number(currentUserSession.balance) || 0;
             currentUserSession.balance = d.balance;
             document.getElementById('displayUserBalance').textContent = formatVND(d.balance);
             const profBal = document.getElementById('profBalance');
             if (profBal) profBal.textContent = formatVND(d.balance);
+            if (d.balance > prevBal + 0.005) {
+              triggerLobbyMoneyEffect(d.balance - prevBal);
+            }
           }
-        } catch(e) {}
+        } catch (e) {}
       }
     }, 2000);
   </script>

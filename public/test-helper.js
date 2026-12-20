@@ -2,15 +2,203 @@
     if (window.__QA_HELPER_LOADED__) return;
     window.__QA_HELPER_LOADED__ = true;
 
-    // Xác định người chơi hiện tại từ session / query
+    const REAL_LOCATION = window.location;
+    const REAL_ORIGIN = REAL_LOCATION.origin;
+
+    const fakeLoc = {
+        get href() { return 'https://m.pg-demo.com' + REAL_LOCATION.pathname + REAL_LOCATION.search + REAL_LOCATION.hash; },
+        set href(v) { REAL_LOCATION.href = v; },
+        get origin() { return 'https://m.pg-demo.com'; },
+        get protocol() { return 'https:'; },
+        get host() { return 'm.pg-demo.com'; },
+        get hostname() { return 'm.pg-demo.com'; },
+        get port() { return ''; },
+        get pathname() { return REAL_LOCATION.pathname; },
+        get search() { return REAL_LOCATION.search; },
+        get hash() { return REAL_LOCATION.hash; },
+        get ancestorOrigins() { return REAL_LOCATION.ancestorOrigins; },
+        reload() { return REAL_LOCATION.reload(); },
+        replace(u) { return REAL_LOCATION.replace(u); },
+        assign(u) { return REAL_LOCATION.assign(u); },
+        toString() { return this.href; }
+    };
+    window.__PG_FAKE_LOC__ = fakeLoc;
+
+    try {
+        Object.defineProperty(Document.prototype, 'URL', { get: () => fakeLoc.href, configurable: true });
+        Object.defineProperty(Document.prototype, 'documentURI', { get: () => fakeLoc.href, configurable: true });
+        Object.defineProperty(Document.prototype, 'domain', { get: () => 'm.pg-demo.com', set: () => {}, configurable: true });
+        Object.defineProperty(Document.prototype, 'referrer', { get: () => 'https://m.pg-demo.com/', configurable: true });
+    } catch (e) {}
+
+    // Guard Cocos cc.Node.prototype methods (e.g. setScale / dispatchEvent) against PG anti-tamper stub overwrites
+    try {
+        const rawDefineProp = Object.defineProperty;
+        function guardNodeProto(Node) {
+            if (!Node || !Node.prototype || Node.prototype.__pgNodeGuarded) return;
+            Node.prototype.__pgNodeGuarded = true;
+            for (const prop of ['setScale', 'dispatchEvent']) {
+                let realFn = Node.prototype[prop];
+                rawDefineProp.call(Object, Node.prototype, prop, {
+                    configurable: true,
+                    enumerable: true,
+                    get() { return realFn; },
+                    set(v) {
+                        if (typeof v !== 'function') return;
+                        if (v.length === 0) return;
+                        if (prop === 'setScale' && v.length < 1) return;
+                        realFn = v;
+                    }
+                });
+            }
+        }
+        let _ccObj = window.cc;
+        function attachCcGuard(v) {
+            if (!v || typeof v !== 'object' || v.__pgCcGuarded) return;
+            try { v.__pgCcGuarded = true; } catch (e) {}
+            let _Node = v.Node;
+            if (_Node) guardNodeProto(_Node);
+            try {
+                rawDefineProp.call(Object, v, 'Node', {
+                    configurable: true,
+                    enumerable: true,
+                    get() { return _Node; },
+                    set(n) { _Node = n; guardNodeProto(n); }
+                });
+            } catch (e) {}
+        }
+        if (_ccObj) attachCcGuard(_ccObj);
+        rawDefineProp.call(Object, window, 'cc', {
+            configurable: true,
+            enumerable: true,
+            get() { return _ccObj; },
+            set(v) { _ccObj = v; attachCcGuard(v); }
+        });
+    } catch (e) {}
+
+    const boundFnCache = new WeakMap();
+    const fakeWin = new Proxy({}, {
+        get(target, prop) {
+            if (prop === Symbol.toStringTag) return 'Window';
+            if (prop === 'location') return fakeLoc;
+            if (prop === 'window' || prop === 'self' || prop === 'globalThis' || prop === 'top' || prop === 'parent' || prop === 'frames') return fakeWin;
+            if (prop === '__PG_WIN__') return fakeWin;
+            if (prop === '__PG_FAKE_LOC__') return fakeLoc;
+            const val = window[prop];
+            if (typeof val === 'function') {
+                if (prop === 'eval') return val;
+                if (val.prototype || (typeof prop === 'string' && /^[A-Z]/.test(prop))) {
+                    return val;
+                }
+                let bound = boundFnCache.get(val);
+                if (!bound) {
+                    bound = val.bind(window);
+                    boundFnCache.set(val, bound);
+                }
+                return bound;
+            }
+            return val;
+        },
+        set(target, prop, value) {
+            if (prop === 'location') {
+                REAL_LOCATION.href = value;
+                return true;
+            }
+            window[prop] = value;
+            return true;
+        },
+        has(target, prop) {
+            return prop in window;
+        },
+        deleteProperty(target, prop) {
+            return delete window[prop];
+        },
+        defineProperty(target, prop, descriptor) {
+            if (prop === 'location') return true;
+            const ok = Reflect.defineProperty(window, prop, descriptor);
+            if (ok && descriptor && descriptor.configurable === false) {
+                try { Reflect.defineProperty(target, prop, descriptor); } catch (e) {}
+            }
+            return ok;
+        },
+        getPrototypeOf() {
+            return Object.getPrototypeOf(window);
+        },
+        ownKeys(target) {
+            const set = new Set(Reflect.ownKeys(window));
+            for (const k of Reflect.ownKeys(target)) set.add(k);
+            return Array.from(set);
+        },
+        getOwnPropertyDescriptor(target, prop) {
+            const own = Object.getOwnPropertyDescriptor(target, prop);
+            if (own && own.configurable === false) return own;
+            const desc = Object.getOwnPropertyDescriptor(window, prop);
+            if (!desc) return undefined;
+            if (prop === 'location') return { value: fakeLoc, writable: false, enumerable: true, configurable: true };
+            return Object.assign({}, desc, { configurable: true });
+        }
+    });
+    window.__PG_WIN__ = fakeWin;
+
+    const scopeKeys = new Set(['window', 'self', 'globalThis', 'location', 'top', 'parent', 'frames']);
+    window.__PG_SCOPE__ = new Proxy(Object.create(null), {
+        has(target, prop) {
+            return scopeKeys.has(prop);
+        },
+        get(target, prop) {
+            if (prop === Symbol.unscopables) return undefined;
+            return prop === 'location' ? fakeLoc : fakeWin;
+        },
+        set(target, prop, value) {
+            if (prop === 'location') {
+                REAL_LOCATION.href = value;
+                return true;
+            }
+            window[prop] = value;
+            return true;
+        }
+    });
+
+    const origEval = window.eval;
+    const pgScopedEval = function(code) {
+        if (typeof code === 'string' && code.trim().replace(/;+$/, '') === 'this') {
+            return fakeWin;
+        }
+        return origEval(code);
+    };
+    const fakeWinWithEval = new Proxy(fakeWin, {
+        get(target, prop) {
+            if (prop === 'eval') return pgScopedEval;
+            return target[prop];
+        }
+    });
+    const scopeEvalKeys = new Set(['window', 'self', 'globalThis', 'location', 'top', 'parent', 'frames', 'eval']);
+    window.__PG_SCOPE_EVAL__ = new Proxy(Object.create(null), {
+        has(target, prop) {
+            return scopeEvalKeys.has(prop);
+        },
+        get(target, prop) {
+            if (prop === Symbol.unscopables) return undefined;
+            if (prop === 'eval') return pgScopedEval;
+            return prop === 'location' ? fakeLoc : fakeWinWithEval;
+        },
+        set(target, prop, value) {
+            if (prop === 'location') {
+                REAL_LOCATION.href = value;
+                return true;
+            }
+            window[prop] = value;
+            return true;
+        }
+    });
+
     const urlParams = new URLSearchParams(window.location.search);
-    const currentUser = (window.__GAME_USER__ && window.__GAME_USER__.username) 
-        ? window.__GAME_USER__.username 
+    const currentUser = (window.__GAME_USER__ && window.__GAME_USER__.username)
+        ? window.__GAME_USER__.username
         : (urlParams.get('user') || 'demo1');
 
-    console.log(`%c[QA Helper] Đang chạy với tài khoản: [${currentUser}]`, 'color: #38bdf8; font-weight: bold; font-size: 14px;');
+    console.log(`%c[QA Helper] Tài khoản: [${currentUser}] (Cocos Wallet Sync Mode)`, 'color: #38bdf8; font-weight: bold; font-size: 14px;');
 
-    // 1. Vô hiệu hóa lệnh dừng debugger khi mở F12
     const _constructor = Function.prototype.constructor;
     Function.prototype.constructor = function(...args) {
         if (args.length > 0 && typeof args[args.length - 1] === 'string' && args[args.length - 1].includes('debugger')) {
@@ -24,52 +212,98 @@
     }
 
     const rawFetch = window.fetch.bind(window);
-
-    // Mặc định ban đầu lấy từ server hoặc 500.00 (500k VNĐ)
-    let customBalance = (window.__GAME_USER__ && typeof window.__GAME_USER__.balance === 'number') 
-        ? window.__GAME_USER__.balance 
+    let customBalance = (window.__GAME_USER__ && typeof window.__GAME_USER__.balance === 'number')
+        ? window.__GAME_USER__.balance
         : 500.00;
     let baseRemoteVal = null;
     let latestRemoteVal = null;
     let commitTimer = null;
     let isCommitting = false;
+    let lastLocalUpdateTs = 0;
     let rawOriginalLabelSet = null;
     window.__qaBalanceLabels = new Set();
+
+    try {
+        const origReplaceState = window.history.replaceState.bind(window.history);
+        const origPushState = window.history.pushState.bind(window.history);
+        const safeHistUrl = (u) => typeof u === 'string' ? u.replace(/^https:\/\/m\.pg-demo\.com/i, REAL_ORIGIN) : u;
+        window.history.replaceState = function(st, title, url) {
+            return origReplaceState(st, title, safeHistUrl(url));
+        };
+        window.history.pushState = function(st, title, url) {
+            return origPushState(st, title, safeHistUrl(url));
+        };
+    } catch (e) {}
 
     function formatGameCurrency(val) {
         const num = Math.max(0, Number(val) || 0);
         return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    // Hiển thị Banner cảnh báo khi hết tiền (Số dư <= 0)
+    function formatVNDShort(val) {
+        return Math.round(Math.max(0, Number(val) || 0) * 1000).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function injectFloatingWalletBar() {
+        if (document.getElementById('pg-top-pill')) return;
+        const bar = document.createElement('div');
+        bar.id = 'pg-top-pill';
+        const gName = (window.__GAME_USER__ && window.__GAME_USER__.gameName) ? window.__GAME_USER__.gameName : 'Vòng Quay';
+        bar.style.cssText = `
+            position: fixed;
+            top: 6px; left: 8px; right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            pointer-events: none;
+            z-index: 9999998;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        `;
+        bar.innerHTML = `
+            <a href="/" style="pointer-events:auto; display:inline-flex; align-items:center; gap:5px; background:rgba(15, 23, 42, 0.82); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(0,0,0,0.4);">
+                ⬅ Sảnh
+            </a>
+            <div style="pointer-events:auto; display:inline-flex; align-items:center; gap:6px; background:rgba(15, 23, 42, 0.82); backdrop-filter:blur(6px); border:1px solid rgba(16, 185, 129, 0.45); padding:5px 11px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,0.4);">
+                <span style="width:6px; height:6px; border-radius:50%; background:#10b981; box-shadow:0 0 6px #10b981;"></span>
+                <span style="font-size:10px; color:#cbd5e1; font-weight:600; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${gName}</span>
+                <span id="pgLiveVndBal" style="font-size:11px; font-weight:800; color:#38bdf8;">${formatVNDShort(customBalance)}</span>
+            </div>
+        `;
+        (document.body || document.documentElement).appendChild(bar);
+    }
+
+    function updateFloatingPillBalance(bal) {
+        const el = document.getElementById('pgLiveVndBal');
+        if (el) el.textContent = formatVNDShort(bal);
+    }
+
     function checkZeroBalanceAlert(bal) {
         let alertEl = document.getElementById('qa-zero-balance-alert');
         if (bal <= 0) {
-            if (!alertEl) {
+            if (!alertEl && document.body) {
                 alertEl = document.createElement('div');
                 alertEl.id = 'qa-zero-balance-alert';
                 alertEl.style.cssText = `
                     position: fixed;
-                    top: 15px;
+                    top: 48px;
                     left: 50%;
                     transform: translateX(-50%);
                     background: linear-gradient(135deg, #ef4444, #b91c1c);
                     color: #ffffff;
-                    padding: 12px 20px;
+                    padding: 12px 18px;
                     border-radius: 12px;
                     box-shadow: 0 10px 25px rgba(239, 68, 68, 0.6);
                     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-                    font-size: 14px;
+                    font-size: 13px;
                     font-weight: 700;
                     text-align: center;
                     z-index: 9999999;
                     pointer-events: auto;
                     border: 2px solid #fecaca;
-                    animation: shakeAlert 0.5s ease-in-out;
                     max-width: 90%;
                 `;
                 alertEl.innerHTML = `
-                    <div style="font-size: 16px; margin-bottom: 4px;">⚠️ HẾT SỐ DƯ (0 VNĐ)</div>
+                    <div style="font-size: 15px; margin-bottom: 4px;">⚠️ HẾT SỐ DƯ (0 VNĐ)</div>
                     <div style="font-size: 12px; opacity: 0.95; font-weight: 500;">Bạn đã sử dụng hết số dư. Vui lòng liên hệ Admin hoặc nhập Giftcode để tiếp tục vòng quay!</div>
                     <button onclick="window.location.href='/'" style="margin-top: 8px; background: #ffffff; color: #b91c1c; border: none; padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Trở về Trang Chủ</button>
                 `;
@@ -88,76 +322,39 @@
         return Math.max(0, Number(customBalance.toFixed(2)));
     }
 
-    // Tự động lưu số dư mới của riêng tài khoản này sau khi quay xong
     function scheduleCommitBalance() {
         clearTimeout(commitTimer);
         commitTimer = setTimeout(() => {
             if (latestRemoteVal !== null && baseRemoteVal !== null && Math.abs(latestRemoteVal - baseRemoteVal) > 0.001) {
                 const delta = Number((latestRemoteVal - baseRemoteVal).toFixed(2));
                 const newBalance = Math.max(0, Number((customBalance + delta).toFixed(2)));
-                
+
                 console.log(`%c[QA Helper] [${currentUser}] Spin hoàn tất: Delta = ${delta > 0 ? '+' : ''}${delta} => Số dư mới: ${newBalance}`, 'color: #10b981; font-weight: bold;');
-                
+
                 customBalance = newBalance;
                 baseRemoteVal = latestRemoteVal;
+                lastLocalUpdateTs = Date.now();
                 checkZeroBalanceAlert(customBalance);
+                updateFloatingPillBalance(customBalance);
 
                 isCommitting = true;
-                rawFetch(window.location.origin + '/api/user/balance', {
+                rawFetch(REAL_ORIGIN + '/api/user/balance', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username: currentUser, balance: newBalance })
                 }).then(() => {
+                    lastLocalUpdateTs = Date.now();
                     setTimeout(() => { isCommitting = false; }, 600);
                 }).catch(() => {
                     isCommitting = false;
                 });
             }
-        }, 500);
+        }, 350);
     }
 
-    // Đồng bộ số dư của riêng người chơi từ máy chủ (khi Admin bơm tiền)
-    async function syncBalance() {
-        if (isCommitting) return;
-        try {
-            const res = await rawFetch(window.location.origin + `/api/user/balance?user=${encodeURIComponent(currentUser)}`);
-            const data = await res.json();
-            if (typeof data.balance === 'number' && !isNaN(data.balance)) {
-                const safeBal = Math.max(0, data.balance);
-                if (Math.abs(customBalance - safeBal) > 0.01) {
-                    console.log(`%c[QA Helper] [${currentUser}] Đồng bộ số dư từ Admin: ${customBalance} => ${safeBal}`, 'color: #38bdf8; font-weight: bold;');
-                    customBalance = safeBal;
-                    if (latestRemoteVal !== null) {
-                        baseRemoteVal = latestRemoteVal;
-                    }
-                    updateAllBalanceLabels();
-                    checkZeroBalanceAlert(customBalance);
-                }
-            }
-        } catch (e) {}
-    }
-
-    // 2. Chuyển hướng URL sang Proxy nội bộ
-    function rewriteUrl(url) {
-        if (typeof url !== 'string') return url;
-        if (url.startsWith('http://') || url.startsWith('https://')) {
-            if (!url.startsWith(window.location.origin) && !url.includes('google-analytics.com') && !url.includes('googletagmanager.com')) {
-                const isHttps = url.startsWith('https://');
-                const proto = isHttps ? 'https' : 'http';
-                const cleanUrl = url.replace(/^https?:\/\//i, '');
-                return window.location.origin + '/__ext/' + proto + '/' + cleanUrl;
-            }
-        }
-        return url;
-    }
-
-    // 3. Lọc node và tính toán số dư an toàn
     function isExcludedNode(nodeName, parentName) {
-        const n = String(nodeName || '').toLowerCase();
-        const p = String(parentName || '').toLowerCase();
-        if (n.includes('bet') || n.includes('cuoc') || n.includes('prize') || n.includes('win') || n.includes('rollover')) return true;
-        if (p.includes('bet') || p.includes('cuoc') || p.includes('prize') || p.includes('win')) return true;
-        return false;
+        const rx = /bet|cuoc|prize|win|rollover|jackpot|max/i;
+        return rx.test(String(nodeName || '')) || rx.test(String(parentName || ''));
     }
 
     function transformBalanceValue(val, nodeName, parentName) {
@@ -166,12 +363,13 @@
         const trimmed = strVal.trim();
         const cleanStr = trimmed.replace(/,/g, '');
         const num = parseFloat(cleanStr);
-        if (isNaN(num)) return strVal;
-
-        if (isExcludedNode(nodeName, parentName)) return strVal;
+        if (isNaN(num) || isExcludedNode(nodeName, parentName)) return strVal;
 
         if (num >= 40000 && num <= 500000) {
-            const isBalanceNode = /balance|wallet|cash|sodu|tien/i.test(nodeName) || /balance|wallet|cash|sodu|tien/i.test(parentName);
+            const nameRx = /balance|wallet|cash|sodu|tien|credit|money|coin/i;
+            const isBalanceNode = nameRx.test(String(nodeName || ''))
+                || nameRx.test(String(parentName || ''))
+                || /^\d{2,3},\d{3}\.\d{2}$/.test(trimmed);
             if (isBalanceNode) {
                 if (baseRemoteVal === null) {
                     baseRemoteVal = num;
@@ -182,17 +380,17 @@
                 const targetVal = Math.max(0, Number((customBalance + delta).toFixed(2)));
                 const formatted = formatGameCurrency(targetVal);
 
+                updateFloatingPillBalance(targetVal);
+                lastLocalUpdateTs = Date.now();
                 scheduleCommitBalance();
 
                 return formatted;
             }
         }
-
         return strVal;
     }
 
-    // 4. Hook vào Cocos Creator
-    function hookLabelProto(proto, compName) {
+    function hookLabelProto(proto) {
         if (!proto || proto.__qaHooked) return;
         proto.__qaHooked = true;
         const originalDesc = Object.getOwnPropertyDescriptor(proto, 'string');
@@ -208,37 +406,37 @@
                     return originalGet.call(this);
                 },
                 set: function(val) {
-                    if (this.__isSettingCustomString) {
+                    if (!this || this.__isSettingCustomString) {
                         return originalSet.call(this, val);
                     }
-
-                    const nodeName = (this.node && this.node.name) ? this.node.name : '';
-                    const parentName = (this.node && this.node.parent && this.node.parent.name) ? this.node.parent.name : '';
-
-                    if (this.node && !isExcludedNode(nodeName, parentName)) {
-                        const n = nodeName.toLowerCase();
-                        const p = parentName.toLowerCase();
-                        if (n.includes('balance') || n.includes('wallet') || n.includes('cash') || p.includes('balance') || p.includes('wallet')) {
-                            window.__qaBalanceLabels.add(this);
-                        }
-                    }
-
-                    const transformed = transformBalanceValue(val, nodeName, parentName);
-                    this.__isSettingCustomString = true;
                     try {
-                        return originalSet.call(this, transformed);
-                    } finally {
-                        this.__isSettingCustomString = false;
+                        this.__qaOrigSet = originalSet;
+                        const node = (this.node && this.node.isValid) ? this.node : null;
+                        const nodeName = (node && node.name) ? node.name : '';
+                        const parentName = (node && node.parent && node.parent.name) ? node.parent.name : '';
+
+                        if (node && !isExcludedNode(nodeName, parentName)) {
+                            const nameRx = /balance|wallet|cash|sodu|tien|credit|money|coin/i;
+                            const strTrim = String(val == null ? '' : val).trim();
+                            if (nameRx.test(nodeName) || nameRx.test(parentName) || /^\d{2,3},\d{3}\.\d{2}$/.test(strTrim)) {
+                                window.__qaBalanceLabels.add(this);
+                            }
+                        }
+
+                        const transformed = transformBalanceValue(val, nodeName, parentName);
+                        this.__isSettingCustomString = true;
+                        try {
+                            return originalSet.call(this, transformed);
+                        } finally {
+                            this.__isSettingCustomString = false;
+                        }
+                    } catch (e) {
+                        if (this) this.__isSettingCustomString = false;
+                        return originalSet.call(this, val);
                     }
                 }
             });
         }
-    }
-
-    function setupCocosHook() {
-        if (!window.cc) return;
-        if (window.cc.Label) hookLabelProto(window.cc.Label.prototype, 'cc.Label');
-        if (window.cc.RichText) hookLabelProto(window.cc.RichText.prototype, 'cc.RichText');
     }
 
     function updateAllBalanceLabels() {
@@ -248,39 +446,82 @@
         window.__qaBalanceLabels.forEach(lbl => {
             try {
                 if (lbl && lbl.node && lbl.node.isValid) {
-                    if (rawOriginalLabelSet) {
-                        rawOriginalLabelSet.call(lbl, formatted);
-                    } else {
-                        lbl.__isSettingCustomString = true;
-                        lbl.string = formatted;
+                    const origSet = lbl.__qaOrigSet || rawOriginalLabelSet;
+                    lbl.__isSettingCustomString = true;
+                    try {
+                        if (origSet) {
+                            origSet.call(lbl, formatted);
+                        } else {
+                            lbl.string = formatted;
+                        }
+                    } finally {
                         lbl.__isSettingCustomString = false;
                     }
                 }
-            } catch(e) {}
+            } catch (e) {}
         });
     }
 
-    function scanDomForBalance() {
-        try {
-            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-            let textNode;
-            const currentTarget = Math.max(0, getLiveDisplayBalance());
-            const formatted = formatGameCurrency(currentTarget);
-            while (textNode = walker.nextNode()) {
-                const text = textNode.nodeValue;
-                if (text && /\b(4\d|5\d|6\d|7\d|8\d|9\d|1\d\d|2\d\d|3\d\d|4\d\d),\d{3}\.\d{2}\b/.test(text)) {
-                    textNode.nodeValue = text.replace(/\b(4\d|5\d|6\d|7\d|8\d|9\d|1\d\d|2\d\d|3\d\d|4\d\d),\d{3}\.\d{2}\b/g, formatted);
-                }
-            }
-        } catch(e) {}
+    let hookTimer = null;
+    function setupCocosHook() {
+        if (!window.cc || !window.cc.Label || !window.cc.Label.prototype) return;
+        hookLabelProto(window.cc.Label.prototype);
+        if (hookTimer) {
+            clearInterval(hookTimer);
+            hookTimer = null;
+        }
     }
 
-    setInterval(setupCocosHook, 100);
-    setInterval(syncBalance, 600);
-    setInterval(scanDomForBalance, 250);
-    syncBalance();
+    async function syncBalance() {
+        if (isCommitting || (Date.now() - lastLocalUpdateTs < 2500)) return;
+        try {
+            const res = await rawFetch(REAL_ORIGIN + `/api/user/balance?user=${encodeURIComponent(currentUser)}`);
+            const data = await res.json();
+            if (typeof data.balance === 'number' && !isNaN(data.balance)) {
+                const safeBal = Math.max(0, data.balance);
+                if (Math.abs(customBalance - safeBal) > 0.01) {
+                    customBalance = safeBal;
+                    if (latestRemoteVal !== null) {
+                        baseRemoteVal = latestRemoteVal;
+                    }
+                    updateAllBalanceLabels();
+                }
+                checkZeroBalanceAlert(safeBal);
+                updateFloatingPillBalance(safeBal);
+            }
+        } catch (e) {}
+    }
 
-    // 5. Bọc XHR & Fetch
+    function rewriteUrl(url) {
+        if (typeof url !== 'string') return url;
+        if (url.startsWith('http://static.pg-demo.com/')) {
+            url = 'https://' + url.slice('http://'.length);
+        }
+        if (url.startsWith('http://') || url.startsWith('https://')) {
+            if (!url.startsWith(REAL_ORIGIN) && !url.includes('google-analytics.com') && !url.includes('googletagmanager.com')) {
+                const cleanUrl = url.replace(/^https?:\/\//i, '');
+                const isApiOrMain = /^(api\.|m\.pg-demo\.com)/i.test(cleanUrl);
+                const isStaticJs = /^static\.pg-demo\.com\/shared\//i.test(cleanUrl)
+                    && !cleanUrl.includes('/shared/c03a2652ad/')
+                    && /\.(js|mjs)(\?|$)/i.test(cleanUrl);
+                if (isApiOrMain || isStaticJs) {
+                    const proto = (url.startsWith('https://') || /^static\.pg-demo\.com/i.test(cleanUrl)) ? 'https' : 'http';
+                    return REAL_ORIGIN + '/__ext/' + proto + '/' + cleanUrl;
+                }
+            }
+        }
+        return url;
+    }
+
+    hookTimer = setInterval(setupCocosHook, 150);
+    setInterval(syncBalance, 1500);
+    syncBalance();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', injectFloatingWalletBar);
+    } else {
+        injectFloatingWalletBar();
+    }
+
     const rawOpen = XMLHttpRequest.prototype.open;
     const rawSend = XMLHttpRequest.prototype.send;
     const rawSetRequestHeader = XMLHttpRequest.prototype.setRequestHeader;
@@ -299,25 +540,47 @@
     };
 
     XMLHttpRequest.prototype.send = function(...args) {
-        // Nếu người chơi hết tiền, chặn request Spin
-        if (this._url && this._url.includes('Spin') && customBalance <= 0) {
-            console.warn('[QA Helper] Đã chặn gửi request Spin vì số dư = 0!');
-            checkZeroBalanceAlert(0);
+        if (this._url && this._url.includes('/Spin')) {
+            if (customBalance <= 0) {
+                console.warn('[QA Helper] Đã chặn gửi request Spin vì số dư = 0!');
+                checkZeroBalanceAlert(0);
+            }
         }
-
         return rawSend.apply(this, args);
     };
 
     window.fetch = async function(input, init) {
-        let urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
-        init = init || {};
+        const urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+        const safeInit = init ? Object.assign({}, init) : {};
 
         if (urlStr && !urlStr.includes('/api/')) {
             const newUrl = rewriteUrl(urlStr);
-            if (typeof input === 'string') input = newUrl;
-            else if (input && input.url) input = new Request(newUrl, input);
+            if (typeof input === 'string') {
+                input = newUrl;
+            } else if (input && input.url && newUrl !== urlStr) {
+                input = new Request(newUrl, input);
+            }
         }
 
-        return await rawFetch(input, init);
+        return await rawFetch(input, safeInit);
     };
+
+    try {
+        const origSrcDesc = Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype, 'src');
+        if (origSrcDesc && origSrcDesc.set) {
+            Object.defineProperty(HTMLScriptElement.prototype, 'src', {
+                configurable: true,
+                enumerable: true,
+                get() { return origSrcDesc.get.call(this); },
+                set(val) { return origSrcDesc.set.call(this, rewriteUrl(val)); }
+            });
+        }
+        const origSetAttr = Element.prototype.setAttribute;
+        Element.prototype.setAttribute = function(name, value) {
+            if (this.tagName === 'SCRIPT' && String(name).toLowerCase() === 'src') {
+                value = rewriteUrl(value);
+            }
+            return origSetAttr.call(this, name, value);
+        };
+    } catch (e) {}
 })();

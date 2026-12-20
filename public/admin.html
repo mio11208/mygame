@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script src="/frames-catalog.js"></script>
+  <script src="/card-skins-catalog.js"></script>
   <style>
     :root {
       --bg-primary: #0a0e1a;
@@ -409,6 +411,158 @@
       display: none;
       z-index: 99999;
     }
+
+    /* Professional Multi-Tab Navigation */
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: rgba(18, 26, 46, 0.72);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 8px;
+    }
+    .admin-tab-btn {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+    .admin-tab-btn:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .admin-tab-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .form-grid-pro {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+      align-items: end;
+    }
+    .vip-pill-adm {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+      color: #fff;
+      margin-left: 5px;
+    }
+    .vip-pill-adm.zero { background: #334155; color: #cbd5e1; }
+    .frame-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(168, 85, 247, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 700;
+      margin: 2px 2px 0 0;
+    }
+    .frame-chip button {
+      background: transparent;
+      border: none;
+      color: #fca5a5;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 900;
+      margin-left: 2px;
+    }
+    .frames-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .frame-card-adm {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+    .frame-ring-preview {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      font-size: 20px;
+      margin: 8px 0;
+    }
+    .frame-ring-preview .av-svg-layer {
+      position: absolute;
+      inset: -22%;
+      width: 144%;
+      height: 144%;
+      pointer-events: none;
+    }
+    .frame-ring-preview .av-svg-overlay { width: 100%; height: 100%; display: block; }
+    .frame-ring-preview span {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rarity-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; }
+    .rarity-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-color);
+      background: rgba(15,23,42,0.75);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rarity-pill.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
+    .rarity-tag {
+      display: inline-flex;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .rarity-tag.r-common { background: rgba(148,163,184,0.2); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.45); }
+    .rarity-tag.r-rare { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(96,165,250,0.5); }
+    .rarity-tag.r-epic { background: rgba(139,92,246,0.22); color: #d8b4fe; border: 1px solid rgba(167,139,250,0.55); }
+    .rarity-tag.r-legendary { background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid rgba(251,191,36,0.55); }
+    .rarity-tag.r-special { background: linear-gradient(135deg,rgba(250,204,21,0.3),rgba(244,63,94,0.32)); color: #fecdd3; border: 1px solid #f43f5e; }
   </style>
 </head>
 <body>
@@ -429,8 +583,7 @@
 
       <div style="text-align: left; margin-bottom: 20px;">
         <label style="font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display:block;">Mật khẩu</label>
-        <input type="password" id="adminPass" placeholder="Nhập mật khẩu..." style="width:100%; padding:10px 14px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:8px; color:#fff; font-size:14px; outline:none;" required autocomplete="current-password">
-        <div style="font-size:11px; color:#64748b; margin-top:4px;">(Mặc định: admin123)</div>
+        <input type="password" id="adminPass" placeholder="Nhập mật khẩu quản trị..." style="width:100%; padding:10px 14px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:8px; color:#fff; font-size:14px; outline:none;" required autocomplete="current-password">
       </div>
 
       <button type="submit" style="width:100%; padding:12px; background:linear-gradient(180deg, #f59e0b, #d97706); color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer; font-size:14px;">Đăng Nhập</button>
@@ -474,86 +627,291 @@
       </div>
     </div>
 
-    <!-- Quản Lý Gift Code (Mã Quà Tặng) -->
-    <div class="giftcode-card">
-      <div class="table-header-bar" style="margin-bottom: 0;">
-        <div>
-          <div class="table-title" style="display:flex; align-items:center; gap:8px;">
-            <span>🎁</span> Quản Lý Mã Quà Tặng (Gift Code)
-          </div>
-          <p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
-            Tùy chỉnh mã code và số tiền thưởng để người chơi nhập nhận tiền trực tiếp vào ví
-          </p>
-        </div>
-      </div>
+    <!-- Thanh Tab Quản Trị Chuyên Nghiệp -->
+    <div class="admin-tabs">
+      <button type="button" class="admin-tab-btn active" data-tab="users" onclick="switchAdminTab('users', this)">👥 Thành Viên & VIP</button>
+      <button type="button" class="admin-tab-btn" data-tab="giftcodes" onclick="switchAdminTab('giftcodes', this)">🎁 Gift Code</button>
+      <button type="button" class="admin-tab-btn" data-tab="events" onclick="switchAdminTab('events', this)">🎉 Sự Kiện</button>
+      <button type="button" class="admin-tab-btn" data-tab="tournaments" onclick="switchAdminTab('tournaments', this)">🏆 Giải Đấu</button>
+      <button type="button" class="admin-tab-btn" data-tab="frames" onclick="switchAdminTab('frames', this)">✨ Khung Độc Quyền</button>
+      <button type="button" class="admin-tab-btn" data-tab="announcements" onclick="switchAdminTab('announcements', this)">📢 Thông Báo Server</button>
+    </div>
 
-      <!-- Form Tạo Gift Code Mới -->
-      <form id="createGiftCodeForm" onsubmit="handleCreateGiftCode(event)" class="giftcode-form-grid">
-        <div class="form-group-admin">
-          <label>Mã Gift Code</label>
-          <input type="text" id="inputGiftCodeName" class="input-admin-code" placeholder="VD: TANTHU500K, VIP1TR..." style="text-transform:uppercase; font-weight:700; color:#f59e0b;" required>
+    <!-- TAB 1: Thành Viên & VIP -->
+    <div id="tab-users" class="tab-panel active">
+      <div class="table-card">
+        <div class="table-header-bar">
+          <div class="table-title">Danh Sách Thành Viên, Số Dư, VIP (1–10) & Khung</div>
+          <input type="text" id="searchInput" class="search-box" placeholder="Tìm theo tên tài khoản..." oninput="renderTable()">
         </div>
-        <div class="form-group-admin">
-          <label>Số Tiền Thưởng (VNĐ)</label>
-          <input type="number" id="inputGiftCodeAmount" class="input-admin-code" placeholder="VD: 500000, 100000..." min="1000" step="1000" required>
-        </div>
-        <div class="form-group-admin">
-          <label>Số Lượt Dùng Tối Đa</label>
-          <input type="number" id="inputGiftCodeMaxUses" class="input-admin-code" placeholder="VD: 100" value="100" min="1" required>
-        </div>
-        <div>
-          <button type="submit" class="btn-create-code">
-            <span>➕</span> Tạo Gift Code
-          </button>
-        </div>
-      </form>
 
-      <!-- Bảng Danh Sách Gift Code -->
-      <div style="overflow-x: auto;">
-        <table class="user-table">
-          <thead>
-            <tr>
-              <th>Mã Gift Code</th>
-              <th>Tiền Thưởng</th>
-              <th>Lượt Đã Dùng</th>
-              <th>Người Đã Nhận</th>
-              <th>Ngày Tạo</th>
-              <th>Thao Tác</th>
-            </tr>
-          </thead>
-          <tbody id="giftCodeTableBody">
-            <tr>
-              <td colspan="6" style="text-align: center; color: #64748b; padding: 24px;">Đang tải danh sách Giftcode...</td>
-            </tr>
-          </tbody>
-        </table>
+        <div style="overflow-x: auto;">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>Tài Khoản & VIP</th>
+                <th>Số Dư Ví</th>
+                <th>Trạng Thái</th>
+                <th>Ngày Đăng Ký</th>
+                <th>Thao Tác Ví / VIP / Khung / Khóa Acc</th>
+              </tr>
+            </thead>
+            <tbody id="userTableBody">
+              <tr>
+                <td colspan="5" style="text-align: center; color: #64748b; padding: 30px;">Đang tải danh sách người chơi...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
 
-    <!-- Bảng danh sách người chơi -->
-    <div class="table-card">
-      <div class="table-header-bar">
-        <div class="table-title">Danh Sách Thành Viên & Số Dư Ví</div>
-        <input type="text" id="searchInput" class="search-box" placeholder="Tìm theo tên tài khoản..." oninput="renderTable()">
-      </div>
+    <!-- TAB 2: Gift Code -->
+    <div id="tab-giftcodes" class="tab-panel">
+      <div class="giftcode-card">
+        <div class="table-header-bar" style="margin-bottom: 0;">
+          <div>
+            <div class="table-title" style="display:flex; align-items:center; gap:8px;">
+              <span>🎁</span> Quản Lý Mã Quà Tặng (Gift Code)
+            </div>
+            <p style="font-size:12px; color:var(--text-secondary); margin-top:4px;">
+              Tự động cộng thêm +1% đến +10% tiền thưởng tùy theo bậc VIP 1–10 của người nhập!
+            </p>
+          </div>
+        </div>
 
-      <div style="overflow-x: auto;">
-        <table class="user-table">
-          <thead>
-            <tr>
-              <th>Tài Khoản</th>
-              <th>Số Dư Ví</th>
-              <th>Trạng Thái</th>
-              <th>Ngày Đăng Ký</th>
-              <th>Thao Tác Nạp / Chỉnh Tiền / Khóa Acc</th>
-            </tr>
-          </thead>
-          <tbody id="userTableBody">
-            <tr>
-              <td colspan="5" style="text-align: center; color: #64748b; padding: 30px;">Đang tải danh sách người chơi...</td>
-            </tr>
-          </tbody>
-        </table>
+        <form id="createGiftCodeForm" onsubmit="handleCreateGiftCode(event)" class="giftcode-form-grid">
+          <div class="form-group-admin">
+            <label>Mã Gift Code</label>
+            <input type="text" id="inputGiftCodeName" class="input-admin-code" placeholder="VD: TANTHU500K, VIP1TR..." style="text-transform:uppercase; font-weight:700; color:#f59e0b;" required>
+          </div>
+          <div class="form-group-admin">
+            <label>Số Tiền Thưởng Gốc (VNĐ)</label>
+            <input type="number" id="inputGiftCodeAmount" class="input-admin-code" placeholder="VD: 500000, 100000..." min="1000" step="1000" required>
+          </div>
+          <div class="form-group-admin">
+            <label>Số Lượt Dùng Tối Đa</label>
+            <input type="number" id="inputGiftCodeMaxUses" class="input-admin-code" placeholder="VD: 100" value="100" min="1" required>
+          </div>
+          <div>
+            <button type="submit" class="btn-create-code">
+              <span>➕</span> Tạo Gift Code
+            </button>
+          </div>
+        </form>
+
+        <div style="overflow-x: auto;">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>Mã Gift Code</th>
+                <th>Tiền Thưởng</th>
+                <th>Lượt Đã Dùng</th>
+                <th>Người Đã Nhận</th>
+                <th>Ngày Tạo</th>
+                <th>Thao Tác</th>
+              </tr>
+            </thead>
+            <tbody id="giftCodeTableBody">
+              <tr>
+                <td colspan="6" style="text-align: center; color: #64748b; padding: 24px;">Đang tải danh sách Giftcode...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: Sự Kiện -->
+    <div id="tab-events" class="tab-panel">
+      <div class="panel-card">
+        <div class="table-title">🎉 Tạo & Quản Lý Sự Kiện</div>
+        <form onsubmit="handleCreateEvent(event)" class="form-grid-pro">
+          <div class="form-group-admin">
+            <label>Tên sự kiện</label>
+            <input type="text" id="evTitle" class="input-admin-code" placeholder="VD: Đua Top Cuối Tuần" required>
+          </div>
+          <div class="form-group-admin">
+            <label>Phần thưởng</label>
+            <input type="text" id="evReward" class="input-admin-code" placeholder="VD: 1.000.000 đ + Khung">
+          </div>
+          <div class="form-group-admin">
+            <label>Nhãn (Tag)</label>
+            <input type="text" id="evTag" class="input-admin-code" placeholder="HOT / VIP / MỚI" value="HOT">
+          </div>
+          <div class="form-group-admin">
+            <label>Ngày kết thúc</label>
+            <input type="date" id="evEndDate" class="input-admin-code">
+          </div>
+          <div class="form-group-admin" style="grid-column: 1 / -1;">
+            <label>Mô tả chi tiết</label>
+            <input type="text" id="evDesc" class="input-admin-code" placeholder="Mô tả thể lệ và cách nhận thưởng...">
+          </div>
+          <div>
+            <button type="submit" class="btn-create-code">➕ Đăng Sự Kiện</button>
+          </div>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="user-table">
+            <thead><tr><th>Sự Kiện</th><th>Thưởng</th><th>Hạn</th><th>Trạng Thái</th><th>Thao Tác</th></tr></thead>
+            <tbody id="eventsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: Giải Đấu -->
+    <div id="tab-tournaments" class="tab-panel">
+      <div class="panel-card">
+        <div class="table-title">🏆 Tạo & Quản Lý Giải Đấu</div>
+        <form onsubmit="handleCreateTournament(event)" class="form-grid-pro">
+          <div class="form-group-admin">
+            <label>Tên giải đấu</label>
+            <input type="text" id="trTitle" class="input-admin-code" placeholder="VD: Siêu Cúp Bắn Cá" required>
+          </div>
+          <div class="form-group-admin">
+            <label>Tổng giải thưởng</label>
+            <input type="text" id="trPrize" class="input-admin-code" placeholder="VD: 5.000.000 đ">
+          </div>
+          <div class="form-group-admin">
+            <label>Game áp dụng</label>
+            <input type="text" id="trGame" class="input-admin-code" placeholder="VD: Tất cả 37 Game" value="Tất cả 37 Game">
+          </div>
+          <div class="form-group-admin">
+            <label>Trạng thái</label>
+            <select id="trStatus" class="input-admin-code">
+              <option value="live">Đang diễn ra</option>
+              <option value="upcoming">Sắp mở</option>
+              <option value="ended">Đã kết thúc</option>
+            </select>
+          </div>
+          <div class="form-group-admin">
+            <label>Ngày kết thúc</label>
+            <input type="date" id="trEndDate" class="input-admin-code">
+          </div>
+          <div>
+            <button type="submit" class="btn-create-code">➕ Tạo Giải Đấu</button>
+          </div>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="user-table">
+            <thead><tr><th>Giải Đấu</th><th>Tổng Giải</th><th>Người Tham Gia</th><th>Trạng Thái</th><th>Thao Tác</th></tr></thead>
+            <tbody id="tournamentsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: Khung Độc Quyền -->
+    <div id="tab-frames" class="tab-panel">
+      <div class="panel-card">
+        <div class="table-title">✨ Tạo & Cấp Khung Độc Quyền</div>
+        <form onsubmit="handleCreateFrame(event)" class="form-grid-pro">
+          <div class="form-group-admin">
+            <label>Tên khung mới</label>
+            <input type="text" id="frName" class="input-admin-code" placeholder="VD: Huyền Thoại 2026" required>
+          </div>
+          <div class="form-group-admin">
+            <label>Biểu tượng (Emoji)</label>
+            <input type="text" id="frIcon" class="input-admin-code" placeholder="🔥" value="🌟" maxlength="4">
+          </div>
+          <div class="form-group-admin">
+            <label>Độ hiếm</label>
+            <select id="frRarity" class="input-admin-code">
+              <option value="common">Bình Thường</option>
+              <option value="rare">Hiếm</option>
+              <option value="epic">Sử Thi</option>
+              <option value="legendary">Huyền Thoại</option>
+              <option value="special" selected>Đặc Biệt</option>
+            </select>
+          </div>
+          <div class="form-group-admin">
+            <label>Màu viền 1</label>
+            <input type="color" id="frColor1" class="input-admin-code" value="#facc15" style="height:38px;padding:3px;">
+          </div>
+          <div class="form-group-admin">
+            <label>Màu viền 2</label>
+            <input type="color" id="frColor2" class="input-admin-code" value="#ec4899" style="height:38px;padding:3px;">
+          </div>
+          <div>
+            <button type="submit" class="btn-create-code">➕ Tạo Khung</button>
+          </div>
+        </form>
+
+        <div style="border-top:1px solid var(--border-color); padding-top:14px; margin-top:6px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:#fde68a;">🎁 Cấp nhanh khung cho người chơi:</div>
+          <form onsubmit="handleQuickGrantFrame(event)" class="form-grid-pro" style="margin-top:0;">
+            <div class="form-group-admin">
+              <label>Tài khoản</label>
+              <input type="text" id="grantUser" class="input-admin-code" placeholder="VD: demo1" required>
+            </div>
+            <div class="form-group-admin">
+              <label>Chọn khung</label>
+              <select id="grantFrameId" class="input-admin-code"></select>
+            </div>
+            <div>
+              <button type="submit" class="btn-create-code" style="background:linear-gradient(135deg,#8b5cf6,#6366f1);">🎁 Cấp Khung</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="border-top:1px solid var(--border-color); padding-top:14px; margin-top:10px;">
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px; color:#6ee7b7;">🃏 Cấp / Thu Hồi Skin Bộ Bài Độc Quyền (Tiến Lên & Xì Dách):</div>
+          <form onsubmit="handleQuickGrantCardSkin(event)" class="form-grid-pro" style="margin-top:0;">
+            <div class="form-group-admin">
+              <label>Tài khoản</label>
+              <input type="text" id="grantSkinUser" class="input-admin-code" placeholder="VD: demo1" required>
+            </div>
+            <div class="form-group-admin">
+              <label>Chọn skin bộ bài</label>
+              <select id="grantCardSkinId" class="input-admin-code"></select>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="submit" class="btn-create-code" style="background:linear-gradient(135deg,#10b981,#047857);flex:1;">🎁 Cấp Skin</button>
+              <button type="button" class="btn-create-code" style="background:linear-gradient(135deg,#ef4444,#b91c1c);" onclick="handleRevokeCardSkin()">Thu Hồi</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="rarity-filter-bar" id="adminRarityBar">
+          <button type="button" class="rarity-pill active" onclick="setAdminFrameRarity('all', this)">Tất Cả</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('common', this)">Bình Thường</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('rare', this)">Hiếm</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('epic', this)">Sử Thi</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('legendary', this)">Huyền Thoại</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('special', this)">Đặc Biệt</button>
+        </div>
+        <div class="frames-gallery" id="framesGallery"></div>
+      </div>
+    </div>
+
+    <!-- TAB 6: Thông Báo Toàn Server -->
+    <div id="tab-announcements" class="tab-panel">
+      <div class="panel-card">
+        <div class="table-title">📢 Thông Báo Toàn Server (Marquee & Popup)</div>
+        <form onsubmit="handleCreateAnnouncement(event)" class="form-grid-pro">
+          <div class="form-group-admin">
+            <label>Tiêu đề</label>
+            <input type="text" id="annTitle" class="input-admin-code" placeholder="VD: Bảo trì / Khuyến mãi nóng" required>
+          </div>
+          <div class="form-group-admin" style="grid-column: span 2;">
+            <label>Nội dung thông báo</label>
+            <input type="text" id="annContent" class="input-admin-code" placeholder="Nhập nội dung gửi toàn server..." required>
+          </div>
+          <div class="form-group-admin" style="display:flex;align-items:center;gap:8px;padding-bottom:8px;">
+            <input type="checkbox" id="annPopup" style="width:18px;height:18px;">
+            <label for="annPopup" style="margin:0;cursor:pointer;">Hiện Popup khi mở web</label>
+          </div>
+          <div>
+            <button type="submit" class="btn-create-code">📢 Gửi Thông Báo</button>
+          </div>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="user-table">
+            <thead><tr><th>Tiêu Đề</th><th>Nội Dung</th><th>Loại</th><th>Trạng Thái</th><th>Thao Tác</th></tr></thead>
+            <tbody id="announcementsTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -623,6 +981,7 @@
           renderTable();
           updateStats();
           loadGiftCodes();
+          loadAdminPortal();
         } else {
           handleAdminLogout();
         }
@@ -660,14 +1019,25 @@
       tbody.innerHTML = filtered.map(u => {
         const regDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : 'Mới';
         const isBanned = Boolean(u.isBanned);
+        const vip = Number(u.vipLevel) || 0;
+        const unlocked = Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [];
+        const frameTags = unlocked.map(fid => {
+          const fm = adminPortalData.allFrames.find(f => f.id === fid) || { name: fid, icon: '✨' };
+          return `<span class="frame-chip">${fm.icon || ''} ${fm.name}<button type="button" onclick="updateUserFrame('${u.username}','${fid}','revoke')" title="Thu hồi">×</button></span>`;
+        }).join('');
+        const vipOptions = Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${vip === i ? 'selected' : ''}>VIP ${i} (+${i}%)</option>`).join('');
+        const avHtml = u.avatar && u.avatar.startsWith('data:image/')
+          ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
+          : (({ 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎','preset:rocket':'🚀' })[u.avatar] || u.username.charAt(0).toUpperCase());
         return `
           <tr style="${isBanned ? 'background: rgba(239, 68, 68, 0.05);' : ''}">
             <td>
               <div class="user-cell">
-                <div class="user-avatar" style="${isBanned ? 'background: linear-gradient(135deg, #ef4444, #991b1b);' : ''}">${u.username.charAt(0).toUpperCase()}</div>
+                <div class="user-avatar" style="overflow:hidden;${isBanned ? 'background: linear-gradient(135deg, #ef4444, #991b1b);' : ''}">${avHtml}</div>
                 <div>
-                  <div style="font-weight:700; ${isBanned ? 'color:#f87171;' : ''}">${u.username}</div>
+                  <div style="font-weight:700; ${isBanned ? 'color:#f87171;' : ''}">${u.username}<span class="vip-pill-adm ${vip === 0 ? 'zero' : ''}">VIP ${vip}</span></div>
                   <div style="font-size:11px; color:#64748b;">Role: ${u.role}</div>
+                  ${frameTags ? `<div style="margin-top:2px;">${frameTags}</div>` : ''}
                 </div>
               </div>
             </td>
@@ -693,6 +1063,8 @@
                   <input type="number" id="input_${u.username}" class="input-custom-bal" placeholder="Số tiền..." min="0">
                   <button class="btn-apply-custom" onclick="applyCustomBalance('${u.username}')">Lưu</button>
                 </div>
+
+                <select class="input-custom-bal" style="width:104px;margin-left:4px;" onchange="setUserVip('${u.username}', this.value)">${vipOptions}</select>
 
                 ${isBanned
                   ? `<button class="btn-act" style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.5); font-weight:800; margin-left:4px;" onclick="toggleBanUser('${u.username}', false)">🔓 Mở Khóa</button>`
@@ -900,11 +1272,276 @@
       }
     }
 
-    // Tự động kiểm tra phiên và làm mới dữ liệu mỗi 2 giây để thấy tiền nhảy live khi user quay
+    // --- QUẢN TRỊ PORTAL CHUYÊN NGHIỆP (VIP, SỰ KIỆN, GIẢI ĐẤU, KHUNG, THÔNG BÁO) ---
+    let adminPortalData = { announcements: [], events: [], tournaments: [], allFrames: [], customFrames: [] };
+
+    function switchAdminTab(tab, btn) {
+      document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      const panel = document.getElementById('tab-' + tab);
+      if (panel) panel.classList.add('active');
+    }
+
+    function adminHeaders() {
+      return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (localStorage.getItem('admin_token') || '') };
+    }
+
+    async function loadAdminPortal() {
+      const token = localStorage.getItem('admin_token');
+      if (!token) return;
+      try {
+        const res = await fetch('/api/admin/portal', { headers: { 'Authorization': 'Bearer ' + token } });
+        const d = await res.json();
+        if (!d.ok) return;
+        adminPortalData = d;
+        renderEventsAdmin();
+        renderTournamentsAdmin();
+        renderFramesAdmin();
+        renderAnnouncementsAdmin();
+        renderTable();
+      } catch (e) {}
+    }
+
+    async function setUserVip(username, vipLevel) {
+      try {
+        const res = await fetch('/api/admin/user/vip', {
+          method: 'POST', headers: adminHeaders(),
+          body: JSON.stringify({ username, vipLevel: Number(vipLevel) })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          showToast(`👑 Đã cập nhật [${username}] thành VIP ${d.vipLevel} (+${d.vipLevel}%)`);
+          const u = allUsers.find(x => x.username === username);
+          if (u) u.vipLevel = d.vipLevel;
+          renderTable();
+        } else showToast(d.msg || 'Lỗi cập nhật VIP', false);
+      } catch (e) { showToast('Lỗi kết nối!', false); }
+    }
+
+    async function updateUserFrame(username, frameId, action) {
+      try {
+        const res = await fetch('/api/admin/user/frame', {
+          method: 'POST', headers: adminHeaders(),
+          body: JSON.stringify({ username, frameId, action })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          showToast(action === 'revoke' ? `Đã thu hồi khung [${frameId}] của [${username}]` : `🎁 Đã cấp khung cho [${username}]!`);
+          const u = allUsers.find(x => x.username === username);
+          if (u) u.unlockedFrames = d.unlockedFrames;
+          renderTable();
+        } else showToast(d.msg || 'Thao tác thất bại!', false);
+      } catch (e) { showToast('Lỗi kết nối!', false); }
+    }
+
+    function renderEventsAdmin() {
+      const tb = document.getElementById('eventsTableBody');
+      if (!tb) return;
+      const list = adminPortalData.events || [];
+      tb.innerHTML = list.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Chưa có sự kiện nào.</td></tr>' :
+        list.map(e => `<tr>
+          <td><strong>${e.title}</strong> <span style="font-size:10px;color:#f59e0b;">[${e.tag||'HOT'}]</span><div style="font-size:11px;color:#94a3b8;">${e.description||''}</div></td>
+          <td style="color:#10b981;font-weight:700;">${e.reward||'-'}</td>
+          <td style="font-size:12px;color:#94a3b8;">${e.endDate||'Vĩnh viễn'}</td>
+          <td>${e.isActive !== false ? '<span style="color:#10b981;font-weight:700;">🟢 Đang mở</span>' : '<span style="color:#94a3b8;">⚪ Tạm ẩn</span>'}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn-act" onclick="toggleEvent('${e.id}')">${e.isActive !== false ? 'Ẩn' : 'Mở'}</button>
+            <button class="btn-act" style="color:#ef4444;" onclick="deleteEvent('${e.id}')">Xóa</button>
+          </td>
+        </tr>`).join('');
+    }
+    async function handleCreateEvent(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/event/create', {
+        method: 'POST', headers: adminHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('evTitle').value,
+          reward: document.getElementById('evReward').value,
+          tag: document.getElementById('evTag').value,
+          endDate: document.getElementById('evEndDate').value,
+          description: document.getElementById('evDesc').value
+        })
+      });
+      const d = await res.json();
+      if (d.ok) { showToast('✅ Đã đăng sự kiện mới!'); e.target.reset(); loadAdminPortal(); }
+      else showToast(d.msg || 'Lỗi!', false);
+    }
+    async function toggleEvent(id) { await fetch('/api/admin/event/toggle', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id}) }); loadAdminPortal(); }
+    async function deleteEvent(id) { if (!confirm('Xóa sự kiện này?')) return; await fetch('/api/admin/event/delete', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id}) }); loadAdminPortal(); }
+
+    function renderTournamentsAdmin() {
+      const tb = document.getElementById('tournamentsTableBody');
+      if (!tb) return;
+      const list = adminPortalData.tournaments || [];
+      tb.innerHTML = list.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Chưa có giải đấu nào.</td></tr>' :
+        list.map(t => `<tr>
+          <td><strong>${t.title}</strong><div style="font-size:11px;color:#94a3b8;">${t.featuredGame||'Tất cả'} ${t.endDate ? '• Hạn: ' + t.endDate : ''}</div></td>
+          <td style="color:#f59e0b;font-weight:700;">${t.prizePool}</td>
+          <td style="color:#38bdf8;font-weight:700;">${(t.participants||[]).length} người</td>
+          <td>
+            <select class="input-custom-bal" style="width:118px;" onchange="setTournamentStatus('${t.id}', this.value)">
+              <option value="upcoming" ${t.status==='upcoming'?'selected':''}>Sắp mở</option>
+              <option value="live" ${t.status==='live'?'selected':''}>Đang diễn ra</option>
+              <option value="ended" ${t.status==='ended'?'selected':''}>Đã kết thúc</option>
+            </select>
+          </td>
+          <td><button class="btn-act" style="color:#ef4444;" onclick="deleteTournament('${t.id}')">Xóa</button></td>
+        </tr>`).join('');
+    }
+    async function handleCreateTournament(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/tournament/create', {
+        method: 'POST', headers: adminHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('trTitle').value,
+          prizePool: document.getElementById('trPrize').value,
+          featuredGame: document.getElementById('trGame').value,
+          status: document.getElementById('trStatus').value,
+          endDate: document.getElementById('trEndDate').value
+        })
+      });
+      const d = await res.json();
+      if (d.ok) { showToast('🏆 Đã tạo giải đấu!'); e.target.reset(); loadAdminPortal(); }
+      else showToast(d.msg || 'Lỗi!', false);
+    }
+    async function setTournamentStatus(id, status) { await fetch('/api/admin/tournament/status', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id,status}) }); showToast('Đã cập nhật trạng thái!'); loadAdminPortal(); }
+    async function deleteTournament(id) { if (!confirm('Xóa giải đấu này?')) return; await fetch('/api/admin/tournament/delete', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id}) }); loadAdminPortal(); }
+
+    let adminFrameRarity = 'all';
+    function setAdminFrameRarity(rarity, btn) {
+      adminFrameRarity = rarity;
+      document.querySelectorAll('#adminRarityBar .rarity-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderFramesAdmin();
+    }
+
+    function renderFramesAdmin() {
+      const sel = document.getElementById('grantFrameId');
+      const gal = document.getElementById('framesGallery');
+      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
+      const labelMap = { common: 'Bình Thường', rare: 'Hiếm', epic: 'Sử Thi', legendary: 'Huyền Thoại', special: 'Đặc Biệt' };
+      const frames = (adminPortalData.allFrames || [])
+        .filter(f => f.id !== 'none')
+        .slice()
+        .sort((a, b) => (orderMap[b.rarity || 'common'] - orderMap[a.rarity || 'common']) || a.name.localeCompare(b.name));
+      if (sel) {
+        sel.innerHTML = frames.map(f => `<option value="${f.id}">[${labelMap[f.rarity || 'common']}] ${f.name}</option>`).join('');
+      }
+      const skinSel = document.getElementById('grantCardSkinId');
+      if (skinSel) {
+        const skins = (adminPortalData.cardSkins || (window.CardSkinCatalog ? window.CardSkinCatalog.SKINS : []))
+          .slice()
+          .sort((a, b) => (orderMap[b.rarity || 'common'] - orderMap[a.rarity || 'common']) || a.name.localeCompare(b.name));
+        skinSel.innerHTML = skins.map(s => `<option value="${s.id}">[${labelMap[s.rarity || 'common']}${s.exclusive ? ' - Độc Quyền' : ''}] ${s.name}</option>`).join('');
+      }
+      if (gal) {
+        const shown = frames
+          .filter(f => adminFrameRarity === 'all' || (f.rarity || 'common') === adminFrameRarity)
+          .sort((a, b) => (orderMap[a.rarity || 'common'] - orderMap[b.rarity || 'common']) || ((a.minVip || 0) - (b.minVip || 0)));
+        gal.innerHTML = shown.map(f => {
+          const rKey = f.rarity || 'common';
+          const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : `<span class="rarity-tag r-${rKey}">${labelMap[rKey]}</span>`;
+          const svg = window.FrameCatalog ? window.FrameCatalog.getFrameSvg(f.id, f) : '';
+          const bg = f.colors ? `linear-gradient(135deg,${f.colors[0]},${f.colors[1]})` : '#f59e0b';
+          const preview = svg
+            ? `<div class="frame-ring-preview"><span>${f.icon||'A'}</span><div class="av-svg-layer">${svg}</div></div>`
+            : `<div class="frame-ring-preview" style="background:${bg};"><span>${f.icon||'✨'}</span></div>`;
+          return `<div class="frame-card-adm" data-rarity="${rKey}">
+            ${preview}
+            <div style="font-size:12px;font-weight:700;">${f.name}</div>
+            ${rBadge}
+            <div style="font-size:10px;color:${f.exclusive?'#fde047':'#94a3b8'};">${f.exclusive?'Admin cấp':'VIP ' + f.minVip}</div>
+            ${f.custom ? `<button class="btn-act" style="color:#ef4444;font-size:10px;padding:3px 8px;" onclick="deleteCustomFrame('${f.id}')">Xóa</button>` : ''}
+          </div>`;
+        }).join('');
+      }
+    }
+    async function handleCreateFrame(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/frame/create', {
+        method: 'POST', headers: adminHeaders(),
+        body: JSON.stringify({
+          name: document.getElementById('frName').value,
+          icon: document.getElementById('frIcon').value,
+          rarity: document.getElementById('frRarity').value,
+          color1: document.getElementById('frColor1').value,
+          color2: document.getElementById('frColor2').value
+        })
+      });
+      const d = await res.json();
+      if (d.ok) { showToast('✨ Đã tạo khung độc quyền mới!'); e.target.reset(); loadAdminPortal(); }
+      else showToast(d.msg || 'Lỗi!', false);
+    }
+    async function handleQuickGrantFrame(e) {
+      e.preventDefault();
+      const u = document.getElementById('grantUser').value.trim().toLowerCase();
+      const fid = document.getElementById('grantFrameId').value;
+      await updateUserFrame(u, fid, 'grant');
+    }
+    async function updateUserCardSkin(username, skinId, action = 'grant') {
+      const res = await fetch('/api/admin/user/card-skin', {
+        method: 'POST', headers: adminHeaders(),
+        body: JSON.stringify({ username, skinId, action })
+      });
+      const d = await res.json();
+      if (d.ok) showToast(action === 'revoke' ? `Đã thu hồi skin [${skinId}] khỏi ${username}!` : `🃏 Đã cấp skin [${skinId}] cho ${username}!`);
+      else showToast(d.msg || 'Lỗi cấp skin bài!', false);
+    }
+    async function handleQuickGrantCardSkin(e) {
+      e.preventDefault();
+      const u = document.getElementById('grantSkinUser').value.trim().toLowerCase();
+      const sid = document.getElementById('grantCardSkinId').value;
+      await updateUserCardSkin(u, sid, 'grant');
+    }
+    async function handleRevokeCardSkin() {
+      const u = document.getElementById('grantSkinUser').value.trim().toLowerCase();
+      const sid = document.getElementById('grantCardSkinId').value;
+      if (!u) return showToast('Nhập tài khoản cần thu hồi!', false);
+      await updateUserCardSkin(u, sid, 'revoke');
+    }
+    async function deleteCustomFrame(id) { if (!confirm('Xóa khung tự tạo này?')) return; await fetch('/api/admin/frame/delete', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id}) }); loadAdminPortal(); }
+
+    function renderAnnouncementsAdmin() {
+      const tb = document.getElementById('announcementsTableBody');
+      if (!tb) return;
+      const list = adminPortalData.announcements || [];
+      tb.innerHTML = list.length === 0 ? '<tr><td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Chưa có thông báo nào.</td></tr>' :
+        list.map(a => `<tr>
+          <td><strong>${a.title}</strong></td>
+          <td style="font-size:12px;color:#cbd5e1;max-width:260px;">${a.content}</td>
+          <td>${a.isPopup ? '<span style="color:#f59e0b;font-weight:700;">Popup + Marquee</span>' : '<span style="color:#38bdf8;">Marquee</span>'}</td>
+          <td>${a.isActive !== false ? '<span style="color:#10b981;font-weight:700;">🟢 Hiển thị</span>' : '<span style="color:#94a3b8;">⚪ Tắt</span>'}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn-act" onclick="toggleAnnouncement('${a.id}')">${a.isActive !== false ? 'Tắt' : 'Bật'}</button>
+            <button class="btn-act" style="color:#ef4444;" onclick="deleteAnnouncement('${a.id}')">Xóa</button>
+          </td>
+        </tr>`).join('');
+    }
+    async function handleCreateAnnouncement(e) {
+      e.preventDefault();
+      const res = await fetch('/api/admin/announcement/create', {
+        method: 'POST', headers: adminHeaders(),
+        body: JSON.stringify({
+          title: document.getElementById('annTitle').value,
+          content: document.getElementById('annContent').value,
+          isPopup: document.getElementById('annPopup').checked
+        })
+      });
+      const d = await res.json();
+      if (d.ok) { showToast('📢 Đã gửi thông báo toàn server!'); e.target.reset(); loadAdminPortal(); }
+      else showToast(d.msg || 'Lỗi!', false);
+    }
+    async function toggleAnnouncement(id) { await fetch('/api/admin/announcement/toggle', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id}) }); loadAdminPortal(); }
+    async function deleteAnnouncement(id) { if (!confirm('Xóa thông báo này?')) return; await fetch('/api/admin/announcement/delete', { method:'POST', headers:adminHeaders(), body:JSON.stringify({id}) }); loadAdminPortal(); }
+
+    // Tự động kiểm tra phiên và làm mới dữ liệu mỗi 3 giây (không làm mất focus input/select)
     checkAdminAuth();
     setInterval(async () => {
       const token = localStorage.getItem('admin_token');
       if (token && document.getElementById('dashboardSection').style.display === 'block') {
+        const active = document.activeElement;
+        const editingTable = active && document.getElementById('userTableBody')?.contains(active);
         try {
           const res = await fetch('/api/admin/users', {
             headers: { 'Authorization': 'Bearer ' + token }
@@ -912,12 +1549,12 @@
           const data = await res.json();
           if (data.ok) {
             allUsers = data.users || [];
-            renderTable();
+            if (!editingTable) renderTable();
             updateStats();
           }
         } catch(e) {}
       }
-    }, 2000);
+    }, 3000);
 
     // Cập nhật danh sách Giftcode mỗi 5 giây
     setInterval(() => {

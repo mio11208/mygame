@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xì Dách 21 - GAMEVUI 24H</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      background: #061c14;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      padding: 58px 10px 18px;
+      background: radial-gradient(circle at 50% 35%, #116244 0%, #083324 60%, #041911 100%);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .table-area {
+      flex: 1;
+      border: 2px solid rgba(250,204,21,0.38);
+      border-radius: 22px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(0,0,0,0.22);
+      min-height: 360px;
+    }
+    .hand-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .hand-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .score-pill {
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.55);
+      border: 1px solid rgba(250,204,21,0.55);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      min-width: 34px;
+      text-align: center;
+    }
+    .score-pill.bust { background: #dc2626; border-color: #fca5a5; }
+    .score-pill.bj { background: #f59e0b; color: #111; border-color: #fef08a; }
+    .cards-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 112px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pcard {
+      width: 68px;
+      height: 98px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #fff, #f1f5f9);
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 5px 12px rgba(0,0,0,0.45);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+      animation: dealPop 0.22s ease;
+    }
+    @keyframes dealPop {
+      from { opacity: 0; transform: translateY(-16px) scale(0.88); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .pcard.red { color: #dc2626; }
+    .pcard .tl { position: absolute; top: 5px; left: 6px; font-size: 13px; font-weight: 900; line-height: 1; text-align: center; }
+    .pcard .big { font-size: 28px; }
+    .pcard.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 7px, #1e3a8a 7px, #1e3a8a 14px);
+      border: 2.5px solid #fde047;
+      color: #fde68a;
+      font-size: 22px;
+    }
+    .status-banner {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.14);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .status-banner.win { color: #6ee7b7; border-color: rgba(52,211,153,0.55); background: rgba(6,78,59,0.55); }
+    .status-banner.lose { color: #fda4af; border-color: rgba(248,113,113,0.55); background: rgba(127,29,29,0.45); }
+    .bet-panel, .play-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .hidden { display: none !important; }
+    .bet-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.4);
+      border: 1px solid rgba(250,204,21,0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .chip-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.42);
+    }
+    .chip {
+      height: 46px;
+      border-radius: 50%;
+      border: 3px dashed #fff;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .chip.c1 { background: #2563eb; } .chip.c5 { background: #059669; } .chip.c10 { background: #d97706; } .chip.c50 { background: #dc2626; } .chip.c100 { background: #7c3aed; }
+    .chip:active { transform: scale(0.92); }
+    .btn-row { display: grid; gap: 8px; }
+    .btn-row.bet-btns { grid-template-columns: 1fr 1.8fr; }
+    .btn-row.play-btns { grid-template-columns: repeat(3, 1fr); }
+    .act-btn {
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .act-btn:active { transform: scale(0.96); }
+    .act-btn.primary { background: linear-gradient(180deg, #facc15, #d97706); border-color: #fef08a; color: #1c1917; font-size: 14px; }
+    .act-btn.hit { background: linear-gradient(180deg, #10b981, #047857); border-color: #6ee7b7; }
+    .act-btn.stand { background: linear-gradient(180deg, #ef4444, #b91c1c); border-color: #fca5a5; }
+    .act-btn.dbl { background: linear-gradient(180deg, #3b82f6, #1d4ed8); border-color: #93c5fd; }
+    .act-btn:disabled { opacity: 0.45; pointer-events: none; }
+    .rules { text-align: center; font-size: 10.5px; color: #cbd5e1; opacity: 0.85; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="table-area">
+      <div class="hand-box">
+        <div class="hand-header">NHÀ CÁI <span class="score-pill" id="dealerScore">?</span></div>
+        <div class="cards-row" id="dealerCards"></div>
+      </div>
+
+      <div class="status-banner" id="statusBanner">Chọn phỉnh và nhấn CHIA BÀI!</div>
+
+      <div class="hand-box">
+        <div class="cards-row" id="playerCards"></div>
+        <div class="hand-header">BẠN <span class="score-pill" id="playerScore">0</span></div>
+      </div>
+    </div>
+
+    <div class="bet-panel" id="betPanel">
+      <div class="bet-display">
+        <span>Tiền cược ván này:</span>
+        <strong id="betAmtLabel">10.000 đ</strong>
+      </div>
+      <div class="chip-row" id="chipRow">
+        <button type="button" class="chip c1" data-val="1">+1K</button>
+        <button type="button" class="chip c5" data-val="5">+5K</button>
+        <button type="button" class="chip c10" data-val="10">+10K</button>
+        <button type="button" class="chip c50" data-val="50">+50K</button>
+        <button type="button" class="chip c100" data-val="100">+100K</button>
+      </div>
+      <div class="btn-row bet-btns">
+        <button type="button" class="act-btn" id="btnClear">Xóa Cược</button>
+        <button type="button" class="act-btn primary" id="btnDeal">🃏 CHIA BÀI</button>
+      </div>
+    </div>
+
+    <div class="play-panel hidden" id="playPanel">
+      <div class="bet-display">
+        <span>Đang cược:</span>
+        <strong id="activeBetLabel">0 đ</strong>
+      </div>
+      <div class="btn-row play-btns">
+        <button type="button" class="act-btn hit" id="btnHit">RÚT BÀI</button>
+        <button type="button" class="act-btn stand" id="btnStand">DỪNG</button>
+        <button type="button" class="act-btn dbl" id="btnDouble">GẤP ĐÔI</button>
+      </div>
+    </div>
+
+    <div class="rules">Xì Dách (Blackjack) 21 điểm trả 3:2 (x2.5) • Thắng thường x2 • Hòa hoàn tiền.</div>
+  </div>
+
+  <script src="/games/wallet-bridge.js"></script>
+  <script>
+    (function () {
+      const SUITS = [
+        { s: '♠', red: false },
+        { s: '♥', red: true },
+        { s: '♦', red: true },
+        { s: '♣', red: false }
+      ];
+      const RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+      let deck = [];
+      let playerHand = [];
+      let dealerHand = [];
+      let stagedBet = 10;
+      let activeBet = 0;
+      let phase = 'bet'; // 'bet' | 'play' | 'busy'
+      let hideDealer = true;
+
+      function makeDeck() {
+        const d = [];
+        for (let k = 0; k < 4; k++) {
+          for (const suit of SUITS) {
+            for (const r of RANKS) {
+              d.push({ rank: r, suit: suit.s, red: suit.red });
+            }
+          }
+        }
+        for (let i = d.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = d[i]; d[i] = d[j]; d[j] = tmp;
+        }
+        return d;
+      }
+
+      function drawCard() {
+        if (deck.length < 15) deck = makeDeck();
+        return deck.pop();
+      }
+
+      function scoreHand(hand) {
+        let total = 0;
+        let aces = 0;
+        for (const c of hand) {
+          if (c.rank === 'A') { total += 11; aces++; }
+          else if (c.rank === 'J' || c.rank === 'Q' || c.rank === 'K') total += 10;
+          else total += Number(c.rank);
+        }
+        while (total > 21 && aces > 0) { total -= 10; aces--; }
+        return total;
+      }
+
+      function isBJ(hand) {
+        return hand.length === 2 && scoreHand(hand) === 21;
+      }
+
+      function cardHTML(c, faceDown) {
+        if (faceDown) return '<div class="pcard back">♠</div>';
+        return '<div class="pcard' + (c.red ? ' red' : '') + '"><div class="tl">' + c.rank + '<br>' + c.suit + '</div><div class="big">' + c.suit + '</div></div>';
+      }
+
+      function renderHands() {
+        const dRow = document.getElementById('dealerCards');
+        const pRow = document.getElementById('playerCards');
+        dRow.innerHTML = dealerHand.map((c, i) => cardHTML(c, hideDealer && i === 1)).join('');
+        pRow.innerHTML = playerHand.map(c => cardHTML(c, false)).join('');
+
+        const dPill = document.getElementById('dealerScore');
+        const pPill = document.getElementById('playerScore');
+        const ps = playerHand.length ? scoreHand(playerHand) : 0;
+        pPill.textContent = ps;
+        pPill.className = 'score-pill' + (ps > 21 ? ' bust' : (isBJ(playerHand) ? ' bj' : ''));
+
+        if (!dealerHand.length) {
+          dPill.textContent = '?';
+          dPill.className = 'score-pill';
+        } else if (hideDealer) {
+          dPill.textContent = scoreHand([dealerHand[0]]) + '+?';
+          dPill.className = 'score-pill';
+        } else {
+          const ds = scoreHand(dealerHand);
+          dPill.textContent = ds;
+          dPill.className = 'score-pill' + (ds > 21 ? ' bust' : (isBJ(dealerHand) ? ' bj' : ''));
+        }
+      }
+
+      function renderUI() {
+        document.getElementById('betAmtLabel').textContent = GameWallet.formatVND(stagedBet);
+        document.getElementById('activeBetLabel').textContent = GameWallet.formatVND(activeBet);
+        document.getElementById('betPanel').classList.toggle('hidden', phase !== 'bet');
+        document.getElementById('playPanel').classList.toggle('hidden', phase === 'bet');
+        const playing = phase === 'play';
+        document.getElementById('btnHit').disabled = !playing;
+        document.getElementById('btnStand').disabled = !playing;
+        document.getElementById('btnDouble').disabled = !(playing && playerHand.length === 2 && GameWallet.getBalance() >= activeBet);
+      }
+
+      function setStatus(msg, cls) {
+        const el = document.getElementById('statusBanner');
+        el.textContent = msg;
+        el.className = 'status-banner' + (cls ? ' ' + cls : '');
+      }
+
+      document.querySelectorAll('#chipRow .chip').forEach(btn => {
+        btn.addEventListener('click', function () {
+          if (phase !== 'bet') return;
+          const v = Number(this.dataset.val);
+          if (stagedBet + v > GameWallet.getBalance()) {
+            GameWallet.showToast('Số dư không đủ để tăng cược!', 'error');
+            return;
+          }
+          stagedBet = Number((stagedBet + v).toFixed(2));
+          renderUI();
+          GameWallet.playTone('bet');
+        });
+      });
+
+      document.getElementById('btnClear').addEventListener('click', function () {
+        if (phase !== 'bet') return;
+        stagedBet = 0;
+        renderUI();
+      });
+
+      async function finishRound(msg, kind, payout) {
+        hideDealer = false;
+        renderHands();
+        payout = Number((payout || 0).toFixed(2));
+        if (payout > 0) {
+          await GameWallet.applyDelta(payout);
+        }
+        setStatus(msg + (payout > 0 ? ' (+' + GameWallet.formatVND(payout) + ')' : ''), kind);
+        if (kind === 'win') {
+          GameWallet.playTone('win');
+          GameWallet.showToast('Thắng +' + GameWallet.formatVND(payout), 'win');
+        } else if (kind === 'lose') {
+          GameWallet.playTone('lose');
+        }
+        activeBet = 0;
+        phase = 'bet';
+        renderUI();
+      }
+
+      async function dealerPlayAndSettle() {
+        phase = 'busy';
+        renderUI();
+        hideDealer = false;
+        renderHands();
+        while (scoreHand(dealerHand) < 17) {
+          await new Promise(r => setTimeout(r, 420));
+          dealerHand.push(drawCard());
+          GameWallet.playTone('card');
+          renderHands();
+        }
+        const ps = scoreHand(playerHand);
+        const ds = scoreHand(dealerHand);
+        if (ds > 21) return finishRound('Nhà cái quắc (' + ds + ')! BẠN THẮNG!', 'win', activeBet * 2);
+        if (ps > ds) return finishRound('Bạn thắng ' + ps + ' - ' + ds + '!', 'win', activeBet * 2);
+        if (ps < ds) return finishRound('Nhà cái thắng ' + ds + ' - ' + ps + '.', 'lose', 0);
+        return finishRound('HÒA (' + ps + ' điểm) — Hoàn tiền', '', activeBet);
+      }
+
+      document.getElementById('btnDeal').addEventListener('click', async function () {
+        if (phase !== 'bet' || !GameWallet.isReady()) return;
+        if (stagedBet <= 0) {
+          GameWallet.showToast('Vui lòng chọn mức cược!', 'error');
+          return;
+        }
+        if (stagedBet > GameWallet.getBalance()) {
+          GameWallet.showToast('Số dư không đủ!', 'error');
+          return;
+        }
+
+        phase = 'busy';
+        const deduct = await GameWallet.applyDelta(-stagedBet);
+        if (!deduct.ok) {
+          phase = 'bet';
+          GameWallet.showToast('Không thể trừ tiền cược!', 'error');
+          return;
+        }
+
+        activeBet = stagedBet;
+        playerHand = [];
+        dealerHand = [];
+        hideDealer = true;
+        renderHands();
+        setStatus('Đang chia bài...');
+
+        playerHand.push(drawCard()); GameWallet.playTone('card'); renderHands();
+        await new Promise(r => setTimeout(r, 180));
+        dealerHand.push(drawCard()); GameWallet.playTone('card'); renderHands();
+        await new Promise(r => setTimeout(r, 180));
+        playerHand.push(drawCard()); GameWallet.playTone('card'); renderHands();
+        await new Promise(r => setTimeout(r, 180));
+        dealerHand.push(drawCard()); GameWallet.playTone('card'); renderHands();
+
+        const pBJ = isBJ(playerHand);
+        const dBJ = isBJ(dealerHand);
+        if (pBJ && dBJ) return finishRound('Cả hai đều Xì Dách! HÒA', '', activeBet);
+        if (pBJ) return finishRound('🎉 XÌ DÁCH 21! Thắng 3:2!', 'win', activeBet * 2.5);
+        if (dBJ) return finishRound('Nhà cái có Xì Dách!', 'lose', 0);
+
+        phase = 'play';
+        setStatus('Lượt của bạn: Rút thêm, Dừng hoặc Gấp Đôi.');
+        renderUI();
+      });
+
+      document.getElementById('btnHit').addEventListener('click', async function () {
+        if (phase !== 'play') return;
+        playerHand.push(drawCard());
+        GameWallet.playTone('card');
+        renderHands();
+        const ps = scoreHand(playerHand);
+        if (ps > 21) return finishRound('Quắc ' + ps + ' điểm! Bạn thua ván này.', 'lose', 0);
+        if (ps === 21) return dealerPlayAndSettle();
+        renderUI();
+      });
+
+      document.getElementById('btnStand').addEventListener('click', function () {
+        if (phase !== 'play') return;
+        dealerPlayAndSettle();
+      });
+
+      document.getElementById('btnDouble').addEventListener('click', async function () {
+        if (phase !== 'play' || playerHand.length !== 2) return;
+        if (GameWallet.getBalance() < activeBet) {
+          GameWallet.showToast('Số dư không đủ để gấp đôi!', 'error');
+          return;
+        }
+        phase = 'busy';
+        renderUI();
+        const deduct = await GameWallet.applyDelta(-activeBet);
+        if (!deduct.ok) {
+          phase = 'play';
+          renderUI();
+          return;
+        }
+        activeBet = Number((activeBet * 2).toFixed(2));
+        playerHand.push(drawCard());
+        GameWallet.playTone('card');
+        renderHands();
+        const ps = scoreHand(playerHand);
+        if (ps > 21) return finishRound('Quắc ' + ps + ' điểm sau khi gấp đôi!', 'lose', 0);
+        return dealerPlayAndSettle();
+      });
+
+      deck = makeDeck();
+      renderHands();
+      GameWallet.init({
+        gameName: '🃏 Xì Dách 21',
+        onBalance: function (bal) {
+          if (phase === 'bet' && stagedBet > bal) {
+            stagedBet = Math.floor(bal);
+            renderUI();
+          }
+        }
+      }).then(renderUI);
+    })();
+  </script>
+</body>
+</html>

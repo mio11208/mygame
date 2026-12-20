@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Tiến Lên Miền Nam (4 Người) - GAMEVUI 24H</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      background: #062216; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      min-height: 100vh; display: flex; justify-content: center; overflow-x: hidden;
+    }
+    .app {
+      width: 100%; max-width: 480px; min-height: 100vh; padding: 54px 8px 14px;
+      background: radial-gradient(circle at 50% 35%, #167a4e 0%, #0b4a2f 55%, #052617 100%);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .hidden { display: none !important; }
+    .card-panel {
+      background: rgba(0,0,0,0.42); border: 1.5px solid rgba(250,204,21,0.38);
+      border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .panel-title { font-size: 16px; font-weight: 900; color: #fde047; text-align: center; }
+    .input-row { display: flex; gap: 6px; }
+    .inp {
+      flex: 1; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(15,23,42,0.85); color: #fff; padding: 0 10px; font-size: 14px; font-weight: 700; outline: none;
+    }
+    .btn {
+      height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn.gold { background: linear-gradient(180deg,#facc15,#d97706); color: #1c1917; border-color: #fef08a; }
+    .btn.green { background: linear-gradient(180deg,#10b981,#047857); border-color: #6ee7b7; }
+    .btn.red { background: linear-gradient(180deg,#ef4444,#b91c1c); border-color: #fca5a5; }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+    .room-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px;
+    }
+    body.in-game { overflow: hidden; }
+    body.in-game .app {
+      height: 100vh; height: 100dvh; max-height: 100dvh; min-height: 0;
+      overflow: hidden; padding: 50px 6px 8px; gap: 5px;
+    }
+    .room-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.58), rgba(0,0,0,0.42));
+      border: 1px solid rgba(250,204,21,0.42); border-radius: 12px; padding: 5px 9px; font-size: 11.5px;
+      flex-shrink: 0;
+    }
+    .code-pill { background: linear-gradient(180deg,#fde047,#eab308); color: #111; font-weight: 900; padding: 2px 8px; border-radius: 999px; letter-spacing: 1px; cursor: pointer; }
+    /* Table */
+    .table-wrap {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+      border: 2px solid rgba(250,204,21,0.48); border-radius: 22px; padding: 8px 6px 8px;
+      background: radial-gradient(ellipse at 50% 42%, #1d9a61 0%, #0e5a37 64%, #062b1b 100%);
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.42), 0 6px 20px rgba(0,0,0,0.45);
+      position: relative; overflow: hidden;
+    }
+    .table-wrap::before {
+      content: ''; position: absolute; inset: 5px; border-radius: 17px;
+      border: 1px solid rgba(253,224,71,0.18); pointer-events: none;
+    }
+    .table-wrap::after {
+      content: '♠ ♥ ♣ ♦'; position: absolute; top: 41%; left: 50%; transform: translate(-50%,-50%);
+      font-size: 26px; letter-spacing: 12px; color: rgba(255,255,255,0.06); pointer-events: none; white-space: nowrap;
+    }
+    .opp-top { display: flex; justify-content: center; flex-shrink: 0; position: relative; z-index: 2; }
+    .opp-mid { display: flex; justify-content: space-between; align-items: center; gap: 4px; flex: 1; min-height: 0; padding: 2px 0; position: relative; z-index: 2; }
+    .opp-wrap { display: flex; align-items: center; justify-content: center; gap: 4px; }
+    .opp-wrap.top { flex-direction: row; }
+    .opp-wrap.left { flex-direction: row; }
+    .opp-wrap.right { flex-direction: row; }
+    .opp-stack {
+      position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .opp-stack.vert { flex-direction: column; width: 26px; }
+    .opp-stack.horiz { flex-direction: row; height: 32px; }
+    .opp-stack-card {
+      border-radius: 3px; border: 1px solid #fde047;
+      background: repeating-linear-gradient(45deg,#b91c1c,#b91c1c 3px,#7f1d1d 3px,#7f1d1d 6px);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.45); flex-shrink: 0;
+    }
+    .opp-stack.vert .opp-stack-card { width: 24px; height: 14px; }
+    .opp-stack.vert .opp-stack-card + .opp-stack-card { margin-top: -9px; }
+    .opp-stack.horiz .opp-stack-card { width: 16px; height: 28px; }
+    .opp-stack.horiz .opp-stack-card + .opp-stack-card { margin-left: -10px; }
+    .opp-stack-count {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(15,23,42,0.88); border: 1px solid #fde047; color: #fff;
+      font-size: 9.5px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 999px;
+      pointer-events: none; z-index: 4; box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .opp-pass-pill {
+      background: rgba(15,23,42,0.78); border: 1px solid rgba(255,255,255,0.35); color: #e2e8f0;
+      font-size: 9px; font-weight: 800; padding: 3px 5px; border-radius: 999px; white-space: nowrap;
+    }
+    .seat-box {
+      background: rgba(5,16,12,0.62); border: 1.5px solid rgba(255,255,255,0.22); border-radius: 11px;
+      padding: 4px 4px; min-width: 60px; max-width: 68px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 9px;
+      backdrop-filter: blur(4px); box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+    .seat-box.turn { border-color: #facc15; box-shadow: 0 0 14px rgba(250,204,21,0.85); }
+    .seat-box.passed { opacity: 0.62; }
+    .seat-av { position: relative; width: 30px; height: 30px; border-radius: 50%; background: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; overflow: visible; }
+    .seat-av-inner { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .seat-av-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .av-svg-layer { position: absolute; inset: -24%; width: 148%; height: 148%; pointer-events: none; }
+    .av-svg-overlay { width: 100%; height: 100%; display: block; }
+    .seat-name { font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60px; font-size: 9px; }
+    .card-back-badge {
+      background: repeating-linear-gradient(45deg,#b91c1c,#b91c1c 4px,#7f1d1d 4px,#7f1d1d 8px);
+      border: 1.5px solid #fde047; border-radius: 4px; padding: 1px 6px; font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap;
+    }
+    .center-pile {
+      flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 82px;
+      padding: 0 2px;
+    }
+    .played-row { display: flex; justify-content: center; flex-wrap: nowrap; min-height: 60px; align-items: center; }
+    .log-line {
+      background: rgba(0,0,0,0.56); border: 1px solid rgba(250,204,21,0.22); color: #fde68a; border-radius: 999px; padding: 3px 9px;
+      font-size: 10.5px; font-weight: 700; text-align: center; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    @keyframes cardPopIn {
+      0% { transform: scale(0.76) translateY(-10px); opacity: 0.4; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .pcard {
+      width: 40px; height: 56px; border-radius: 6px; background: linear-gradient(180deg,#fff,#f1f5f9);
+      border: 1.5px solid #94a3b8; color: #0f172a; font-weight: 900; position: relative;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 2px 3px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.45); flex-shrink: 0;
+      animation: cardPopIn 0.18s ease-out;
+    }
+    .pcard.red { color: #dc2626; }
+    .pcard .top { font-size: 11px; line-height: 1; }
+    .pcard .mid { font-size: 16px; text-align: center; line-height: 1; }
+    .played-row .pcard + .pcard { margin-left: -16px; }
+    .my-hand-area { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; position: relative; z-index: 3; }
+    .turn-status-bar { display: flex; justify-content: space-between; align-items: center; padding: 0 4px; font-size: 11.5px; }
+    .action-btns { display: grid; grid-template-columns: 0.65fr 1fr 40px 1.25fr; gap: 5px; align-items: center; }
+    .action-btns .btn { height: 38px; padding: 0 7px; font-size: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.35); }
+    .turn-clock {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #334155, #0f172a);
+      border: 2.5px solid #f59e0b; color: #fef08a;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums;
+      box-shadow: 0 0 10px rgba(245,158,11,0.5);
+    }
+    .turn-clock.dim { opacity: 0.55; border-color: #64748b; color: #cbd5e1; box-shadow: none; }
+    @keyframes clockPulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.1);} }
+    .turn-clock.urgent {
+      border-color: #ef4444; color: #fecaca;
+      box-shadow: 0 0 14px rgba(239,68,68,0.85);
+      animation: clockPulse 0.6s infinite;
+    }
+    .opp-timer { font-size: 9px; font-weight: 900; color: #fde047; line-height: 1; }
+    .next-round-bar {
+      text-align: center; font-size: 12.5px; font-weight: 800; color: #fde047;
+      background: rgba(245,158,11,0.14); border: 1px solid rgba(250,204,21,0.4);
+      border-radius: 999px; padding: 5px 10px;
+    }
+    .hand-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+      padding: 18px 2px 4px; min-height: 106px; width: 100%; overflow: hidden;
+    }
+    .hand-row {
+      display: flex; justify-content: center; align-items: flex-end; position: relative; width: 100%;
+    }
+    .hand-card {
+      width: 54px; height: 84px; border-radius: 7px; background: linear-gradient(180deg,#ffffff 0%,#f1f5f9 100%);
+      border: 1.5px solid #475569; color: #0f172a; font-weight: 900; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 4px 3px; cursor: pointer; flex-shrink: 0; position: relative;
+      box-shadow: -2px 3px 9px rgba(0,0,0,0.48); transition: transform 0.13s ease, border-color 0.13s ease, box-shadow 0.13s ease;
+    }
+    .hand-card.red { color: #dc2626; }
+    .hand-card.sel { transform: translateY(-16px); border-color: #facc15; box-shadow: 0 0 14px rgba(250,204,21,0.95); z-index: 15; }
+    .hand-card .top { font-size: 13.5px; line-height: 1; letter-spacing: -0.4px; }
+    .hand-card .suit-s { font-size: 11px; line-height: 1; margin-top: 1px; }
+    .hand-card .mid { font-size: 24px; text-align: center; line-height: 1; }
+    .settle-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 14px;
+    }
+    .settle-box {
+      width: 100%; max-width: 390px; background: #0f172a; border: 2px solid #facc15; border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .settle-row { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+    .mode-select { font-size: 12.5px; cursor: pointer; }
+    .rank-badge {
+      background: linear-gradient(180deg,#fde047,#ca8a04); color: #1c1917; border: 1px solid #fef08a;
+      border-radius: 999px; padding: 1px 6px; font-size: 9.5px; font-weight: 900; white-space: nowrap;
+    }
+    .rank-badge.r2 { background: linear-gradient(180deg,#e2e8f0,#94a3b8); border-color: #f8fafc; }
+    .rank-badge.r3 { background: linear-gradient(180deg,#fdba74,#c2410c); color: #fff; border-color: #fed7aa; }
+    .rank-badge.r4 { background: linear-gradient(180deg,#991b1b,#450a0a); color: #fecaca; border-color: #f87171; }
+    /* Dealing Animation */
+    .deal-overlay {
+      position: absolute; inset: 0; pointer-events: none; z-index: 25;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .deal-deck {
+      position: absolute; top: 41%; left: 50%; width: 42px; height: 58px;
+      margin: -29px 0 0 -21px; border-radius: 6px;
+      background: repeating-linear-gradient(45deg,#b91c1c,#b91c1c 4px,#7f1d1d 4px,#7f1d1d 8px);
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 0 #450a0a, 0 8px 18px rgba(0,0,0,0.55);
+      animation: dealDeckFade 0.78s ease-out forwards;
+    }
+    @keyframes dealDeckFade {
+      0% { transform: scale(1); opacity: 1; }
+      72% { transform: scale(0.95); opacity: 1; }
+      100% { transform: scale(0.6); opacity: 0; }
+    }
+    .deal-fly-card {
+      position: absolute; top: 41%; left: 50%; width: 34px; height: 48px;
+      margin: -24px 0 0 -17px; border-radius: 5px;
+      background: repeating-linear-gradient(45deg,#b91c1c,#b91c1c 4px,#7f1d1d 4px,#7f1d1d 8px);
+      border: 1.5px solid #fde047;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      opacity: 0;
+      animation: dealFly 0.42s cubic-bezier(0.22, 0.9, 0.32, 1) forwards;
+    }
+    @keyframes dealFly {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      75% { opacity: 1; }
+      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 18deg)) scale(0.72); }
+    }
+    @keyframes handDealIn {
+      0% { opacity: 0; transform: translateY(-28px) scale(0.72) rotate(-8deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    .hand-card.dealing {
+      animation: handDealIn 0.28s cubic-bezier(0.2, 0.85, 0.35, 1) backwards;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOBBY VIEW -->
+    <div id="lobbyView">
+      <div class="card-panel">
+        <div class="panel-title">🃏 Tiến Lên Miền Nam (4 Người • Đếm Lá)</div>
+        <div style="font-size:11.5px;color:#cbd5e1;text-align:center;">Luật chuẩn Miền Nam: 3♠ đi trước, chặt Heo/tứ quý/đôi thông, tới trắng.</div>
+        <select id="createBetMode" class="inp mode-select" onchange="updateBetHints()">
+          <option value="dem_la">Chế độ: Đếm Lá (cược theo lá)</option>
+          <option value="nhat_nhi_ba_tu">Chế độ: Nhất Nhì Ba Tư (100% / 50%)</option>
+        </select>
+        <div class="input-row">
+          <input type="number" id="createBet" class="inp" value="5" min="1" max="500" oninput="updateBetHints()" placeholder="Mức cược (K)">
+          <button type="button" class="btn gold" onclick="createRoom()">➕ Tạo Phòng</button>
+        </div>
+        <div id="createBetHint" style="font-size:10.5px;color:#fde68a;margin-top:-6px;">* Đếm Lá: 1 = 1.000 đ / lá (VD: 5 = 5.000 đ/lá)</div>
+        <div class="input-row">
+          <input type="text" id="joinCode" class="inp" maxlength="6" placeholder="Nhập mã phòng 6 số...">
+          <button type="button" class="btn green" onclick="joinRoom()">🚪 Vào Phòng</button>
+        </div>
+      </div>
+
+      <div class="card-panel" style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;color:#fde68a;">📋 Danh Sách Phòng Đang Mở</strong>
+          <button type="button" class="btn" style="height:28px;font-size:11px;padding:0 10px;" onclick="loadRoomList()">🔄</button>
+        </div>
+        <div id="roomList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- ROOM VIEW -->
+    <div id="roomView" class="hidden" style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;">
+      <div class="room-header">
+        <div>Phòng: <span class="code-pill" id="roomCodeTxt" onclick="copyRoomCode()">------</span></div>
+        <div style="color:#fde68a;font-weight:800;" id="roomBetWrap">Cược: <span id="roomBetTxt">5K</span>/lá</div>
+        <button type="button" class="btn red" style="height:28px;padding:0 9px;font-size:11px;" onclick="leaveRoom()">Rời</button>
+      </div>
+
+      <!-- WAITING CONTROLS -->
+      <div id="waitingPanel" class="card-panel">
+        <div class="panel-title">⏳ Đang Chờ Đủ 4 Người (<span id="seatCountTxt">1</span>/4)</div>
+        <div id="waitingSeats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+        <div id="hostControls" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <select id="hostBetMode" class="inp mode-select" onchange="updateBetHints(); updateBet();">
+            <option value="dem_la">Chế độ: Đếm Lá (cược theo lá)</option>
+            <option value="nhat_nhi_ba_tu">Chế độ: Nhất Nhì Ba Tư (100% / 50%)</option>
+          </select>
+          <div class="input-row">
+            <input type="number" id="hostBetInp" class="inp" min="1" max="500" oninput="updateBetHints()" placeholder="Mức cược (K)">
+            <button type="button" class="btn" onclick="updateBet()">Lưu Cài Đặt</button>
+          </div>
+          <div id="hostBetHint" style="font-size:10.5px;color:#fde68a;margin-top:-4px;">* Đếm Lá: 1 = 1.000 đ / lá</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn" onclick="addBot()">🤖 Thêm Bot</button>
+            <button type="button" class="btn gold" onclick="startGame()">▶ Bắt Đầu Ván</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAYING TABLE -->
+      <div id="tablePanel" class="table-wrap hidden">
+        <div class="opp-top" id="seatTop"></div>
+        <div class="opp-mid">
+          <div id="seatLeft"></div>
+          <div class="center-pile">
+            <div class="played-row" id="playedRow"></div>
+            <div class="log-line" id="tableLog">Đang chờ...</div>
+          </div>
+          <div id="seatRight"></div>
+        </div>
+
+        <div class="my-hand-area">
+          <div class="turn-status-bar">
+            <span id="myTurnTxt" style="font-weight:800;color:#fde047;"></span>
+            <span id="myCountTxt" style="color:#e2e8f0;font-weight:700;"></span>
+          </div>
+          <div class="action-btns">
+            <button type="button" class="btn" onclick="toggleSort()">⇅ Xếp</button>
+            <button type="button" class="btn red" id="btnPass" onclick="sendPass()">Bỏ Lượt</button>
+            <div class="turn-clock dim" id="turnClock">15</div>
+            <button type="button" class="btn gold" id="btnPlay" onclick="sendPlay()">Đánh Bài</button>
+          </div>
+          <div class="hand-wrap" id="myHandWrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTLEMENT MODAL -->
+  <div id="settleModal" class="settle-overlay hidden">
+    <div class="settle-box">
+      <div class="panel-title" id="settleTitle">🏆 Kết Thúc Ván</div>
+      <div id="settleRows" style="display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="next-round-bar hidden" id="nextRoundTimerTxt">⏳ Ván mới sau 8s...</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px;">
+        <button type="button" class="btn red" onclick="leaveRoom()">Rời Phòng</button>
+        <button type="button" class="btn gold" id="btnNextRound" onclick="startGame()">Ván Mới</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frames-catalog.js"></script>
+  <script src="/card-skins-catalog.js"></script>
+  <script src="/games/wallet-bridge.js"></script>
+  <script>
+    (function () {
+      const PRESETS = { 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎','preset:rocket':'🚀' };
+      let room = null;
+      let pollTimer = null;
+      let selected = new Set();
+      let sortBySuit = false;
+      let lastEndShown = null;
+      let lastPlayedSig = '';
+      let lastAnimatedRoundId = 0;
+      let dealAnimUntil = 0;
+      let serverOffset = 0;
+      let countdownTimer = null;
+
+      function updateCountdowns() {
+        const clk = document.getElementById('turnClock');
+        const nr = document.getElementById('nextRoundTimerTxt');
+        if (!room) return;
+        const nowSrv = Date.now() + serverOffset;
+        if (room.status === 'playing' && room.turnDeadline) {
+          const left = Math.max(0, Math.ceil((room.turnDeadline - nowSrv) / 1000));
+          const isMyTurn = room.turnIdx === room.viewerIdx;
+          if (clk) {
+            clk.textContent = String(left);
+            clk.classList.toggle('dim', !isMyTurn);
+            clk.classList.toggle('urgent', isMyTurn && left <= 5);
+          }
+          document.querySelectorAll('.opp-timer').forEach(el => {
+            el.textContent = `⏱ ${left}s`;
+          });
+        } else if (clk) {
+          clk.textContent = '--';
+          clk.classList.add('dim');
+          clk.classList.remove('urgent');
+        }
+        if (room.status === 'ended' && room.nextRoundDeadline && nr) {
+          const leftN = Math.max(0, Math.ceil((room.nextRoundDeadline - nowSrv) / 1000));
+          nr.textContent = leftN > 0 ? `⏳ Ván mới tự bắt đầu sau ${leftN}s...` : '🔄 Đang chia ván mới...';
+          nr.classList.remove('hidden');
+        } else if (nr) {
+          nr.classList.add('hidden');
+        }
+      }
+
+      function formatModeHint(mode, betVal) {
+        const b = Math.max(1, Number(betVal) || 5);
+        const half = Number((b / 2).toFixed(1));
+        if (mode === 'nhat_nhi_ba_tu') {
+          return `* Bàn ${b}K → Nhất +${b}K, Nhì +${half}K, Ba -${half}K, Tư -${b}K`;
+        }
+        return `* Đếm Lá: 1 = 1.000 đ / lá (VD: ${b} = ${(b * 1000).toLocaleString('vi-VN')} đ/lá)`;
+      }
+
+      window.updateBetHints = function () {
+        const cm = document.getElementById('createBetMode');
+        const cb = document.getElementById('createBet');
+        const ch = document.getElementById('createBetHint');
+        if (cm && cb && ch) ch.textContent = formatModeHint(cm.value, cb.value);
+        const hm = document.getElementById('hostBetMode');
+        const hb = document.getElementById('hostBetInp');
+        const hh = document.getElementById('hostBetHint');
+        if (hm && hb && hh) hh.textContent = formatModeHint(hm.value, hb.value);
+      };
+
+      function triggerDealAnimation() {
+        const table = document.getElementById('tablePanel');
+        if (!table) return;
+        const old = table.querySelector('.deal-overlay');
+        if (old) old.remove();
+        const ov = document.createElement('div');
+        ov.className = 'deal-overlay';
+        const mySkin = getMySkin();
+        const deck = document.createElement('div');
+        deck.className = `deal-deck cskin-back-${mySkin}`;
+        ov.appendChild(deck);
+        // 3 staggered waves × 4 directions (Top, Right, Bottom, Left) = 12 flying cards
+        const targets = [
+          { tx: '0px', ty: '-160px', rot: '-8deg' },
+          { tx: '132px', ty: '0px', rot: '14deg' },
+          { tx: '0px', ty: '165px', rot: '6deg' },
+          { tx: '-132px', ty: '0px', rot: '-14deg' }
+        ];
+        let k = 0;
+        for (let wave = 0; wave < 3; wave++) {
+          for (let d = 0; d < 4; d++) {
+            const c = document.createElement('div');
+            c.className = `deal-fly-card cskin-back-${mySkin}`;
+            c.style.setProperty('--tx', targets[d].tx);
+            c.style.setProperty('--ty', targets[d].ty);
+            c.style.setProperty('--rot', targets[d].rot);
+            c.style.animationDelay = `${k * 36}ms`;
+            ov.appendChild(c);
+            k++;
+          }
+        }
+        table.appendChild(ov);
+        dealAnimUntil = Date.now() + 780;
+        GameWallet.playTone('card_deal');
+        setTimeout(() => { ov.remove(); }, 820);
+      }
+
+      function roomPlaySig(rm) {
+        if (!rm) return '';
+        const ids = rm.tableCombo && rm.tableCombo.cards ? rm.tableCombo.cards.map(c => c.id).join(',') : '';
+        return `${rm.status}|${ids}|${rm.log || ''}`;
+      }
+
+      function playMoveSound(rm, countHint) {
+        if (!rm) return;
+        const log = rm.log || '';
+        const cCount = typeof countHint === 'number'
+          ? countHint
+          : (rm.tableCombo && rm.tableCombo.cards ? rm.tableCombo.cards.length : 0);
+        if (/chặt/i.test(log) || cCount >= 4) {
+          GameWallet.playTone('card_chop');
+        } else if (/bỏ lượt/i.test(log)) {
+          GameWallet.playTone('card_pass');
+        } else if (cCount > 0) {
+          GameWallet.playTone('card_play');
+        }
+      }
+
+      function headers() {
+        const h = { 'Content-Type': 'application/json' };
+        if (GameWallet.token) h['Authorization'] = 'Bearer ' + GameWallet.token;
+        return h;
+      }
+
+      function renderAv(p) {
+        const av = p.avatar && p.avatar.startsWith('data:image/')
+          ? `<img src="${p.avatar}">`
+          : (PRESETS[p.avatar] || (p.displayName || 'U').charAt(0).toUpperCase());
+        const svg = (window.FrameCatalog && p.equippedFrame && p.equippedFrame !== 'none') ? window.FrameCatalog.getFrameSvg(p.equippedFrame) : '';
+        return `<div class="seat-av"><div class="seat-av-inner">${av}</div>${svg ? `<div class="av-svg-layer">${svg}</div>` : ''}</div>`;
+      }
+
+      function getMySkin() {
+        const me = room && room.players && room.players[Math.max(0, room.viewerIdx)];
+        return (me && me.equippedCardSkin) || 'classic_red';
+      }
+
+      function cardSmall(c, skinId, tiltDeg) {
+        const sk = skinId || 'classic_red';
+        const styleAttr = tiltDeg ? `style="transform:rotate(${tiltDeg}deg);"` : '';
+        return `<div class="pcard cskin-front-${sk} ${c.red?'red':''}" ${styleAttr}><div class="top">${c.label}${c.suitSym}</div><div class="mid">${c.suitSym}</div></div>`;
+      }
+
+      function getOrderedHand(hand) {
+        const a = (hand || []).slice();
+        if (sortBySuit) a.sort((x, y) => (x.suit - y.suit) || (x.rank - y.rank));
+        else a.sort((x, y) => x.id - y.id);
+        return a;
+      }
+
+      window.loadRoomList = async function () {
+        try {
+          const r = await fetch('/api/rooms/list?gameType=tlmn');
+          const d = await r.json();
+          const el = document.getElementById('roomList');
+          if (!d.ok || !d.rooms.length) {
+            el.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Chưa có phòng nào. Hãy tạo phòng mới!</div>';
+            return;
+          }
+          el.innerHTML = d.rooms.map(rm => {
+            const modeTxt = rm.betMode === 'nhat_nhi_ba_tu' ? `Bàn ${rm.betAmount}K • 1-2-3-4` : `Đếm Lá ${rm.betAmount}K/lá`;
+            return `
+            <div class="room-item">
+              <div><strong>#${rm.code}</strong> • Chủ: ${rm.host}<div style="font-size:10.5px;color:#fde68a;">${modeTxt} • ${rm.playerCount}/4 người</div></div>
+              <button type="button" class="btn green" style="height:30px;padding:0 10px;font-size:11px;" onclick="joinRoom('${rm.code}')">Vào</button>
+            </div>`;
+          }).join('');
+        } catch (e) {}
+      };
+
+      window.createRoom = async function () {
+        const betAmount = Math.max(1, Number(document.getElementById('createBet').value) || 5);
+        const betMode = document.getElementById('createBetMode').value || 'dem_la';
+        const r = await fetch('/api/rooms/create', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ gameType: 'tlmn', betAmount, betMode, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (!d.ok) return GameWallet.showToast(d.msg || 'Lỗi tạo phòng', 'error');
+        enterRoom(d.room);
+      };
+
+      window.joinRoom = async function (codeArg) {
+        const code = (codeArg || document.getElementById('joinCode').value).trim();
+        if (!code) return GameWallet.showToast('Nhập mã phòng 6 số!', 'error');
+        const r = await fetch('/api/rooms/join', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ roomCode: code, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (!d.ok) return GameWallet.showToast(d.msg || 'Không vào được phòng', 'error');
+        enterRoom(d.room);
+      };
+
+      function enterRoom(rm) {
+        room = rm;
+        selected.clear();
+        lastEndShown = null;
+        lastAnimatedRoundId = 0;
+        lastPlayedSig = roomPlaySig(rm);
+        document.getElementById('lobbyView').classList.add('hidden');
+        document.getElementById('roomView').classList.remove('hidden');
+        document.getElementById('hostBetInp').value = rm.betAmount;
+        document.getElementById('hostBetMode').value = rm.betMode || 'dem_la';
+        if (window.CardSkinCatalog) window.CardSkinCatalog.injectCardSkinStyles();
+      updateBetHints();
+        renderRoom();
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(pollRoom, 1000);
+        if (countdownTimer) clearInterval(countdownTimer);
+        countdownTimer = setInterval(updateCountdowns, 250);
+      }
+
+      async function pollRoom() {
+        if (!room) return;
+        try {
+          const r = await fetch(`/api/rooms/${room.code}?user=${encodeURIComponent(GameWallet.username)}`, { headers: headers() });
+          const d = await r.json();
+          if (d.ok) {
+            if (d.room.viewerIdx === -1) {
+              leaveRoomLocal('👢 Bạn đã bị chủ phòng mời ra khỏi phòng!');
+              return;
+            }
+            const nextSig = roomPlaySig(d.room);
+            const changed = nextSig !== lastPlayedSig;
+            room = d.room;
+            if (changed && room.status === 'playing') {
+              playMoveSound(room);
+            }
+            lastPlayedSig = nextSig;
+            renderRoom();
+          }
+        } catch (e) {}
+      }
+
+      window.copyRoomCode = function () {
+        if (!room) return;
+        navigator.clipboard?.writeText(room.code).catch(() => {});
+        GameWallet.showToast('Đã copy mã phòng: ' + room.code);
+      };
+
+      function sendLeaveBeacon() {
+        if (!room || !room.code) return;
+        try {
+          const payload = JSON.stringify({ username: GameWallet.username });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(`/api/rooms/${room.code}/leave`, new Blob([payload], { type: 'text/plain' }));
+          }
+        } catch (e) {}
+      }
+      window.addEventListener('pagehide', sendLeaveBeacon);
+      window.addEventListener('beforeunload', sendLeaveBeacon);
+
+      window.leaveRoom = async function () {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        document.getElementById('settleModal').classList.add('hidden');
+        if (room) {
+          await fetch(`/api/rooms/${room.code}/leave`, {
+            method: 'POST', headers: headers(),
+            body: JSON.stringify({ username: GameWallet.username })
+          }).catch(() => {});
+        }
+        room = null;
+        lastPlayedSig = '';
+        document.body.classList.remove('in-game');
+        document.getElementById('roomView').classList.add('hidden');
+        document.getElementById('lobbyView').classList.remove('hidden');
+        loadRoomList();
+      };
+
+      window.updateBet = async function () {
+        const betAmount = Math.max(1, Number(document.getElementById('hostBetInp').value) || 5);
+        const betMode = document.getElementById('hostBetMode').value || 'dem_la';
+        const r = await fetch(`/api/rooms/${room.code}/config`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ betAmount, betMode, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; updateBetHints(); renderRoom(); GameWallet.showToast('Đã lưu cài đặt bàn!'); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      function leaveRoomLocal(msg) {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        document.getElementById('settleModal').classList.add('hidden');
+        room = null;
+        lastPlayedSig = '';
+        document.body.classList.remove('in-game');
+        document.getElementById('roomView').classList.add('hidden');
+        document.getElementById('lobbyView').classList.remove('hidden');
+        loadRoomList();
+        if (msg) GameWallet.showToast(msg, 'error');
+      }
+
+      window.kickPlayer = async function (targetUsername) {
+        if (!room) return;
+        const r = await fetch(`/api/rooms/${room.code}/kick`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ targetUsername, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.showToast('👢 Đã mời người chơi ra khỏi phòng!'); }
+        else GameWallet.showToast(d.msg || 'Không thể kick!', 'error');
+      };
+
+      window.addBot = async function () {
+        const r = await fetch(`/api/rooms/${room.code}/add-bot`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.startGame = async function () {
+        document.getElementById('settleModal').classList.add('hidden');
+        const r = await fetch(`/api/rooms/${room.code}/start`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          selected.clear();
+          lastEndShown = null;
+          room = d.room;
+          lastPlayedSig = roomPlaySig(room);
+          renderRoom();
+        }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.toggleSort = function () { sortBySuit = !sortBySuit; GameWallet.playTone('card_select'); renderRoom(); };
+
+      window.sendPlay = async function () {
+        if (!selected.size) return GameWallet.showToast('Hãy chọn lá bài để đánh!', 'error');
+        const playedCount = selected.size;
+        const r = await fetch(`/api/rooms/${room.code}/action`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ action: 'play', cardIds: Array.from(selected), username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          selected.clear();
+          room = d.room;
+          lastPlayedSig = roomPlaySig(room);
+          renderRoom();
+          playMoveSound(room, playedCount);
+        }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.sendPass = async function () {
+        const r = await fetch(`/api/rooms/${room.code}/action`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ action: 'pass', username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          selected.clear();
+          room = d.room;
+          lastPlayedSig = roomPlaySig(room);
+          renderRoom();
+          GameWallet.playTone('card_pass');
+        }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      function rankPillHtml(rank) {
+        if (rank === 1) return '<div class="rank-badge">🥇 NHẤT</div>';
+        if (rank === 2) return '<div class="rank-badge r2">🥈 NHÌ</div>';
+        if (rank === 3) return '<div class="rank-badge r3">🥉 BA</div>';
+        if (rank === 4) return '<div class="rank-badge r4">💀 BÉT</div>';
+        return '';
+      }
+
+      function renderCardStack(p, orientation) {
+        if (!p || p.finishRank > 0 || p.cardCount <= 0) return '';
+        const pSkin = p.equippedCardSkin || 'classic_red';
+        const shown = Math.min(p.cardCount, orientation === 'horiz' ? 9 : 10);
+        const cardsHtml = Array.from({ length: shown }, () => `<div class="opp-stack-card cskin-back-${pSkin}"></div>`).join('');
+        return `<div class="opp-stack ${orientation}">${cardsHtml}<span class="opp-stack-count">${p.cardCount}</span></div>`;
+      }
+
+      function renderSeat(p, idx, pos) {
+        if (!p) return `<div class="seat-box" style="opacity:0.4;"><span>Trống</span></div>`;
+        const isTurn = room.status === 'playing' && room.turnIdx === idx;
+        const statusEl = p.finishRank > 0
+          ? rankPillHtml(p.finishRank)
+          : (p.passed ? `<div class="opp-pass-pill">Bỏ lượt</div>` : '');
+        const timerHtml = isTurn ? `<div class="opp-timer">⏱ --s</div>` : '';
+        const seatCard = `
+          <div class="seat-box ${isTurn?'turn':''} ${p.passed && !p.finishRank?'passed':''}">
+            ${renderAv(p)}
+            <div class="seat-name">${p.displayName}</div>
+            <div style="color:#fde047;font-size:9px;">${p.isBot ? 'BOT' : GameWallet.formatShort(p.balance)}</div>
+            ${statusEl}
+            ${timerHtml}
+          </div>`;
+        if (pos === 'top') {
+          return `<div class="opp-wrap top">${seatCard}${renderCardStack(p, 'horiz')}</div>`;
+        }
+        if (pos === 'left') {
+          return `<div class="opp-wrap left">${seatCard}${renderCardStack(p, 'vert')}</div>`;
+        }
+        if (pos === 'right') {
+          return `<div class="opp-wrap right">${renderCardStack(p, 'vert')}${seatCard}</div>`;
+        }
+        return seatCard;
+      }
+
+      function renderRoom() {
+        if (!room) return;
+        if (typeof room.serverNow === 'number') {
+          serverOffset = room.serverNow - Date.now();
+        }
+        document.getElementById('roomCodeTxt').textContent = room.code;
+        const betWrap = document.getElementById('roomBetWrap');
+        if (betWrap) {
+          betWrap.innerHTML = room.betMode === 'nhat_nhi_ba_tu'
+            ? `Bàn: <span id="roomBetTxt">${room.betAmount}K</span> • 1-2-3-4`
+            : `Cược: <span id="roomBetTxt">${room.betAmount}K</span>/lá`;
+        }
+        const isHost = room.host === GameWallet.username;
+
+        if (room.status === 'waiting') {
+          document.body.classList.remove('in-game');
+          document.getElementById('waitingPanel').classList.remove('hidden');
+          document.getElementById('tablePanel').classList.add('hidden');
+          document.getElementById('seatCountTxt').textContent = room.players.length;
+          document.getElementById('hostControls').classList.toggle('hidden', !isHost);
+          document.getElementById('waitingSeats').innerHTML = [0,1,2,3].map(i => {
+            const p = room.players[i];
+            if (!p) return `<div class="room-item" style="opacity:0.45;justify-content:center;">Ghế ${i+1} trống</div>`;
+            const kickBtn = (isHost && !p.isHost) ? `<button type="button" class="btn red" style="height:24px;padding:0 7px;font-size:10.5px;border-radius:6px;" onclick="kickPlayer('${p.username}')" title="Kick">✕</button>` : '';
+            return `<div class="room-item">${renderAv(p)}<div style="flex:1;min-width:0;"><strong>${p.displayName}</strong><div style="font-size:10px;color:#fde68a;">${p.isHost?'👑 Chủ phòng':(p.isBot?'🤖 Bot':'Khách')}</div></div>${kickBtn}</div>`;
+          }).join('');
+          return;
+        }
+
+        document.body.classList.toggle('in-game', room.status === 'playing' || room.status === 'ended');
+        document.getElementById('waitingPanel').classList.add('hidden');
+        document.getElementById('tablePanel').classList.remove('hidden');
+        if (room.status === 'playing') {
+          document.getElementById('settleModal').classList.add('hidden');
+          lastEndShown = null;
+        }
+        const shouldDealAnim = room.status === 'playing' && room.roundId && room.roundId !== lastAnimatedRoundId;
+        if (shouldDealAnim) {
+          lastAnimatedRoundId = room.roundId;
+          triggerDealAnimation();
+        }
+        document.getElementById('tableLog').textContent = room.log || '';
+        const mySkin = getMySkin();
+        const tableSkin = (room.tableCombo && room.tableCombo.ownerSkin) || 'classic_red';
+        const tcCards = room.tableCombo ? room.tableCombo.cards : [];
+        document.getElementById('playedRow').innerHTML = tcCards.length
+          ? tcCards.map((c, i) => {
+              const mid = (tcCards.length - 1) / 2;
+              const tilt = tcCards.length >= 2 ? Number(((i - mid) * 5).toFixed(1)) : 0;
+              return cardSmall(c, tableSkin, tilt);
+            }).join('')
+          : '<span style="font-size:11px;color:#cbd5e1;">Bàn trống</span>';
+
+        const myIdx = Math.max(0, room.viewerIdx);
+        const seatOrder = [(myIdx + 1) % 4, (myIdx + 2) % 4, (myIdx + 3) % 4];
+        document.getElementById('seatRight').innerHTML = renderSeat(room.players[seatOrder[0]], seatOrder[0], 'right');
+        document.getElementById('seatTop').innerHTML = renderSeat(room.players[seatOrder[1]], seatOrder[1], 'top');
+        document.getElementById('seatLeft').innerHTML = renderSeat(room.players[seatOrder[2]], seatOrder[2], 'left');
+
+        const me = room.players[myIdx];
+        const myTurn = room.status === 'playing' && room.turnIdx === myIdx && !(me && me.finishRank > 0);
+        document.getElementById('myTurnTxt').textContent = me && me.finishRank > 0
+          ? `🎉 Bạn về #${me.finishRank}! Đang chờ kết thúc ván...`
+          : (myTurn ? '🔥 TỚI LƯỢT BẠN!' : (room.players[room.turnIdx] ? `Lượt: ${room.players[room.turnIdx].displayName}` : ''));
+        document.getElementById('myCountTxt').textContent = me ? `Còn ${me.hand.length} lá` : '';
+        const btnPlay = document.getElementById('btnPlay');
+        btnPlay.disabled = !myTurn;
+        btnPlay.textContent = selected.size > 0 ? `Đánh Bài (${selected.size})` : 'Đánh Bài';
+        document.getElementById('btnPass').disabled = !myTurn || !room.tableCombo;
+
+        const hand = getOrderedHand(me ? me.hand : []);
+        const wrap = document.getElementById('myHandWrap');
+        const isDealing = shouldDealAnim || Date.now() < dealAnimUntil;
+        const cardW = 54;
+        const availW = Math.max(300, Math.min(window.innerWidth, 480) - 24);
+        const step = hand.length > 1 ? Math.min(58, Math.floor((availW - cardW) / (hand.length - 1))) : cardW;
+        const marginLeft = hand.length > 1 ? Math.min(4, step - cardW) : 0;
+        const renderHandCard = (c, idx) => {
+          const styles = [];
+          if (idx > 0) styles.push(`margin-left:${marginLeft}px`);
+          if (isDealing) styles.push(`animation-delay:${idx * 32}ms`);
+          return `
+          <div class="hand-card cskin-front-${mySkin} ${isDealing?'dealing':''} ${c.red?'red':''} ${selected.has(c.id)?'sel':''}" style="${styles.join(';')}" onclick="toggleCard(${c.id})">
+            <div><div class="top">${c.label}</div><div class="suit-s">${c.suitSym}</div></div>
+            <div class="mid">${c.suitSym}</div>
+          </div>`;
+        };
+        wrap.innerHTML = `<div class="hand-row single-row">${hand.map((c, i) => renderHandCard(c, i)).join('')}</div>`;
+        updateCountdowns();
+
+        if (room.status === 'ended' && room.settlement && lastEndShown !== room.settlement.reason) {
+          lastEndShown = room.settlement.reason;
+          document.getElementById('settleTitle').textContent = room.settlement.reason;
+          document.getElementById('settleRows').innerHTML = room.settlement.rows.map(rw => {
+            const subInfo = rw.rankLabel
+              ? `${rw.rankLabel}`
+              : (rw.isWinner ? '👑' : (rw.isCong ? '(CÓNG)' : `(còn ${rw.remaining} lá)`));
+            return `
+            <div class="settle-row">
+              <div><strong>${rw.displayName}</strong> ${subInfo} ${rw.thoi && rw.thoi.length ? `<div style="font-size:10px;color:#fca5a5;">Thối: ${rw.thoi.join(', ')}</div>`:''}</div>
+              <strong style="color:${rw.delta>=0?'#4ade80':'#fb7185'};">${rw.delta>=0?'+':''}${GameWallet.formatVND(Math.abs(rw.delta))}</strong>
+            </div>`;
+          }).join('');
+          document.getElementById('btnNextRound').style.display = isHost ? 'inline-block' : 'none';
+          document.getElementById('settleModal').classList.remove('hidden');
+          GameWallet.fetchBalance();
+        }
+      }
+
+      window.toggleCard = function (id) {
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        GameWallet.playTone('card_select');
+        renderRoom();
+      };
+
+      if (window.CardSkinCatalog) window.CardSkinCatalog.injectCardSkinStyles();
+      updateBetHints();
+      GameWallet.init({ gameName: '🃏 Tiến Lên Miền Nam' }).then(() => {
+        const backBtn = document.getElementById('gwBackBtn');
+        if (backBtn) backBtn.addEventListener('click', sendLeaveBeacon);
+        loadRoomList();
+      });
+    })();
+  </script>
+</body>
+</html>

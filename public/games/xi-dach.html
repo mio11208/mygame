@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xì Dách Phòng Chơi (2–10 Người) - GAMEVUI 24H</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    body {
+      background: #061c14; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif;
+      min-height: 100vh; display: flex; justify-content: center; overflow-x: hidden;
+    }
+    .app {
+      width: 100%; max-width: 480px; min-height: 100vh; padding: 54px 8px 16px;
+      background: radial-gradient(circle at 50% 25%, #0f5f42 0%, #073123 60%, #041811 100%);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .hidden { display: none !important; }
+    .panel {
+      background: rgba(0,0,0,0.42); border: 1.5px solid rgba(250,204,21,0.38);
+      border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .panel-title { font-size: 16px; font-weight: 900; color: #fde047; text-align: center; }
+    .input-row { display: flex; gap: 6px; }
+    .inp {
+      flex: 1; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(15,23,42,0.85); color: #fff; padding: 0 10px; font-size: 13.5px; font-weight: 700; outline: none;
+    }
+    .btn {
+      height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+    }
+    .btn.gold { background: linear-gradient(180deg,#facc15,#d97706); color: #1c1917; border-color: #fef08a; }
+    .btn.green { background: linear-gradient(180deg,#10b981,#047857); border-color: #6ee7b7; }
+    .btn.red { background: linear-gradient(180deg,#ef4444,#b91c1c); border-color: #fca5a5; }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+    .code-pill { background: #facc15; color: #111; font-weight: 900; padding: 2px 8px; border-radius: 999px; letter-spacing: 1px; cursor: pointer; }
+    .room-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(0,0,0,0.45); border: 1px solid rgba(250,204,21,0.4); border-radius: 12px; padding: 7px 10px; font-size: 12px;
+    }
+    .room-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 8px 10px; font-size: 12px;
+    }
+    .dealer-zone {
+      background: linear-gradient(180deg, rgba(185,28,28,0.28), rgba(0,0,0,0.42));
+      border: 2px solid rgba(250,204,21,0.55); border-radius: 16px; padding: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+    }
+    .players-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .pseat {
+      background: rgba(0,0,0,0.42); border: 1.5px solid rgba(255,255,255,0.18);
+      border-radius: 12px; padding: 7px; display: flex; flex-direction: column; gap: 4px; font-size: 11px;
+    }
+    .pseat.turn { border-color: #facc15; box-shadow: 0 0 12px rgba(250,204,21,0.75); }
+    .pseat.me { background: rgba(16,185,129,0.18); border-color: rgba(52,211,153,0.6); }
+    .pseat-top { display: flex; align-items: center; gap: 6px; }
+    .seat-av { position: relative; width: 28px; height: 28px; border-radius: 50%; background: #1d4ed8; flex-shrink: 0; overflow: visible; }
+    .seat-av-inner { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 12px; }
+    .seat-av-inner img { width: 100%; height: 100%; object-fit: cover; }
+    .av-svg-layer { position: absolute; inset: -24%; width: 148%; height: 148%; pointer-events: none; }
+    .av-svg-overlay { width: 100%; height: 100%; display: block; }
+    .cards-mini { display: flex; gap: 3px; flex-wrap: wrap; min-height: 36px; align-items: center; }
+    .mcard {
+      width: 28px; height: 38px; border-radius: 4px; background: #fff; color: #0f172a; border: 1px solid #94a3b8;
+      font-size: 10px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
+    }
+    .mcard.red { color: #dc2626; }
+    .mcard.back { background: repeating-linear-gradient(45deg,#1d4ed8,#1d4ed8 3px,#1e3a8a 3px,#1e3a8a 6px); border-color: #fde047; color: #fde68a; }
+    .big-cards { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; min-height: 76px; }
+    .bcard {
+      width: 52px; height: 74px; border-radius: 7px; background: linear-gradient(180deg,#fff,#f1f5f9); color: #0f172a;
+      border: 1.5px solid #94a3b8; display: flex; flex-direction: column; justify-content: space-between; padding: 4px;
+      font-weight: 900; box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+    }
+    .bcard.red { color: #dc2626; }
+    .bcard.back { background: repeating-linear-gradient(45deg,#991b1b,#991b1b 5px,#7f1d1d 5px,#7f1d1d 10px); border-color: #fde047; color: #fde68a; align-items: center; justify-content: center; font-size: 20px; }
+    .log-bar { text-align: center; font-size: 11.5px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,0.45); border-radius: 10px; padding: 6px 8px; }
+    .action-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- LOBBY VIEW -->
+    <div id="lobbyView">
+      <div class="panel">
+        <div class="panel-title">🃏 Xì Dách Phòng Chơi (2–10 Người)</div>
+        <div style="font-size:11.5px;color:#cbd5e1;text-align:center;">Luật Việt Nam: Xì Bàn, Xì Dách, Ngũ Linh, đủ tuổi ≥16 (Cái ≥15), Chủ phòng hoặc Bot làm Cái.</div>
+        <div class="input-row">
+          <input type="number" id="createBet" class="inp" value="10" min="1" max="500" placeholder="Cược/ván (K)">
+          <button type="button" class="btn gold" onclick="createRoom()">➕ Tạo Phòng</button>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#fde68a;cursor:pointer;">
+          <input type="checkbox" id="createBotDealer" style="width:16px;height:16px;">
+          Cho Bot làm Nhà Cái (mặc định: Chủ phòng làm Cái)
+        </label>
+        <div class="input-row">
+          <input type="text" id="joinCode" class="inp" maxlength="6" placeholder="Nhập mã phòng 6 số...">
+          <button type="button" class="btn green" onclick="joinRoom()">🚪 Vào Phòng</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;color:#fde68a;">📋 Phòng Đang Mở</strong>
+          <button type="button" class="btn" style="height:28px;font-size:11px;" onclick="loadRoomList()">🔄</button>
+        </div>
+        <div id="roomList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+    </div>
+
+    <!-- ROOM VIEW -->
+    <div id="roomView" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="room-header">
+        <div>Phòng: <span class="code-pill" id="roomCodeTxt" onclick="copyCode()">------</span></div>
+        <div style="color:#fde68a;font-weight:800;">Cược: <span id="roomBetTxt">10K</span></div>
+        <button type="button" class="btn red" style="height:28px;padding:0 9px;font-size:11px;" onclick="leaveRoom()">Rời</button>
+      </div>
+
+      <!-- WAITING HOST CONTROLS -->
+      <div id="waitingBox" class="panel">
+        <div class="panel-title">⏳ Phòng Chờ (<span id="seatCount">1</span>/10 Người)</div>
+        <div id="hostBox" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <div class="input-row">
+            <input type="number" id="hostBet" class="inp" min="1" max="500" placeholder="Cược (K)">
+            <button type="button" class="btn" onclick="saveConfig()">Lưu Cược</button>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#fde68a;cursor:pointer;">
+            <input type="checkbox" id="hostBotDealer" onchange="saveConfig()" style="width:16px;height:16px;">
+            Bot làm Nhà Cái
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <button type="button" class="btn" onclick="addBot()">🤖 Thêm Bot</button>
+            <button type="button" class="btn gold" onclick="startGame()">▶ Chia Bài</button>
+          </div>
+        </div>
+        <div id="playerBetBox" class="hidden" style="display:flex;flex-direction:column;gap:6px;border-top:1px dashed rgba(255,255,255,0.2);padding-top:8px;">
+          <div style="font-size:11.5px;color:#fde68a;font-weight:700;">💰 Cược riêng của bạn (cần Nhà Cái duyệt):</div>
+          <div class="input-row">
+            <input type="number" id="myCustomBetInp" class="inp" min="1" max="5000" placeholder="VD: 100 (=100K)">
+            <button type="button" class="btn gold" onclick="requestCustomBet()">Xin Đổi Cược</button>
+          </div>
+          <div id="myCustomBetStatus" style="font-size:10.5px;color:#a7f3d0;"></div>
+        </div>
+      </div>
+
+      <div class="log-bar" id="roomLog">Đang tải...</div>
+
+      <!-- DEALER AREA -->
+      <div id="dealerZone" class="dealer-zone hidden"></div>
+
+      <!-- PLAYERS GRID (UP TO 9 PLAYERS + 1 DEALER = 10) -->
+      <div class="players-grid" id="playersGrid"></div>
+
+      <!-- MY HAND & ACTIONS -->
+      <div id="myActionPanel" class="panel hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+          <strong style="color:#fde047;" id="myRoleLbl">BÀI CỦA BẠN</strong>
+          <strong style="color:#6ee7b7;" id="myEvalLbl"></strong>
+        </div>
+        <div class="big-cards" id="myCards"></div>
+        <div class="action-bar" id="myBtns"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/frames-catalog.js"></script>
+  <script src="/card-skins-catalog.js"></script>
+  <script src="/games/wallet-bridge.js"></script>
+  <script>
+    (function () {
+      const PRESETS = { 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎','preset:rocket':'🚀' };
+      let room = null;
+      let pollTimer = null;
+
+      function headers() {
+        const h = { 'Content-Type': 'application/json' };
+        if (GameWallet.token) h['Authorization'] = 'Bearer ' + GameWallet.token;
+        return h;
+      }
+
+      function renderAv(p) {
+        const av = p.avatar && p.avatar.startsWith('data:image/')
+          ? `<img src="${p.avatar}">`
+          : (PRESETS[p.avatar] || (p.displayName || 'U').charAt(0).toUpperCase());
+        const svg = (window.FrameCatalog && p.equippedFrame && p.equippedFrame !== 'none') ? window.FrameCatalog.getFrameSvg(p.equippedFrame) : '';
+        return `<div class="seat-av"><div class="seat-av-inner">${av}</div>${svg ? `<div class="av-svg-layer">${svg}</div>` : ''}</div>`;
+      }
+
+      function miniCards(p) {
+        const sk = p.equippedCardSkin || 'classic_red';
+        if (p.hand && p.hand.length) {
+          return p.hand.map(c => `<div class="mcard cskin-front-${sk} ${c.red?'red':''}"><div>${c.label}</div><div>${c.suitSym}</div></div>`).join('');
+        }
+        return Array.from({ length: p.cardCount || 0 }, () => `<div class="mcard back cskin-back-${sk}">♠</div>`).join('');
+      }
+
+      function bigCards(p) {
+        const sk = p.equippedCardSkin || 'classic_red';
+        if (p.hand && p.hand.length) {
+          return p.hand.map(c => `<div class="bcard cskin-front-${sk} ${c.red?'red':''}"><div style="font-size:14px;">${c.label}${c.suitSym}</div><div style="font-size:24px;text-align:center;">${c.suitSym}</div></div>`).join('');
+        }
+        return Array.from({ length: p.cardCount || 0 }, () => `<div class="bcard back cskin-back-${sk}">♠</div>`).join('');
+      }
+
+      window.loadRoomList = async function () {
+        const r = await fetch('/api/rooms/list?gameType=xidach');
+        const d = await r.json();
+        const el = document.getElementById('roomList');
+        if (!d.ok || !d.rooms.length) {
+          el.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:12px;padding:10px;">Chưa có phòng nào. Hãy tạo phòng mới!</div>';
+          return;
+        }
+        el.innerHTML = d.rooms.map(rm => `
+          <div class="room-item">
+            <div><strong>#${rm.code}</strong> • Chủ: ${rm.host}<div style="font-size:10.5px;color:#fde68a;">Cược ${rm.betAmount}K • ${rm.playerCount}/10 người • ${rm.botDealer?'Bot Cái':'Chủ làm Cái'}</div></div>
+            <button type="button" class="btn green" style="height:30px;padding:0 10px;font-size:11px;" onclick="joinRoom('${rm.code}')">Vào</button>
+          </div>`).join('');
+      };
+
+      window.createRoom = async function () {
+        const betAmount = Math.max(1, Number(document.getElementById('createBet').value) || 10);
+        const botDealer = document.getElementById('createBotDealer').checked;
+        const r = await fetch('/api/rooms/create', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ gameType: 'xidach', betAmount, botDealer, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (!d.ok) return GameWallet.showToast(d.msg, 'error');
+        enterRoom(d.room);
+      };
+
+      window.joinRoom = async function (codeArg) {
+        const code = (codeArg || document.getElementById('joinCode').value).trim();
+        if (!code) return GameWallet.showToast('Nhập mã phòng 6 số!', 'error');
+        const r = await fetch('/api/rooms/join', {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ roomCode: code, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (!d.ok) return GameWallet.showToast(d.msg, 'error');
+        enterRoom(d.room);
+      };
+
+      function enterRoom(rm) {
+        room = rm;
+        document.getElementById('lobbyView').classList.add('hidden');
+        document.getElementById('roomView').classList.remove('hidden');
+        document.getElementById('hostBet').value = rm.betAmount;
+        document.getElementById('hostBotDealer').checked = !!rm.botDealer;
+        renderRoom();
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(pollRoom, 1000);
+      }
+
+      async function pollRoom() {
+        if (!room) return;
+        try {
+          const r = await fetch(`/api/rooms/${room.code}?user=${encodeURIComponent(GameWallet.username)}`, { headers: headers() });
+          const d = await r.json();
+          if (d.ok) {
+            if (d.room.viewerIdx === -1) {
+              if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+              room = null;
+              document.getElementById('roomView').classList.add('hidden');
+              document.getElementById('lobbyView').classList.remove('hidden');
+              loadRoomList();
+              GameWallet.showToast('👢 Bạn đã bị chủ phòng mời ra khỏi phòng!', 'error');
+              return;
+            }
+            room = d.room;
+            renderRoom();
+          }
+        } catch (e) {}
+      }
+
+      window.copyCode = function () {
+        if (!room) return;
+        navigator.clipboard?.writeText(room.code).catch(() => {});
+        GameWallet.showToast('Đã copy mã phòng: ' + room.code);
+      };
+
+      function sendLeaveBeacon() {
+        if (!room || !room.code) return;
+        try {
+          const payload = JSON.stringify({ username: GameWallet.username });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon(`/api/rooms/${room.code}/leave`, new Blob([payload], { type: 'text/plain' }));
+          }
+        } catch (e) {}
+      }
+      window.addEventListener('pagehide', sendLeaveBeacon);
+      window.addEventListener('beforeunload', sendLeaveBeacon);
+
+      window.leaveRoom = async function () {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (room) {
+          await fetch(`/api/rooms/${room.code}/leave`, {
+            method: 'POST', headers: headers(),
+            body: JSON.stringify({ username: GameWallet.username })
+          }).catch(() => {});
+        }
+        room = null;
+        document.getElementById('roomView').classList.add('hidden');
+        document.getElementById('lobbyView').classList.remove('hidden');
+        loadRoomList();
+      };
+
+      window.saveConfig = async function () {
+        const betAmount = Math.max(1, Number(document.getElementById('hostBet').value) || 10);
+        const botDealer = document.getElementById('hostBotDealer').checked;
+        const r = await fetch(`/api/rooms/${room.code}/config`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ betAmount, botDealer, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.showToast('Đã lưu cài đặt!'); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.kickPlayer = async function (targetUsername) {
+        if (!room) return;
+        const r = await fetch(`/api/rooms/${room.code}/kick`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ targetUsername, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.showToast('👢 Đã mời người chơi ra khỏi phòng!'); }
+        else GameWallet.showToast(d.msg || 'Không thể kick!', 'error');
+      };
+
+      window.addBot = async function () {
+        const r = await fetch(`/api/rooms/${room.code}/add-bot`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.startGame = async function () {
+        const r = await fetch(`/api/rooms/${room.code}/start`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.playTone('card'); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.requestCustomBet = async function () {
+        if (!room) return;
+        const amount = Math.max(1, Math.round(Number(document.getElementById('myCustomBetInp').value) || 0));
+        if (!amount) return GameWallet.showToast('Nhập số tiền cược (K)!', 'error');
+        const r = await fetch(`/api/rooms/${room.code}/bet-request`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ amount, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.showToast(room.botDealer ? `Đã đổi cược ${amount}K!` : `Đã gửi yêu cầu cược ${amount}K chờ Nhà Cái duyệt!`); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.approveBet = async function (targetUsername, approve) {
+        if (!room) return;
+        const r = await fetch(`/api/rooms/${room.code}/bet-approve`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ targetUsername, approve, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.showToast(approve ? 'Đã duyệt mức cược!' : 'Đã từ chối yêu cầu tăng cược.'); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      window.act = async function (action, targetUsername) {
+        const r = await fetch(`/api/rooms/${room.code}/action`, {
+          method: 'POST', headers: headers(),
+          body: JSON.stringify({ action, targetUsername, username: GameWallet.username })
+        });
+        const d = await r.json();
+        if (d.ok) { room = d.room; renderRoom(); GameWallet.playTone('card'); GameWallet.fetchBalance(); }
+        else GameWallet.showToast(d.msg, 'error');
+      };
+
+      function renderRoom() {
+        if (!room) return;
+        const isHost = room.host === GameWallet.username;
+        document.getElementById('roomCodeTxt').textContent = room.code;
+        document.getElementById('roomBetTxt').textContent = room.betAmount + 'K';
+        document.getElementById('roomLog').textContent = room.log || '';
+        document.getElementById('seatCount').textContent = room.players.length;
+
+        const isWaiting = room.status === 'waiting' || room.status === 'ended';
+        const meIdxPre = room.viewerIdx;
+        const mePre = meIdxPre >= 0 ? room.players[meIdxPre] : null;
+        const iAmHumanDealer = !room.botDealer && isHost;
+        document.getElementById('waitingBox').classList.toggle('hidden', !isWaiting);
+        document.getElementById('hostBox').classList.toggle('hidden', !isHost);
+        const pBetBox = document.getElementById('playerBetBox');
+        if (pBetBox) {
+          const showPBet = isWaiting && mePre && !(iAmHumanDealer);
+          pBetBox.classList.toggle('hidden', !showPBet);
+          if (showPBet) {
+            const st = document.getElementById('myCustomBetStatus');
+            const inp = document.getElementById('myCustomBetInp');
+            if (inp && !inp.value) inp.value = mePre.effectiveBet || room.betAmount;
+            if (st) {
+              st.textContent = mePre.pendingBet
+                ? `⏳ Đang chờ Nhà Cái duyệt ${mePre.pendingBet}K...`
+                : `Mức cược hiện tại của bạn: ${mePre.effectiveBet || room.betAmount}K${mePre.customBet ? ' (đã duyệt riêng)' : ' (mặc định bàn)'}`;
+            }
+          }
+        }
+
+        const dealerZone = document.getElementById('dealerZone');
+        const playersGrid = document.getElementById('playersGrid');
+        const myPanel = document.getElementById('myActionPanel');
+
+        function renderBetApprovalHtml(p) {
+          const eff = p.effectiveBet || room.betAmount;
+          const betBadge = `<span style="display:inline-block;padding:1px 6px;border-radius:999px;font-size:9.5px;font-weight:800;background:${p.customBet ? 'rgba(250,204,21,0.28)' : 'rgba(255,255,255,0.1)'};color:${p.customBet ? '#fde047' : '#cbd5e1'};border:1px solid ${p.customBet ? 'rgba(250,204,21,0.6)' : 'rgba(255,255,255,0.15)'};">Cược ${eff}K</span>`;
+          if (p.pendingBet && p.pendingBet > 0) {
+            if (iAmHumanDealer) {
+              return `${betBadge}<div style="margin-top:3px;padding:4px;border-radius:8px;background:rgba(245,158,11,0.2);border:1px solid rgba(250,204,21,0.6);display:flex;flex-direction:column;gap:3px;">
+                <div style="font-size:9.5px;font-weight:800;color:#fef08a;">💬 Xin cược ${p.pendingBet}K</div>
+                <div style="display:flex;gap:3px;">
+                  <button type="button" class="btn green" style="flex:1;height:24px;padding:0 4px;font-size:10px;" onclick="approveBet('${p.username}', true)">✅ Đồng ý</button>
+                  <button type="button" class="btn red" style="flex:1;height:24px;padding:0 4px;font-size:10px;" onclick="approveBet('${p.username}', false)">❌ Từ chối</button>
+                </div>
+              </div>`;
+            }
+            return `${betBadge}<div style="font-size:9.5px;color:#fde047;">⏳ Chờ duyệt ${p.pendingBet}K</div>`;
+          }
+          return betBadge;
+        }
+
+        if (room.status === 'waiting') {
+          dealerZone.classList.add('hidden');
+          myPanel.classList.add('hidden');
+          playersGrid.innerHTML = room.players.map(p => {
+            const kickBtn = (isHost && !p.isHost) ? `<button type="button" class="btn red" style="height:22px;padding:0 6px;font-size:10px;border-radius:6px;flex-shrink:0;" onclick="kickPlayer('${p.username}')" title="Kick">✕</button>` : '';
+            return `
+            <div class="pseat ${p.username===GameWallet.username?'me':''}">
+              <div class="pseat-top">${renderAv(p)}<div style="min-width:0;flex:1;"><strong>${p.displayName}</strong><div style="font-size:9.5px;color:#fde68a;">${p.isHost?'👑 Chủ phòng':(p.isBot?'🤖 Bot':'Khách')}</div></div>${kickBtn}</div>
+              ${p.isHost && !room.botDealer ? '<span style="font-size:9.5px;color:#fde047;font-weight:700;">Nhà Cái</span>' : renderBetApprovalHtml(p)}
+            </div>`;
+          }).join('');
+          return;
+        }
+
+        const dealer = room.players[room.dealerIdx];
+        const meIdx = room.viewerIdx;
+        const me = room.players[meIdx];
+        const iAmDealer = meIdx === room.dealerIdx;
+
+        dealerZone.classList.remove('hidden');
+        dealerZone.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;">
+            ${renderAv(dealer)}
+            <div><strong style="color:#fef08a;">👑 NHÀ CÁI: ${dealer.displayName}</strong>
+            <div style="font-size:11px;color:#e2e8f0;">${dealer.eval ? dealer.eval.label : (dealer.cardCount + ' lá')} ${room.status==='ended' ? `• ${dealer.delta>=0?'+':''}${GameWallet.formatVND(Math.abs(dealer.delta))}` : ''}</div></div>
+          </div>
+          <div class="cards-mini">${miniCards(dealer)}</div>`;
+
+        playersGrid.innerHTML = room.players.map((p, idx) => {
+          if (idx === room.dealerIdx) return '';
+          const isTurn = room.phase === 'players_turn' && room.turnIdx === idx;
+          const canCheck = room.phase === 'dealer_turn' && iAmDealer && !p.checked;
+          const rawStatus = p.status === 'playing' ? 'Đang rút...' : (p.status || '');
+          const statusColor = rawStatus.startsWith('Thắng') ? '#4ade80' : (rawStatus.startsWith('Thua') ? '#fb7185' : (rawStatus === 'Đã xong' ? '#93c5fd' : '#fde68a'));
+          const kickEndedBtn = (room.status === 'ended' && isHost && !p.isHost) ? `<button type="button" class="btn red" style="height:22px;padding:0 6px;font-size:10px;border-radius:6px;flex-shrink:0;" onclick="kickPlayer('${p.username}')" title="Kick">✕</button>` : '';
+          return `
+            <div class="pseat ${isTurn?'turn':''} ${idx===meIdx?'me':''}">
+              <div class="pseat-top">${renderAv(p)}<div style="min-width:0;flex:1;"><strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.displayName}</strong><span style="font-size:9.5px;color:${statusColor};font-weight:700;">${p.eval && p.checked ? p.eval.label + ' • ' : ''}${rawStatus}</span></div>${kickEndedBtn}</div>
+              ${renderBetApprovalHtml(p)}
+              <div class="cards-mini">${miniCards(p)}</div>
+              ${canCheck ? `<button type="button" class="btn gold" style="height:26px;font-size:10.5px;" onclick="act('dealer_check','${p.username}')">Xét Bài</button>` : ''}
+            </div>`;
+        }).join('');
+
+        if (me) {
+          myPanel.classList.remove('hidden');
+          document.getElementById('myRoleLbl').textContent = iAmDealer ? '👑 BÀI NHÀ CÁI (BẠN)' : '🃏 BÀI CỦA BẠN';
+          document.getElementById('myEvalLbl').textContent = me.eval ? me.eval.label : '';
+          document.getElementById('myCards').innerHTML = bigCards(me);
+          const btns = document.getElementById('myBtns');
+          if (room.phase === 'players_turn' && room.turnIdx === meIdx && !iAmDealer) {
+            btns.innerHTML = `<button type="button" class="btn green" onclick="act('hit')">Rút Bài</button><button type="button" class="btn red" onclick="act('stand')">Dừng (Dằn)</button>`;
+          } else if (room.phase === 'dealer_turn' && iAmDealer) {
+            btns.innerHTML = `<button type="button" class="btn green" onclick="act('dealer_hit')">Cái Rút Bài</button><button type="button" class="btn gold" onclick="act('dealer_check_all')">Xét Tất Cả</button>`;
+          } else if (room.status === 'ended') {
+            btns.innerHTML = isHost ? `<button type="button" class="btn gold" style="grid-column:span 2;" onclick="startGame()">▶ Chơi Ván Mới</button>` : `<div style="grid-column:span 2;text-align:center;font-size:12px;color:#cbd5e1;">Đợi chủ phòng bắt đầu ván mới...</div>`;
+          } else {
+            btns.innerHTML = `<div style="grid-column:span 2;text-align:center;font-size:12px;color:#fde68a;">Đang đợi lượt...</div>`;
+          }
+        }
+      }
+
+      if (window.CardSkinCatalog) window.CardSkinCatalog.injectCardSkinStyles();
+      GameWallet.init({ gameName: '🃏 Xì Dách Phòng (10 Người)' }).then(() => {
+        const backBtn = document.getElementById('gwBackBtn');
+        if (backBtn) backBtn.addEventListener('click', sendLeaveBeacon);
+        loadRoomList();
+      });
+    })();
+  </script>
+</body>
+</html>
