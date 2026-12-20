@@ -670,14 +670,7 @@
 
         ctx.restore();
 
-        // Multiplier badge & HP bar for bigger fish
-        if (ft.mult >= 10) {
-          const bw = Math.max(32, ft.r * 1.1);
-          ctx.fillStyle = 'rgba(0,0,0,0.55)';
-          ctx.fillRect(f.x - bw / 2, f.y - ft.r - 12, bw, 5);
-          ctx.fillStyle = ft.id === 'dragon' ? '#facc15' : '#34d399';
-          ctx.fillRect(f.x - bw / 2, f.y - ft.r - 12, bw * Math.max(0, f.hp / f.maxHp), 5);
-        }
+        // Multiplier badge (HP bar hidden to prevent chip-with-small-bet exploits)
         ctx.font = '800 10px Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = ft.mult >= 30 ? '#fef08a' : '#e0f2fe';
@@ -772,15 +765,16 @@
             if (Math.hypot(f.x - b.x, f.y - b.y) <= f.type.r + b.r) {
               hit = true;
               f.hitFlash = 4;
-              // Damage scales with bullet bet; high bets kill big fish faster
-              const dmg = Math.max(0.65, 0.55 + Math.log2(b.bet + 1) * 0.45);
-              f.hp -= dmg;
-              // Small chance to instant-kill on hit weighted by multiplier for authentic fishing feel
-              const catchProb = Math.min(0.6, (0.9 / f.type.mult) * (1 + b.bet * 0.02));
-              if (f.hp <= 0 || Math.random() < catchProb) {
+              // Strict memoryless RTP model (anti-exploit: ignores bullet size & HP chipping)
+              const rtp = f.type.mult >= 80 ? 0.45
+                        : f.type.mult >= 30 ? 0.55
+                        : f.type.mult >= 10 ? 0.62
+                        : 0.72;
+              const catchProb = Math.min(0.45, rtp / f.type.mult);
+              if (Math.random() < catchProb) {
                 killFish(f, b.bet);
               } else {
-                spawnCoinBurst(b.x, b.y, 3);
+                spawnCoinBurst(b.x, b.y, 2);
                 GameWallet.playTone('hit');
               }
               break;
