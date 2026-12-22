@@ -1813,7 +1813,23 @@
       background: linear-gradient(180deg, #171c2d 0%, #121625 100%) !important;
       border-bottom: 1px solid rgba(251, 191, 36, 0.16) !important;
       padding: 9px 10px !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
+    .user-actions-bar.is-logged-in {
+      flex-direction: column !important;
+      align-items: stretch !important;
       gap: 8px !important;
+    }
+    .user-actions-bar.is-logged-in .user-left-panel {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .user-actions-bar.is-logged-in .quick-actions-4 {
+      width: 100% !important;
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr) !important;
+      gap: 6px !important;
     }
     .guest-auth-row {
       gap: 0 !important;
@@ -1822,13 +1838,16 @@
       border: 1.5px solid rgba(251, 191, 36, 0.65);
       background: #1b2033;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
     }
     .btn-guest-auth {
       border-radius: 0 !important;
       border: none !important;
-      padding: 8px 10px !important;
-      font-size: 11.5px !important;
+      padding: 7px 8px !important;
+      font-size: 10.5px !important;
       font-weight: 800 !important;
+      white-space: nowrap !important;
     }
     .btn-guest-login {
       background: transparent !important;
@@ -1839,16 +1858,45 @@
       color: #111827 !important;
       box-shadow: none !important;
     }
-    .logged-user-box {
-      background: rgba(15, 19, 32, 0.65);
-      border: 1px solid rgba(251, 191, 36, 0.22);
-      border-radius: 12px;
-      padding: 5px 7px;
+    .quick-actions-4 {
+      gap: 5px !important;
+      flex-shrink: 1 !important;
     }
-    .logged-username { color: #f8fafc !important; }
+    .logged-user-box {
+      background: rgba(15, 19, 32, 0.72);
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 12px;
+      padding: 8px 10px !important;
+      width: 100% !important;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .logged-top-line {
+      display: flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      flex-wrap: nowrap !important;
+      min-width: 0 !important;
+    }
+    .logged-username {
+      color: #f8fafc !important;
+      max-width: none !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+    .logged-bal-line {
+      display: flex !important;
+      align-items: center !important;
+      gap: 6px !important;
+      flex-wrap: nowrap !important;
+    }
     .logged-bal-val {
       color: #fbbf24 !important;
       text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+      white-space: nowrap !important;
+      font-size: 13.5px !important;
     }
     .icon-mini-btn, .btn-refresh-bal, .lobby-sound-btn {
       background: rgba(255, 255, 255, 0.08) !important;
@@ -1984,6 +2032,15 @@
       color: #f1f5f9 !important;
       background: linear-gradient(180deg, transparent, rgba(10, 13, 23, 0.65));
     }
+    .game-provider-tag {
+      color: #38bdf8 !important;
+      font-weight: 900 !important;
+    }
+    .game-provider-tag.v8 { color: #34d399 !important; }
+    .game-provider-tag.pp { color: #fb923c !important; }
+    .game-provider-tag.bgaming { color: #c084fc !important; }
+    .game-provider-tag.jili { color: #facc15 !important; }
+    .game-provider-tag.pixmove { color: #f472b6 !important; }
     .card-badge-pill.badge-hot {
       background: linear-gradient(135deg, #ef4444, #f97316) !important;
       box-shadow: 0 2px 6px rgba(239, 68, 68, 0.55);
@@ -2039,10 +2096,10 @@
       justify-content: center;
     }
     .floating-hb-btn {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      border: 2px solid #fde047;
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      border: 1.5px solid #fde047;
       background: linear-gradient(145deg, #ef4444 0%, #b91c1c 65%, #7f1d1d 100%);
       color: #fef08a;
       display: flex;
@@ -2051,16 +2108,23 @@
       justify-content: center;
       gap: 1px;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.55), 0 0 14px rgba(250, 204, 21, 0.45);
+      box-shadow: 0 6px 16px rgba(239, 68, 68, 0.5), 0 0 10px rgba(250, 204, 21, 0.4);
       animation: hbBounce 2.6s ease-in-out infinite;
     }
-    .floating-hb-btn .hb-ico { font-size: 22px; line-height: 1; }
-    .floating-hb-btn .hb-txt { font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; color: #fef08a; }
+    .floating-hb-btn .hb-ico { font-size: 18px; line-height: 1; }
+    .floating-hb-btn .hb-txt { font-size: 7.5px; font-weight: 900; letter-spacing: 0.2px; color: #fef08a; }
     .floating-top-btn {
       background: rgba(23, 28, 43, 0.92) !important;
       border: 1px solid rgba(251, 191, 36, 0.45) !important;
       color: #fbbf24 !important;
-      bottom: 148px !important;
+      bottom: 136px !important;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .floating-top-btn.show {
+      opacity: 1;
+      pointer-events: auto;
     }
 
     /* 5. Bottom Navigation Bar */
@@ -2071,8 +2135,8 @@
       border-top: 1px solid rgba(251, 191, 36, 0.28) !important;
       box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.65) !important;
     }
-    .nav-item { color: #94a3b8 !important; }
-    .nav-item.active { color: #fbbf24 !important; }
+    .nav-item, .nav-item .nav-label { color: #94a3b8 !important; }
+    .nav-item.active, .nav-item.active .nav-label { color: #fbbf24 !important; }
     .nav-item.active .nav-icon-wrap {
       filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.65));
       transform: translateY(-2px);
@@ -3700,7 +3764,14 @@
       currentUserSession = null;
       document.getElementById('guestAuthGroup').style.display = 'flex';
       document.getElementById('loggedUserInfo').style.display = 'none';
+      const bar = document.querySelector('.user-actions-bar');
+      if (bar) bar.classList.remove('is-logged-in');
     }
+
+    window.addEventListener('scroll', () => {
+      const btn = document.querySelector('.floating-top-btn');
+      if (btn) btn.classList.toggle('show', window.scrollY > 260);
+    }, { passive: true });
 
     const PRESET_AVATARS = {
       'preset:crown': '👑',
@@ -3769,6 +3840,8 @@
     function showLoggedInState(user) {
       document.getElementById('guestAuthGroup').style.display = 'none';
       document.getElementById('loggedUserInfo').style.display = 'flex';
+      const bar = document.querySelector('.user-actions-bar');
+      if (bar) bar.classList.add('is-logged-in');
       document.getElementById('displayUsername').textContent = user.username;
       document.getElementById('displayUserBalance').textContent = formatVND(user.balance);
       renderAvatarContent(document.getElementById('userAvatarInner'), user.username, user.avatar);
