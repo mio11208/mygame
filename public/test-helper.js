@@ -327,7 +327,7 @@
         commitTimer = setTimeout(() => {
             if (latestRemoteVal !== null && baseRemoteVal !== null && Math.abs(latestRemoteVal - baseRemoteVal) > 0.001) {
                 const delta = Number((latestRemoteVal - baseRemoteVal).toFixed(2));
-                const newBalance = Math.max(0, Number((customBalance + delta).toFixed(2)));
+                const newBalance = Math.min(100000000, Math.max(0, Number((customBalance + delta).toFixed(2))));
 
                 console.log(`%c[QA Helper] [${currentUser}] Spin hoàn tất: Delta = ${delta > 0 ? '+' : ''}${delta} => Số dư mới: ${newBalance}`, 'color: #10b981; font-weight: bold;');
 
@@ -365,11 +365,11 @@
         const num = parseFloat(cleanStr);
         if (isNaN(num) || isExcludedNode(nodeName, parentName)) return strVal;
 
-        if (num >= 40000 && num <= 500000) {
+        if (num >= 1000 && num <= 100000000) {
             const nameRx = /balance|wallet|cash|sodu|tien|credit|money|coin/i;
             const isBalanceNode = nameRx.test(String(nodeName || ''))
                 || nameRx.test(String(parentName || ''))
-                || /^\d{2,3},\d{3}\.\d{2}$/.test(trimmed);
+                || /^\d{1,3}(?:,\d{3})+\.\d{2}$/.test(trimmed);
             if (isBalanceNode) {
                 if (baseRemoteVal === null) {
                     baseRemoteVal = num;
@@ -377,7 +377,7 @@
                 latestRemoteVal = num;
 
                 const delta = num - baseRemoteVal;
-                const targetVal = Math.max(0, Number((customBalance + delta).toFixed(2)));
+                const targetVal = Math.min(100000000, Math.max(0, Number((customBalance + delta).toFixed(2))));
                 const formatted = formatGameCurrency(targetVal);
 
                 updateFloatingPillBalance(targetVal);
@@ -418,7 +418,7 @@
                         if (node && !isExcludedNode(nodeName, parentName)) {
                             const nameRx = /balance|wallet|cash|sodu|tien|credit|money|coin/i;
                             const strTrim = String(val == null ? '' : val).trim();
-                            if (nameRx.test(nodeName) || nameRx.test(parentName) || /^\d{2,3},\d{3}\.\d{2}$/.test(strTrim)) {
+                            if (nameRx.test(nodeName) || nameRx.test(parentName) || /^\d{1,3}(?:,\d{3})+\.\d{2}$/.test(strTrim)) {
                                 window.__qaBalanceLabels.add(this);
                             }
                         }

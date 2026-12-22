@@ -43,6 +43,10 @@
   function formatShort(units) {
     const safe = Math.max(0, Number(units) || 0);
     const vnd = Math.round(safe * 1000);
+    if (vnd >= 1e9) {
+      const b = vnd / 1e9;
+      return (Number.isInteger(b) ? b : b.toFixed(2)) + 'B';
+    }
     if (vnd >= 1000000) {
       const m = vnd / 1000000;
       return (Number.isInteger(m) ? m : m.toFixed(1)) + 'M';

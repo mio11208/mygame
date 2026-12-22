@@ -1058,10 +1058,11 @@
                 <button class="btn-act add-50k" onclick="modifyBalance('${u.username}', 50, true)">+50k</button>
                 <button class="btn-act add-500k" onclick="modifyBalance('${u.username}', 500, true)">+500k</button>
                 <button class="btn-act add-5m" onclick="modifyBalance('${u.username}', 5000, true)">+5M</button>
+                <button class="btn-act add-5m" style="background:rgba(250,204,21,0.2);color:#fde047;border:1px solid rgba(250,204,21,0.5);" onclick="modifyBalance('${u.username}', 1000000, true)">+1 Tỷ</button>
                 <button class="btn-act reset-50k" onclick="modifyBalance('${u.username}', 50, false)">Reset 50k</button>
 
                 <div class="custom-input-group">
-                  <input type="number" id="input_${u.username}" class="input-custom-bal" placeholder="Số tiền..." min="0">
+                  <input type="number" id="input_${u.username}" class="input-custom-bal" placeholder="Token (max 100tr=100Tỷ)" min="0" max="100000000">
                   <button class="btn-apply-custom" onclick="applyCustomBalance('${u.username}')">Lưu</button>
                 </div>
 

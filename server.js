@@ -66,6 +66,7 @@ const PORTAL_DATA_FILE = path.join(__dirname, 'portal_data.json');
 // Hệ thống VIP 1 - 10 (+1% tới +10% tiền thưởng khi nhập Giftcode)
 // Mốc số dư tự động tính theo credits (1 credit = 1.000 đ)
 const VIP_THRESHOLDS = [0, 500, 1500, 3000, 6000, 12000, 25000, 50000, 100000, 200000, 500000];
+const MAX_BALANCE = 100000000; // Giới hạn tối đa: 100 Tỷ VND (100.000.000 Token)
 
 const RARITY_META = {
     common: { key: 'common', label: 'Bình Thường', order: 1, color: '#475569' },
@@ -348,7 +349,7 @@ async function syncLocalToMongo() {
                 await User.create({
                     username: 'admin',
                     password: localData.admin.password || 'tambu123',
-                    balance: localData.admin.balance || 999999,
+                    balance: localData.admin.balance || MAX_BALANCE,
                     role: 'admin',
                     vipLevel: 10,
                     maxVipLevel: 10,
@@ -439,7 +440,7 @@ function loadLocalData() {
                 }
             }
             const initial = {
-                admin: { username: 'admin', password: 'tambu123', role: 'admin', balance: 999999, createdAt: new Date().toISOString() },
+                admin: { username: 'admin', password: 'tambu123', role: 'admin', balance: MAX_BALANCE, createdAt: new Date().toISOString() },
                 users: {}
             };
             saveLocalData(initial);
@@ -465,7 +466,7 @@ function loadLocalData() {
         if (lastGoodLocalData && lastGoodLocalData.users) {
             return JSON.parse(JSON.stringify(lastGoodLocalData));
         }
-        return { admin: { username: 'admin', password: 'tambu123', role: 'admin', balance: 999999 }, users: {} };
+        return { admin: { username: 'admin', password: 'tambu123', role: 'admin', balance: MAX_BALANCE }, users: {} };
     }
 }
 
@@ -548,7 +549,7 @@ async function dbSetUserBalance(username, balance) {
     const cleanUser = String(username || '').trim().toLowerCase();
     let cleanVal = Number(balance);
     if (!Number.isFinite(cleanVal) || cleanVal < 0) cleanVal = 0;
-    cleanVal = Number(cleanVal.toFixed(2));
+    cleanVal = Math.min(MAX_BALANCE, Number(cleanVal.toFixed(2)));
 
     balanceCache[cleanUser] = cleanVal;
     const earnedVip = vipFromBalance(cleanVal);
@@ -1166,7 +1167,7 @@ async function dbRedeemGiftCode(codeStr, username) {
     const baseVND = (baseReward * 1000).toLocaleString('vi-VN') + ' đ';
     const bonusVND = (vipBonus * 1000).toLocaleString('vi-VN') + ' đ';
     const curBalance = await dbGetUserBalance(cleanUser);
-    const newBalance = Number((curBalance + reward).toFixed(2));
+    const newBalance = Math.min(MAX_BALANCE, Number((curBalance + reward).toFixed(2)));
     await dbSetUserBalance(cleanUser, newBalance);
 
     // Cập nhật lượt dùng
@@ -1401,7 +1402,7 @@ app.post('/api/state', express.json(), async (req, res) => {
         current += delta;
     }
 
-    current = Math.max(0, Number(Number(current).toFixed(2)));
+    current = Math.min(MAX_BALANCE, Math.max(0, Number(Number(current).toFixed(2))));
     await dbSetUserBalance(username, current);
     res.json({ ok: true, username, balance: current, balanceVND: (current * 1000).toLocaleString('vi-VN') + ' đ' });
 });
@@ -1425,7 +1426,7 @@ app.post('/api/user/balance', express.json(), async (req, res) => {
         current += delta;
     }
 
-    current = Math.max(0, Number(Number(current).toFixed(2)));
+    current = Math.min(MAX_BALANCE, Math.max(0, Number(Number(current).toFixed(2))));
     await dbSetUserBalance(username, current);
     res.json({ ok: true, username, balance: current });
 });
@@ -1462,7 +1463,7 @@ app.post('/api/admin/user/balance', express.json(), async (req, res) => {
         cur += add;
     }
 
-    cur = Math.max(0, Number(Number(cur).toFixed(2)));
+    cur = Math.min(MAX_BALANCE, Math.max(0, Number(Number(cur).toFixed(2))));
     await dbSetUserBalance(targetUsername, cur);
     console.log(`[Admin Update] Đã chỉnh số dư của [${targetUsername}] => ${cur} (${(cur * 1000).toLocaleString('vi-VN')} VNĐ)`);
     res.json({ ok: true, username: targetUsername, balance: cur });
@@ -1987,7 +1988,7 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         const rewardVND = (reward * 1000).toLocaleString('vi-VN') + ' đ';
 
         const curBal = await dbGetUserBalance(targetUser);
-        const newBalance = Number((curBal + reward).toFixed(2));
+        const newBalance = Math.min(MAX_BALANCE, Number((curBal + reward).toFixed(2)));
         await dbSetUserBalance(targetUser, newBalance);
 
         const nextVipBase = Math.max(Number(user.vipLevel) || 0, hitDay7 ? 7 : 0);
