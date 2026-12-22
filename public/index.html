@@ -1851,13 +1851,13 @@
     }
     .quick-actions-4 {
       flex-shrink: 0 !important;
-      gap: 4px !important;
+      gap: 3px !important;
     }
     .qa-icon-box {
-      width: 32px !important;
-      height: 32px !important;
-      font-size: 15px !important;
-      border-radius: 10px !important;
+      width: 30px !important;
+      height: 30px !important;
+      font-size: 14px !important;
+      border-radius: 9px !important;
       background: linear-gradient(145deg, #242940, #161a2b) !important;
       border: 1px solid rgba(251, 191, 36, 0.38) !important;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(254, 240, 138, 0.15) !important;
@@ -1866,7 +1866,7 @@
     .qa-label {
       color: #cbd5e1 !important;
       font-weight: 700 !important;
-      font-size: 8.5px !important;
+      font-size: 8px !important;
       white-space: nowrap !important;
     }
     .logged-user-box {
@@ -1909,9 +1909,9 @@
       white-space: nowrap !important;
     }
     .icon-mini-btn {
-      width: 18px !important;
-      height: 18px !important;
-      font-size: 10px !important;
+      width: 16px !important;
+      height: 16px !important;
+      font-size: 9px !important;
       padding: 0 !important;
       flex-shrink: 0 !important;
     }
@@ -1929,9 +1929,9 @@
       font-size: 11.5px !important;
     }
     .btn-refresh-bal, .lobby-sound-btn {
-      width: 19px !important;
-      height: 19px !important;
-      font-size: 10px !important;
+      width: 18px !important;
+      height: 18px !important;
+      font-size: 9.5px !important;
       padding: 0 !important;
       flex-shrink: 0 !important;
     }
@@ -2381,8 +2381,31 @@
     .lb-podium-name, .lb-podium .podium-name, .lb-podium strong {
       color: #f8fafc !important;
     }
+    .lb-podium .podium-user {
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      font-size: 13px !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95) !important;
+      letter-spacing: 0.2px;
+    }
+    .lb-podium .podium-slot.rank-1 .podium-user {
+      color: #fef08a !important;
+      font-size: 14px !important;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.78), 0 1px 3px rgba(0, 0, 0, 0.95) !important;
+    }
+    .lb-podium .podium-slot.rank-2 .podium-user {
+      color: #f1f5f9 !important;
+      text-shadow: 0 0 8px rgba(148, 163, 184, 0.65), 0 1px 3px rgba(0, 0, 0, 0.95) !important;
+    }
+    .lb-podium .podium-slot.rank-3 .podium-user {
+      color: #fed7aa !important;
+      text-shadow: 0 0 8px rgba(251, 146, 60, 0.6), 0 1px 3px rgba(0, 0, 0, 0.95) !important;
+    }
     .lb-podium-bal, .lb-podium .podium-bal {
       color: #fbbf24 !important;
+      font-weight: 900 !important;
+      font-size: 11.5px !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
     }
     .lb-list {
       background: #0e121e !important;
@@ -2496,7 +2519,7 @@
           </div>
           <div class="logged-bal-line">
             <span class="coin-star-badge">★</span>
-            <span class="logged-bal-val" id="displayUserBalance">0 đ</span>
+            <span class="logged-bal-val" id="displayUserBalance" title="1 TK = 1.000 VND">0 TK</span>
             <button class="btn-refresh-bal" onclick="manualRefreshBalance()" title="Làm mới số dư">🔄</button>
             <button class="lobby-sound-btn" id="lobbySoundBtn" type="button" onclick="toggleLobbySound()" title="Bật/tắt âm thanh nhận tiền">🔊</button>
           </div>
@@ -3126,7 +3149,7 @@
               <strong id="profUsername" style="color:#0f172a; font-size:15px;">-</strong>
               <span class="vip-badge" id="profVipBadge">VIP 0</span>
             </div>
-            <div style="font-size:13.5px; font-weight:800; color:#059669; margin-top:2px;" id="profBalance">0 đ</div>
+            <div style="font-size:13.5px; font-weight:800; color:#fbbf24; margin-top:2px;" id="profBalance">0 TK</div>
             <div style="font-size:11px; color:#b45309; font-weight:700; margin-top:3px;" id="profVipBonus">Nhập Giftcode: +0% thưởng thêm</div>
             <div class="vip-progress-track"><div class="vip-progress-fill" id="profVipBar" style="width:0%"></div></div>
             <div style="font-size:10px; color:#64748b; margin-top:2px;" id="profVipNext">Tiến trình VIP tiếp theo</div>
@@ -3268,8 +3291,8 @@
       </div>
       <div class="lb-footer">
         <div>
-          <div style="font-size:10px; color:#64748b; font-weight:700; text-transform:uppercase;">Vị Trí Của Bạn</div>
-          <div id="lbMyRankDisplay" style="font-weight:800; color:#1d6ef2;">Chưa đăng nhập</div>
+          <div style="font-size:10px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Vị Trí Của Bạn <span style="font-weight:600;text-transform:none;opacity:0.85;">(1 TK = 1.000đ)</span></div>
+          <div id="lbMyRankDisplay" style="font-weight:800; color:#fbbf24;">Chưa đăng nhập</div>
         </div>
         <button onclick="loadLeaderboardData()" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d6ef2; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">🔄 Làm mới</button>
       </div>
@@ -3621,6 +3644,18 @@
       return (Math.max(0, Number(num) || 0) * 1000).toLocaleString('vi-VN') + ' đ';
     }
 
+    function formatToken(num) {
+      const v = Math.max(0, Number(num) || 0);
+      return v.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' TK';
+    }
+
+    function setProfBalanceEl(val) {
+      const el = document.getElementById('profBalance');
+      if (el) {
+        el.innerHTML = `${formatToken(val)} <span style="font-size:10px;color:#94a3b8;font-weight:600;">(1 TK = 1.000đ)</span>`;
+      }
+    }
+
     // -------------------------------------------------------------
     // HIỆU ỨNG ÂM THANH & HIỂN THỊ NHẬN TIỀN Ở SẢNH (SYNC gw_muted)
     // -------------------------------------------------------------
@@ -3707,7 +3742,7 @@
           const rect = balEl.getBoundingClientRect();
           const floatEl = document.createElement('div');
           floatEl.className = 'lobby-coin-float';
-          floatEl.textContent = '+' + formatVND(safe);
+          floatEl.textContent = '+' + formatToken(safe);
           if (rect && rect.width > 0) {
             floatEl.style.left = Math.min(window.innerWidth - 65, Math.max(65, rect.left + rect.width / 2)) + 'px';
             floatEl.style.top = Math.max(12, rect.top - 4) + 'px';
@@ -3918,7 +3953,7 @@
       const bar = document.querySelector('.user-actions-bar');
       if (bar) bar.classList.add('is-logged-in');
       document.getElementById('displayUsername').textContent = user.username;
-      document.getElementById('displayUserBalance').textContent = formatVND(user.balance);
+      document.getElementById('displayUserBalance').textContent = formatToken(user.balance);
       renderAvatarContent(document.getElementById('userAvatarInner'), user.username, user.avatar);
       applyFrameStyle(document.getElementById('headerAvatarWrap'), document.getElementById('headerFrameIcon'), user.equippedFrame);
       const vb = document.getElementById('userVipBadge');
@@ -3944,11 +3979,11 @@
         if (typeof d.balance === 'number') {
           const prevBal = Number(currentUserSession.balance) || 0;
           currentUserSession.balance = d.balance;
-          document.getElementById('displayUserBalance').textContent = formatVND(d.balance);
+          document.getElementById('displayUserBalance').textContent = formatToken(d.balance);
           if (d.balance > prevBal + 0.005) {
             triggerLobbyMoneyEffect(d.balance - prevBal);
           }
-          showToast('🔄 Đã đồng bộ số dư mới nhất: ' + formatVND(d.balance));
+          showToast('🔄 Đã đồng bộ số dư mới nhất: ' + formatToken(d.balance));
         }
       } catch (e) {}
     }
@@ -3985,7 +4020,7 @@
         const nextGoal = th[vip + 1] || 500;
         const pct = Math.min(100, Math.max(0, Math.round(((u.balance || 0) / nextGoal) * 100)));
         bar.style.width = pct + '%';
-        nextTxt.textContent = `Lên VIP ${vip + 1} (+${vip + 1}%): cần số dư ${formatVND(nextGoal)}`;
+        nextTxt.textContent = `Lên VIP ${vip + 1} (+${vip + 1}%): cần ${formatToken(nextGoal)}`;
       }
 
       const presetEl = document.getElementById('presetAvatarGrid');
@@ -4138,7 +4173,7 @@
                 <span class="vip-badge" style="min-width:52px;text-align:center;">VIP ${lv}</span>
                 <div>
                   <div style="font-weight:800;color:#0f172a;">Giftcode +${lv}% thưởng</div>
-                  <div style="font-size:10px;color:#64748b;">Mốc số dư: ${goal ? formatVND(goal) : 'Theo hệ thống'}</div>
+                  <div style="font-size:10px;color:#64748b;">Mốc số dư: ${goal ? formatToken(goal) : 'Theo hệ thống'}</div>
                 </div>
               </div>
               <span class="prof-vip-tag">${pill}</span>
@@ -4204,7 +4239,7 @@
         window._profileTab = initialTab;
       }
       document.getElementById('profUsername').textContent = currentUserSession.username;
-      document.getElementById('profBalance').textContent = formatVND(currentUserSession.balance);
+      setProfBalanceEl(currentUserSession.balance);
       document.getElementById('profRole').textContent = currentUserSession.role === 'admin' ? 'Quản Trị Viên (Admin)' : 'Thành Viên';
       document.getElementById('profAdminBtn').style.display = currentUserSession.role === 'admin' ? 'flex' : 'none';
       renderProfileCustomization();
@@ -4424,7 +4459,7 @@
           const prevBal = Number(currentUserSession.balance) || 0;
           if (typeof data.newBalance === 'number') {
             currentUserSession.balance = data.newBalance;
-            document.getElementById('displayUserBalance').textContent = formatVND(data.newBalance);
+            document.getElementById('displayUserBalance').textContent = formatToken(data.newBalance);
           }
           const gain = (typeof data.newBalance === 'number' ? data.newBalance - prevBal : 0) || Number(data.rewardAmount) || 10;
           triggerLobbyMoneyEffect(gain);
@@ -4511,7 +4546,7 @@
         if (d.ok) {
           const prevBal = Number(currentUserSession.balance) || 0;
           currentUserSession.balance = d.newBalance;
-          document.getElementById('displayUserBalance').textContent = formatVND(d.newBalance);
+          document.getElementById('displayUserBalance').textContent = formatToken(d.newBalance);
           triggerLobbyMoneyEffect(Math.max(1, d.newBalance - prevBal));
           showToast(d.msg);
           await loadCheckinStatus();
@@ -4600,10 +4635,11 @@
           return `<div class="av-wrap ${sizeCls} ${fid.startsWith('custom_') ? '' : 'frame-' + fid}" ${customStyle}><div class="av-inner">${av}</div><span class="av-frame-icon">${meta.icon || ''}</span></div>`;
         }
 
+        const fmtBal = (u) => (u && u.balance != null) ? formatToken(u.balance) : (u ? u.balanceVND : '0 TK');
         let podiumHtml = '';
-        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div><span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${top2.balanceVND}</div></div>`;
-        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div><span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${top1.balanceVND}</div></div>`;
-        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div><span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${top3.balanceVND}</div></div>`;
+        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div><span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${fmtBal(top2)}</div></div>`;
+        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div><span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${fmtBal(top1)}</div></div>`;
+        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div><span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${fmtBal(top3)}</div></div>`;
         podiumEl.innerHTML = podiumHtml;
 
         listEl.innerHTML = rest.length === 0
@@ -4615,16 +4651,16 @@
                 ${renderLbAvatar(u, 'av-sm')}
                 <div class="lb-item-name">${u.username}${curUser === u.username ? ' (Bạn)' : ''} <span class="vip-badge v${u.vipLevel||0}">VIP ${u.vipLevel||0}</span></div>
               </div>
-              <div class="lb-item-bal">${u.balanceVND}</div>
+              <div class="lb-item-bal">${fmtBal(u)}</div>
             </div>
           `).join('');
 
         if (data.currentUserRank) {
-          myRankEl.innerHTML = `Hạng #${data.currentUserRank.rank} • <span style="color:#059669;">${data.currentUserRank.balanceVND}</span>`;
+          myRankEl.innerHTML = `Hạng #${data.currentUserRank.rank} • <span style="color:#fbbf24;">${fmtBal(data.currentUserRank)}</span>`;
         } else if (currentUserSession) {
-          myRankEl.innerHTML = `Hạng #-- • <span style="color:#059669;">${formatVND(currentUserSession.balance)}</span>`;
+          myRankEl.innerHTML = `Hạng #-- • <span style="color:#fbbf24;">${formatToken(currentUserSession.balance)}</span>`;
         } else {
-          myRankEl.innerHTML = '<a href="javascript:void(0)" onclick="closeLeaderboardModal(); openAuthModal(\'login\');" style="color:#1d6ef2; text-decoration:none;">Đăng nhập để xem</a>';
+          myRankEl.innerHTML = '<a href="javascript:void(0)" onclick="closeLeaderboardModal(); openAuthModal(\'login\');" style="color:#fbbf24; text-decoration:none;">Đăng nhập để xem</a>';
         }
       } catch (err) {
         listEl.innerHTML = '<div style="text-align:center; padding:24px; color:#ef4444;">Không thể tải bảng xếp hạng.</div>';
@@ -4654,9 +4690,8 @@
           if (typeof d.balance === 'number') {
             const prevBal = Number(currentUserSession.balance) || 0;
             currentUserSession.balance = d.balance;
-            document.getElementById('displayUserBalance').textContent = formatVND(d.balance);
-            const profBal = document.getElementById('profBalance');
-            if (profBal) profBal.textContent = formatVND(d.balance);
+            document.getElementById('displayUserBalance').textContent = formatToken(d.balance);
+            setProfBalanceEl(d.balance);
             if (d.balance > prevBal + 0.005) {
               triggerLobbyMoneyEffect(d.balance - prevBal);
             }
