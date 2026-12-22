@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema({
     balance: { type: Number, default: 0.00 }, // Mặc định 0.00 VNĐ khi đăng ký mới (người chơi nhận tiền qua Giftcode)
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     vipLevel: { type: Number, default: 0 },
+    maxVipLevel: { type: Number, default: 0 },
     avatar: { type: String, default: '' },
     equippedFrame: { type: String, default: 'none' },
     unlockedFrames: [{ type: String }],
@@ -106,15 +107,20 @@ const DEFAULT_FRAMES = [
     { id: 'super_celestial_crown', name: 'Bạch Kim Hoàng Đế', icon: '✨', rarity: 'special', minVip: 99, exclusive: true, colors: ['#e0f2fe', '#facc15'] }
 ];
 
-function computeEffectiveVip(user) {
-    if (!user) return 0;
-    const manual = Math.min(10, Math.max(0, Math.floor(Number(user.vipLevel) || 0)));
-    const bal = Math.max(0, Number(user.balance) || 0);
+function vipFromBalance(balance) {
+    const bal = Math.max(0, Number(balance) || 0);
     let autoVip = 0;
     for (let i = 1; i <= 10; i++) {
         if (bal >= VIP_THRESHOLDS[i]) autoVip = i;
     }
-    return Math.min(10, Math.max(manual, autoVip));
+    return autoVip;
+}
+
+function computeEffectiveVip(user) {
+    if (!user) return 0;
+    const manual = Math.min(10, Math.max(0, Math.floor(Number(user.vipLevel) || 0)));
+    const peak = Math.min(10, Math.max(0, Math.floor(Number(user.maxVipLevel) || 0)));
+    return Math.min(10, Math.max(manual, peak, vipFromBalance(user.balance)));
 }
 
 function defaultPortalData() {
@@ -218,6 +224,7 @@ function formatPublicUser(u) {
         balance: Number((u.balance || 0).toFixed(2)),
         role: u.role || 'user',
         vipLevel: computeEffectiveVip(u),
+        maxVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.maxVipLevel) || 0))),
         manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.vipLevel) || 0))),
         avatar: u.avatar || '',
         equippedFrame: u.equippedFrame || 'none',
@@ -322,27 +329,70 @@ async function syncLocalToMongo() {
                     password: localData.admin.password || 'tambu123',
                     balance: localData.admin.balance || 999999,
                     role: 'admin',
+                    vipLevel: 10,
+                    maxVipLevel: 10,
+                    avatar: localData.admin.avatar || '',
+                    equippedFrame: localData.admin.equippedFrame || 'none',
+                    unlockedFrames: Array.isArray(localData.admin.unlockedFrames) ? localData.admin.unlockedFrames : [],
+                    equippedCardSkin: localData.admin.equippedCardSkin || 'classic_red',
+                    unlockedCardSkins: Array.isArray(localData.admin.unlockedCardSkins) ? localData.admin.unlockedCardSkins : [],
                     createdAt: new Date()
                 });
                 console.log('✅ [MongoDB Atlas] Đã tạo tài khoản quản trị Admin mặc định.');
+            } else {
+                const mergeSet = {};
+                const peak = Math.max(computeEffectiveVip(localData.admin), computeEffectiveVip(adminExists));
+                const upd = { $max: { maxVipLevel: peak } };
+                if (Array.isArray(localData.admin.unlockedFrames) && localData.admin.unlockedFrames.length) {
+                    upd.$addToSet = upd.$addToSet || {};
+                    upd.$addToSet.unlockedFrames = { $each: localData.admin.unlockedFrames };
+                }
+                if (Array.isArray(localData.admin.unlockedCardSkins) && localData.admin.unlockedCardSkins.length) {
+                    upd.$addToSet = upd.$addToSet || {};
+                    upd.$addToSet.unlockedCardSkins = { $each: localData.admin.unlockedCardSkins };
+                }
+                if (Object.keys(mergeSet).length) upd.$set = mergeSet;
+                await User.updateOne({ username: 'admin' }, upd);
             }
         }
         // Kiểm tra users
         if (localData.users) {
             for (const [uName, uData] of Object.entries(localData.users)) {
                 const uExists = await User.findOne({ username: uName });
+                const localPeak = computeEffectiveVip(uData);
                 if (!uExists) {
                     await User.create({
                         username: uName,
                         password: uData.password || '123',
                         balance: typeof uData.balance === 'number' ? uData.balance : 0.00,
                         role: uData.role || 'user',
+                        vipLevel: Math.min(10, Math.max(0, Math.floor(Number(uData.vipLevel) || 0))),
+                        maxVipLevel: localPeak,
+                        avatar: uData.avatar || '',
+                        equippedFrame: uData.equippedFrame || 'none',
+                        unlockedFrames: Array.isArray(uData.unlockedFrames) ? uData.unlockedFrames : [],
+                        equippedCardSkin: uData.equippedCardSkin || 'classic_red',
+                        unlockedCardSkins: Array.isArray(uData.unlockedCardSkins) ? uData.unlockedCardSkins : [],
+                        lastCheckinDate: uData.lastCheckinDate || '',
+                        checkinStreak: Number(uData.checkinStreak) || 0,
                         isBanned: Boolean(uData.isBanned),
                         bannedReason: uData.bannedReason || '',
                         createdAt: uData.createdAt ? new Date(uData.createdAt) : new Date(),
                         lastLogin: uData.lastLogin ? new Date(uData.lastLogin) : new Date()
                     });
                     console.log(`✅ [MongoDB Atlas] Đã đồng bộ tài khoản [${uName}] sang MongoDB.`);
+                } else {
+                    const targetPeak = Math.max(localPeak, computeEffectiveVip(uExists));
+                    const upd = { $max: { maxVipLevel: targetPeak } };
+                    if (Array.isArray(uData.unlockedFrames) && uData.unlockedFrames.length) {
+                        upd.$addToSet = upd.$addToSet || {};
+                        upd.$addToSet.unlockedFrames = { $each: uData.unlockedFrames };
+                    }
+                    if (Array.isArray(uData.unlockedCardSkins) && uData.unlockedCardSkins.length) {
+                        upd.$addToSet = upd.$addToSet || {};
+                        upd.$addToSet.unlockedCardSkins = { $each: uData.unlockedCardSkins };
+                    }
+                    await User.updateOne({ username: uName }, upd);
                 }
             }
         }
@@ -480,11 +530,15 @@ async function dbSetUserBalance(username, balance) {
     cleanVal = Number(cleanVal.toFixed(2));
 
     balanceCache[cleanUser] = cleanVal;
+    const earnedVip = vipFromBalance(cleanVal);
 
-    // Cập nhật MongoDB nếu đang kết nối
+    // Cập nhật MongoDB nếu đang kết nối (VIP vĩnh viễn: $max giữ mốc VIP cao nhất từng đạt)
     if (isMongoConnected) {
         try {
-            await User.findOneAndUpdate({ username: cleanUser }, { balance: cleanVal });
+            await User.findOneAndUpdate(
+                { username: cleanUser },
+                { $set: { balance: cleanVal }, $max: { maxVipLevel: earnedVip } }
+            );
         } catch (e) {
             console.error('[MongoDB updateBalance Error]', e.message);
         }
@@ -494,11 +548,13 @@ async function dbSetUserBalance(username, balance) {
     const data = loadLocalData();
     if (data.admin && data.admin.username === cleanUser) {
         data.admin.balance = cleanVal;
+        data.admin.maxVipLevel = Math.max(Number(data.admin.maxVipLevel) || 0, Number(data.admin.vipLevel) || 0, earnedVip);
     } else if (data.users && data.users[cleanUser]) {
         data.users[cleanUser].balance = cleanVal;
+        data.users[cleanUser].maxVipLevel = Math.max(Number(data.users[cleanUser].maxVipLevel) || 0, Number(data.users[cleanUser].vipLevel) || 0, earnedVip);
     } else {
         if (!data.users) data.users = {};
-        data.users[cleanUser] = { username: cleanUser, balance: cleanVal, role: 'user' };
+        data.users[cleanUser] = { username: cleanUser, balance: cleanVal, role: 'user', maxVipLevel: earnedVip };
     }
     saveLocalData(data);
 
@@ -616,6 +672,7 @@ async function dbGetAllUsers() {
                 balance: d.balance,
                 role: d.role,
                 vipLevel: computeEffectiveVip(d),
+                maxVipLevel: Math.min(10, Math.max(0, Math.floor(Number(d.maxVipLevel) || 0))),
                 manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(d.vipLevel) || 0))),
                 avatar: d.avatar || '',
                 equippedFrame: d.equippedFrame || 'none',
@@ -639,6 +696,7 @@ async function dbGetAllUsers() {
         balance: u.balance,
         role: u.role,
         vipLevel: computeEffectiveVip(u),
+        maxVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.maxVipLevel) || 0))),
         manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.vipLevel) || 0))),
         avatar: u.avatar || '',
         equippedFrame: u.equippedFrame || 'none',
@@ -712,11 +770,13 @@ async function dbUpdateUserProfile(username, { avatar, equippedFrame, equippedCa
 async function dbSetUserVip(username, vipLevel) {
     const cleanUser = String(username || '').trim().toLowerCase();
     if (!cleanUser) return { ok: false, msg: 'Thiếu tên tài khoản!' };
+    const existing = await dbFindUser(cleanUser);
+    if (!existing) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
     const lvl = Math.min(10, Math.max(0, Math.floor(Number(vipLevel) || 0)));
 
     if (isMongoConnected) {
         try {
-            await User.findOneAndUpdate({ username: cleanUser }, { $set: { vipLevel: lvl } });
+            await User.findOneAndUpdate({ username: cleanUser }, { $set: { vipLevel: lvl, maxVipLevel: lvl } });
         } catch (e) {
             console.error('[MongoDB SetVip Error]', e.message);
         }
@@ -725,16 +785,16 @@ async function dbSetUserVip(username, vipLevel) {
     const data = loadLocalData();
     if (cleanUser === 'admin' && data.admin) {
         data.admin.vipLevel = lvl;
+        data.admin.maxVipLevel = lvl;
         saveLocalData(data);
     } else if (data.users && data.users[cleanUser]) {
         data.users[cleanUser].vipLevel = lvl;
+        data.users[cleanUser].maxVipLevel = lvl;
         saveLocalData(data);
-    } else {
-        return { ok: false, msg: 'Không tìm thấy tài khoản!' };
     }
 
     const updated = await dbFindUser(cleanUser);
-    return { ok: true, username: cleanUser, vipLevel: computeEffectiveVip(updated), manualVipLevel: lvl };
+    return { ok: true, username: cleanUser, vipLevel: computeEffectiveVip(updated), manualVipLevel: lvl, maxVipLevel: updated ? (updated.maxVipLevel || lvl) : lvl };
 }
 
 async function dbUpdateUserFrames(username, frameId, action = 'grant') {
@@ -745,19 +805,8 @@ async function dbUpdateUserFrames(username, frameId, action = 'grant') {
     const exists = getAllFrames().some(f => f.id === fid);
     if (!exists) return { ok: false, msg: 'Khung không tồn tại!' };
 
-    const data = loadLocalData();
-    const target = cleanUser === 'admin' ? data.admin : (data.users && data.users[cleanUser]);
-    if (!target) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
-
-    const cur = new Set(Array.isArray(target.unlockedFrames) ? target.unlockedFrames : []);
-    if (action === 'revoke') {
-        cur.delete(fid);
-        if (target.equippedFrame === fid) target.equippedFrame = 'none';
-    } else {
-        cur.add(fid);
-    }
-    target.unlockedFrames = Array.from(cur);
-    saveLocalData(data);
+    const existing = await dbFindUser(cleanUser);
+    if (!existing) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
 
     if (isMongoConnected) {
         try {
@@ -765,7 +814,7 @@ async function dbUpdateUserFrames(username, frameId, action = 'grant') {
                 ? { $pull: { unlockedFrames: fid } }
                 : { $addToSet: { unlockedFrames: fid } };
             await User.findOneAndUpdate({ username: cleanUser }, mongoUpdate);
-            if (action === 'revoke' && target.equippedFrame === 'none') {
+            if (action === 'revoke' && existing.equippedFrame === fid) {
                 await User.findOneAndUpdate({ username: cleanUser, equippedFrame: fid }, { $set: { equippedFrame: 'none' } });
             }
         } catch (e) {
@@ -773,7 +822,28 @@ async function dbUpdateUserFrames(username, frameId, action = 'grant') {
         }
     }
 
-    return { ok: true, username: cleanUser, frameId: fid, action, unlockedFrames: target.unlockedFrames };
+    const data = loadLocalData();
+    const target = cleanUser === 'admin' ? data.admin : (data.users && data.users[cleanUser]);
+    if (target) {
+        const cur = new Set(Array.isArray(target.unlockedFrames) ? target.unlockedFrames : []);
+        if (action === 'revoke') {
+            cur.delete(fid);
+            if (target.equippedFrame === fid) target.equippedFrame = 'none';
+        } else {
+            cur.add(fid);
+        }
+        target.unlockedFrames = Array.from(cur);
+        saveLocalData(data);
+    }
+
+    const updated = await dbFindUser(cleanUser);
+    return {
+        ok: true,
+        username: cleanUser,
+        frameId: fid,
+        action,
+        unlockedFrames: (updated && Array.isArray(updated.unlockedFrames)) ? updated.unlockedFrames : []
+    };
 }
 
 async function dbUpdateUserCardSkins(username, skinId, action = 'grant') {
@@ -784,19 +854,8 @@ async function dbUpdateUserCardSkins(username, skinId, action = 'grant') {
     const exists = CardSkinCatalog.SKINS.some(s => s.id === sid);
     if (!exists) return { ok: false, msg: 'Skin bộ bài không tồn tại!' };
 
-    const data = loadLocalData();
-    const target = cleanUser === 'admin' ? data.admin : (data.users && data.users[cleanUser]);
-    if (!target) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
-
-    const cur = new Set(Array.isArray(target.unlockedCardSkins) ? target.unlockedCardSkins : []);
-    if (action === 'revoke') {
-        cur.delete(sid);
-        if (target.equippedCardSkin === sid) target.equippedCardSkin = 'classic_red';
-    } else {
-        cur.add(sid);
-    }
-    target.unlockedCardSkins = Array.from(cur);
-    saveLocalData(data);
+    const existing = await dbFindUser(cleanUser);
+    if (!existing) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
 
     if (isMongoConnected) {
         try {
@@ -804,7 +863,7 @@ async function dbUpdateUserCardSkins(username, skinId, action = 'grant') {
                 ? { $pull: { unlockedCardSkins: sid } }
                 : { $addToSet: { unlockedCardSkins: sid } };
             await User.findOneAndUpdate({ username: cleanUser }, mongoUpdate);
-            if (action === 'revoke' && target.equippedCardSkin === 'classic_red') {
+            if (action === 'revoke' && existing.equippedCardSkin === sid) {
                 await User.findOneAndUpdate({ username: cleanUser, equippedCardSkin: sid }, { $set: { equippedCardSkin: 'classic_red' } });
             }
         } catch (e) {
@@ -812,7 +871,28 @@ async function dbUpdateUserCardSkins(username, skinId, action = 'grant') {
         }
     }
 
-    return { ok: true, username: cleanUser, skinId: sid, action, unlockedCardSkins: target.unlockedCardSkins };
+    const data = loadLocalData();
+    const target = cleanUser === 'admin' ? data.admin : (data.users && data.users[cleanUser]);
+    if (target) {
+        const cur = new Set(Array.isArray(target.unlockedCardSkins) ? target.unlockedCardSkins : []);
+        if (action === 'revoke') {
+            cur.delete(sid);
+            if (target.equippedCardSkin === sid) target.equippedCardSkin = 'classic_red';
+        } else {
+            cur.add(sid);
+        }
+        target.unlockedCardSkins = Array.from(cur);
+        saveLocalData(data);
+    }
+
+    const updated = await dbFindUser(cleanUser);
+    return {
+        ok: true,
+        username: cleanUser,
+        skinId: sid,
+        action,
+        unlockedCardSkins: (updated && Array.isArray(updated.unlockedCardSkins)) ? updated.unlockedCardSkins : []
+    };
 }
 
 // Khóa hoặc mở khóa tài khoản
