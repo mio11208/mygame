@@ -7,8 +7,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="/frames-catalog.js?v=anim4"></script>
-  <script src="/card-skins-catalog.js?v=anim2"></script>
+  <script src="/frames-catalog.js?v=anim5"></script>
+  <script src="/card-skins-catalog.js?v=anim3"></script>
+  <script src="/titles-catalog.js?v=1"></script>
   <style>
     :root {
       --bg-page: #dde9f8;
@@ -2615,6 +2616,140 @@
       white-space: nowrap;
     }
     #checkinStatusText { color: #fde68a !important; }
+
+    /* ==============================================================
+       LUXURY SHOP MODAL (#shopModal) — "SIÊU CẤP VÔ ĐỊCH" (>= 1 TỶ VND)
+       ============================================================== */
+    #shopModal .modal-box {
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+      box-shadow: 0 0 36px rgba(245, 158, 11, 0.25), 0 24px 60px rgba(0, 0, 0, 0.9) !important;
+    }
+    .shop-bal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(135deg, #241b12, #181f33);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .shop-bal-val {
+      font-weight: 900;
+      color: #fbbf24;
+      font-size: 14px;
+    }
+    .shop-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #0c101b;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 11px;
+    }
+    .shop-tab-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .shop-tab-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #111827;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.42);
+    }
+    .shop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      max-height: 54vh;
+      overflow-y: auto;
+      padding: 4px 2px 8px;
+    }
+    .shop-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 14px 8px 10px;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.14), transparent 65%),
+                  linear-gradient(180deg, #1e2438 0%, #111524 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.32);
+      overflow: visible;
+    }
+    .shop-card.mythic {
+      border-color: rgba(253, 224, 71, 0.72);
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.2), inset 0 0 16px rgba(168, 85, 247, 0.12);
+    }
+    .shop-preview-box {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .shop-item-name {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #fef3c7;
+      line-height: 1.25;
+    }
+    .shop-price-box {
+      font-size: 11px;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.2;
+    }
+    .shop-price-vnd {
+      font-size: 9px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .shop-buy-btn {
+      width: 100%;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #111827;
+      box-shadow: 0 3px 10px rgba(249, 115, 22, 0.38);
+    }
+    .shop-buy-btn.owned {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: #fff;
+      box-shadow: none;
+    }
+    .shop-buy-btn.equipped {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: none;
+    }
+    .wardrobe-subtabs.three-col {
+      grid-template-columns: repeat(3, 1fr) !important;
+    }
+    .wardrobe-subtabs.three-col .wardrobe-subtab {
+      font-size: 10px !important;
+      padding: 7px 3px !important;
+      flex-direction: column !important;
+      gap: 2px !important;
+    }
   </style>
 </head>
 <body>
@@ -2719,10 +2854,10 @@
           <div class="qa-icon-box">🏆</div>
           <span class="qa-label">Xếp Hạng</span>
         </div>
-        <div class="qa-item" onclick="openReferralModal()">
-          <span class="qa-red-pill">+50K</span>
-          <div class="qa-icon-box">👥</div>
-          <span class="qa-label">Mời Bạn</span>
+        <div class="qa-item" onclick="openShopModal()">
+          <span class="qa-red-pill">HOT</span>
+          <div class="qa-icon-box">🛒</div>
+          <span class="qa-label">Shop</span>
         </div>
         <div class="qa-item" onclick="openProfileModal('vip')">
           <div class="qa-icon-box">👑</div>
@@ -3330,6 +3465,7 @@
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
               <strong id="profUsername" style="color:#0f172a; font-size:15px;">-</strong>
               <span class="vip-badge" id="profVipBadge">VIP 0</span>
+              <span id="profTitleBadge"></span>
             </div>
             <div style="font-size:13.5px; font-weight:800; color:#fbbf24; margin-top:2px;" id="profBalance">0</div>
             <div style="font-size:11px; color:#b45309; font-weight:700; margin-top:3px;" id="profVipBonus">Nhập Giftcode: +0% thưởng thêm</div>
@@ -3376,6 +3512,14 @@
               <span class="prof-menu-left"><span class="prof-menu-ico">🎒</span><span>Kho Đồ (Khung &amp; Skin Bài)</span></span>
               <span class="prof-menu-right"><span class="prof-menu-badge" id="profWardrobeBadge">0/0</span><span class="prof-menu-chev">›</span></span>
             </button>
+            <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openShopModal();">
+              <span class="prof-menu-left"><span class="prof-menu-ico">🛒</span><span>Cửa Hàng Siêu Cấp (Khung &amp; Danh Hiệu)</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-badge">1 Tỷ+</span><span class="prof-menu-chev">›</span></span>
+            </button>
+            <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openReferralModal();">
+              <span class="prof-menu-left"><span class="prof-menu-ico">👥</span><span>Mời Bạn Bè Nhận Thưởng</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-badge">+50</span><span class="prof-menu-chev">›</span></span>
+            </button>
             <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openGiftcodeModal();">
               <span class="prof-menu-left"><span class="prof-menu-ico">🎁</span><span>Nhập Mã Giftcode</span></span>
               <span class="prof-menu-right"><span class="prof-menu-chev">›</span></span>
@@ -3396,14 +3540,18 @@
         <!-- TAB 2: KHO ĐỒ HỢP NHẤT (KHUNG AVATAR & SKIN BỘ BÀI) -->
         <div id="ptabPanelWardrobe" style="display:none;">
           <div class="prof-wardrobe-card" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px;">
-            <div class="wardrobe-subtabs">
+            <div class="wardrobe-subtabs three-col">
               <button type="button" class="wardrobe-subtab active" id="wsubBtnFrames" onclick="switchWardrobeSub('frames')">
-                <span>✨ Khung Avatar</span>
+                <span>✨ Khung</span>
                 <span class="wardrobe-count-pill" id="wCountFrames">0/0</span>
               </button>
               <button type="button" class="wardrobe-subtab" id="wsubBtnSkins" onclick="switchWardrobeSub('skins')">
-                <span>🃏 Skin Bộ Bài</span>
+                <span>🃏 Skin Bài</span>
                 <span class="wardrobe-count-pill" id="wCountSkins">0/0</span>
+              </button>
+              <button type="button" class="wardrobe-subtab" id="wsubBtnTitles" onclick="switchWardrobeSub('titles')">
+                <span>🏷️ Danh Hiệu</span>
+                <span class="wardrobe-count-pill" id="wCountTitles">0/0</span>
               </button>
             </div>
 
@@ -3414,6 +3562,7 @@
               <button type="button" class="rarity-pill" data-r="epic" onclick="setWardrobeRarity('epic', this)">Sử Thi</button>
               <button type="button" class="rarity-pill" data-r="legendary" onclick="setWardrobeRarity('legendary', this)">Huyền Thoại</button>
               <button type="button" class="rarity-pill" data-r="special" onclick="setWardrobeRarity('special', this)">Đặc Biệt</button>
+              <button type="button" class="rarity-pill" data-r="mythic" onclick="setWardrobeRarity('mythic', this)">Siêu Cấp</button>
             </div>
 
             <div id="wardrobeFramesPane">
@@ -3421,6 +3570,9 @@
             </div>
             <div id="wardrobeSkinsPane" style="display:none;">
               <div class="frame-wardrobe" id="cardSkinWardrobe"></div>
+            </div>
+            <div id="wardrobeTitlesPane" style="display:none;">
+              <div class="frame-wardrobe" id="titleWardrobe"></div>
             </div>
           </div>
         </div>
@@ -3578,6 +3730,31 @@
       <div class="modal-body" style="text-align:center;">
         <div id="srvNoticeContent" class="srv-notice-card"></div>
         <button class="btn-primary-full" onclick="dismissServerNotice()">✨ Đã Hiểu &amp; Vào Sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SHOP: Cửa Hàng Siêu Cấp (>= 1 Tỷ VND) -->
+  <div class="modal-overlay" id="shopModal" onclick="if(event.target === this) closeModal('shopModal')">
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>🛒 CỬA HÀNG SIÊU CẤP</h3>
+        <button class="modal-x-btn" onclick="closeModal('shopModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shop-bal-bar">
+          <span style="color:#cbd5e1;font-weight:700;">💰 Số dư hiện tại:</span>
+          <span class="shop-bal-val" id="shopBalanceVal">0</span>
+        </div>
+        <div class="shop-tabs">
+          <button type="button" class="shop-tab-btn active" id="shopTabFrames" onclick="switchShopTab('frames')">✨ Khung Cánh</button>
+          <button type="button" class="shop-tab-btn" id="shopTabSkins" onclick="switchShopTab('skins')">🃏 Skin Bài</button>
+          <button type="button" class="shop-tab-btn" id="shopTabTitles" onclick="switchShopTab('titles')">🏷️ Danh Hiệu</button>
+        </div>
+        <div class="shop-grid" id="shopItemsGrid"></div>
+        <div style="font-size:10px;color:#94a3b8;text-align:center;margin-top:8px;">
+          ✨ Tất cả vật phẩm Shop đều là hàng Siêu Cấp vĩnh viễn (từ 1 Tỷ đ = 1.000.000) • Hiển thị trên BXH &amp; bàn Tiến Lên / Xì Dách!
+        </div>
       </div>
     </div>
   </div>
@@ -4190,6 +4367,8 @@
       renderAvatarContent(document.getElementById('profAvatarInner'), u.username, u.avatar);
       applyFrameStyle(document.getElementById('profAvatarWrap'), document.getElementById('profFrameIcon'), u.equippedFrame);
       renderVipBadgeEl(document.getElementById('profVipBadge'), vip);
+      const ptEl = document.getElementById('profTitleBadge');
+      if (ptEl) ptEl.innerHTML = (window.TitleCatalog && u.equippedTitle) ? window.TitleCatalog.renderTitleHtml(u.equippedTitle, 'ut-sm') : '';
       document.getElementById('profVipBonus').textContent = vip > 0
         ? `Đặc quyền VIP ${vip}: +${vip}% tiền thưởng khi nhập Giftcode`
         : 'Đạt VIP 1 trở lên để nhận +1% đến +10% khi nhập Giftcode';
@@ -4235,16 +4414,20 @@
       };
 
       window.switchWardrobeSub = function (sub) {
-        const s = sub === 'skins' ? 'skins' : 'frames';
+        const s = (sub === 'skins' || sub === 'titles') ? sub : 'frames';
         window._wardrobeSub = s;
         const bf = document.getElementById('wsubBtnFrames');
         const bs = document.getElementById('wsubBtnSkins');
+        const bt = document.getElementById('wsubBtnTitles');
         const pf = document.getElementById('wardrobeFramesPane');
         const ps = document.getElementById('wardrobeSkinsPane');
+        const pt = document.getElementById('wardrobeTitlesPane');
         if (bf) bf.classList.toggle('active', s === 'frames');
         if (bs) bs.classList.toggle('active', s === 'skins');
+        if (bt) bt.classList.toggle('active', s === 'titles');
         if (pf) pf.style.display = s === 'frames' ? 'block' : 'none';
         if (ps) ps.style.display = s === 'skins' ? 'block' : 'none';
+        if (pt) pt.style.display = s === 'titles' ? 'block' : 'none';
       };
 
       window.setWardrobeRarity = function (rarity, btn) {
@@ -4268,11 +4451,19 @@
       const unlockedSkins = Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [];
       const unlockedSkinCount = allSkins.filter(s => s.id === 'classic_red' || u.role === 'admin' || unlockedSkins.includes(s.id) || (!s.exclusive && vip >= (s.minVip || 0))).length;
 
+      const allTitles = (window.TitleCatalog && portalState.titles && portalState.titles.length)
+        ? portalState.titles
+        : (window.TitleCatalog ? window.TitleCatalog.TITLES : []);
+      const unlockedTitles = Array.isArray(u.unlockedTitles) ? u.unlockedTitles : [];
+      const unlockedTitleCount = allTitles.filter(t => u.role === 'admin' || unlockedTitles.includes(t.id)).length;
+
       const cfEl = document.getElementById('wCountFrames');
       const csEl = document.getElementById('wCountSkins');
+      const ctEl = document.getElementById('wCountTitles');
       const wbEl = document.getElementById('profWardrobeBadge');
       if (cfEl) cfEl.textContent = `${unlockedFrameCount}/${allFrames.length}`;
       if (csEl) csEl.textContent = `${unlockedSkinCount}/${allSkins.length}`;
+      if (ctEl) ctEl.textContent = `${unlockedTitleCount}/${allTitles.length}`;
       if (wbEl) wbEl.textContent = `${unlockedFrameCount}/${allFrames.length} khung · ${unlockedSkinCount}/${allSkins.length} skin`;
 
       const activeRarity = window._wardrobeRarity || 'all';
@@ -4280,7 +4471,7 @@
         b.classList.toggle('active', b.getAttribute('data-r') === activeRarity);
       });
 
-      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
+      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5, mythic: 6 };
 
       const wardEl = document.getElementById('frameWardrobe');
       if (wardEl) {
@@ -4339,6 +4530,34 @@
               ${rBadge}
               ${tag}
             </div>`;
+        }).join('');
+      }
+
+      const titleWardEl = document.getElementById('titleWardrobe');
+      if (titleWardEl && window.TitleCatalog) {
+        window.TitleCatalog.injectTitleStyles();
+        const tList = allTitles.filter(t => activeRarity === 'all' || (t.rarity || 'legendary') === activeRarity);
+        const curTid = u.equippedTitle || '';
+        const noneTile = `<div class="frame-tile ${!curTid ? 'equipped' : ''}" onclick="updateUserProfile({ equippedTitle: '' })">
+          <div style="font-size:18px;margin:6px 0;">🚫</div>
+          <div style="font-size:9.5px;">Không đeo</div>
+          <span class="frame-lock-tag" style="${!curTid ? 'background:#d1fae5;color:#047857;' : 'background:#dbeafe;color:#1d4ed8;'}">${!curTid ? 'Đang dùng' : 'Bỏ chọn'}</span>
+        </div>`;
+        titleWardEl.innerHTML = noneTile + tList.map(t => {
+          const isOwned = u.role === 'admin' || unlockedTitles.includes(t.id);
+          const isEq = curTid === t.id;
+          const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(t.rarity || 'legendary') : '';
+          const tag = isEq
+            ? '<span class="frame-lock-tag" style="background:#d1fae5;color:#047857;">Đang dùng</span>'
+            : (isOwned
+              ? '<span class="frame-lock-tag" style="background:#dbeafe;color:#1d4ed8;">Đeo ngay</span>'
+              : '<span class="frame-lock-tag excl">🛒 Shop</span>');
+          return `<div class="frame-tile ${isEq ? 'equipped' : ''} ${!isOwned ? 'locked' : ''}" onclick="${isOwned ? `updateUserProfile({ equippedTitle: '${t.id}' })` : `closeModal('profileModal'); openShopModal('titles');`}">
+            <div style="margin:6px 0;">${window.TitleCatalog.renderTitleHtml(t.id, 'ut-sm')}</div>
+            <div style="font-size:9px;color:#cbd5e1;">${formatToken(t.price)}</div>
+            ${rBadge}
+            ${tag}
+          </div>`;
         }).join('');
       }
 
@@ -4823,6 +5042,141 @@
 
     function closeLeaderboardModal() { closeModal('leaderboardModal'); }
 
+    // -------------------------------------------------------------
+    // CỬA HÀNG SIÊU CẤP (SHOP KHUNG CÁNH, SKIN BÀI & DANH HIỆU >= 1 TỶ VND)
+    // -------------------------------------------------------------
+    window._shopTab = 'frames';
+    window._shopCatalog = { frames: [], cardSkins: [], titles: [] };
+
+    function fmtVndShort(tk) {
+      const vnd = (Number(tk) || 0) * 1000;
+      if (vnd >= 1e9) return (vnd / 1e9).toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' Tỷ đ';
+      if (vnd >= 1e6) return (vnd / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' Triệu đ';
+      return vnd.toLocaleString('vi-VN') + ' đ';
+    }
+
+    async function openShopModal(tab) {
+      if (tab === 'frames' || tab === 'skins' || tab === 'titles') window._shopTab = tab;
+      if (window.TitleCatalog) window.TitleCatalog.injectTitleStyles();
+      if (window.CardSkinCatalog) window.CardSkinCatalog.injectCardSkinStyles();
+      const balEl = document.getElementById('shopBalanceVal');
+      if (balEl) balEl.textContent = currentUserSession ? formatToken(currentUserSession.balance) : 'Chưa đăng nhập';
+      openModal('shopModal');
+      try {
+        const res = await fetch('/api/shop/catalog');
+        const d = await res.json();
+        if (d.ok) {
+          window._shopCatalog = { frames: d.frames || [], cardSkins: d.cardSkins || [], titles: d.titles || [] };
+        }
+      } catch (e) {}
+      renderShopGrid();
+    }
+
+    function switchShopTab(tab) {
+      window._shopTab = (tab === 'skins' || tab === 'titles') ? tab : 'frames';
+      document.getElementById('shopTabFrames').classList.toggle('active', window._shopTab === 'frames');
+      document.getElementById('shopTabSkins').classList.toggle('active', window._shopTab === 'skins');
+      document.getElementById('shopTabTitles').classList.toggle('active', window._shopTab === 'titles');
+      renderShopGrid();
+    }
+
+    function renderShopGrid() {
+      const grid = document.getElementById('shopItemsGrid');
+      const balEl = document.getElementById('shopBalanceVal');
+      if (balEl) balEl.textContent = currentUserSession ? formatToken(currentUserSession.balance) : 'Chưa đăng nhập';
+      if (!grid) return;
+
+      const u = currentUserSession || {};
+      const tab = window._shopTab || 'frames';
+      const list = tab === 'frames' ? window._shopCatalog.frames
+        : (tab === 'skins' ? window._shopCatalog.cardSkins : window._shopCatalog.titles);
+      document.getElementById('shopTabFrames').classList.toggle('active', tab === 'frames');
+      document.getElementById('shopTabSkins').classList.toggle('active', tab === 'skins');
+      document.getElementById('shopTabTitles').classList.toggle('active', tab === 'titles');
+
+      if (!list || !list.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:24px;font-size:12px;">Đang tải cửa hàng...</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const rKey = item.rarity || 'mythic';
+        const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
+        let previewHtml = '';
+        let isOwned = false;
+        let isEquipped = false;
+        let typeKey = tab === 'frames' ? 'frame' : (tab === 'skins' ? 'skin' : 'title');
+
+        if (tab === 'frames') {
+          const svg = window.FrameCatalog ? window.FrameCatalog.getFrameSvg(item.id, item) : '';
+          previewHtml = `<div class="av-wrap av-md has-svg" style="margin:6px 0;transform:scale(1.18);"><div class="av-inner" style="font-size:14px;">${(u.username || 'V').charAt(0).toUpperCase()}</div><div class="av-svg-layer">${svg}</div></div>`;
+          isOwned = (u.role === 'admin') || (Array.isArray(u.unlockedFrames) && u.unlockedFrames.includes(item.id));
+          isEquipped = u.equippedFrame === item.id;
+        } else if (tab === 'skins') {
+          previewHtml = window.CardSkinCatalog ? window.CardSkinCatalog.renderMiniPreview(item.id) : '🃏';
+          isOwned = (u.role === 'admin') || (Array.isArray(u.unlockedCardSkins) && u.unlockedCardSkins.includes(item.id));
+          isEquipped = u.equippedCardSkin === item.id;
+        } else {
+          previewHtml = window.TitleCatalog ? window.TitleCatalog.renderTitleHtml(item.id) : item.name;
+          isOwned = (u.role === 'admin') || (Array.isArray(u.unlockedTitles) && u.unlockedTitles.includes(item.id));
+          isEquipped = u.equippedTitle === item.id;
+        }
+
+        const btnHtml = isEquipped
+          ? `<button type="button" class="shop-buy-btn equipped" disabled>✅ Đang Dùng</button>`
+          : (isOwned
+            ? `<button type="button" class="shop-buy-btn owned" onclick="equipShopItem('${typeKey}','${item.id}')">⚡ Đeo Ngay</button>`
+            : `<button type="button" class="shop-buy-btn" onclick="buyShopItem('${typeKey}','${item.id}','${item.name.replace(/'/g, '')}',${item.price})">🛒 Mua Ngay</button>`);
+
+        return `<div class="shop-card ${rKey === 'mythic' ? 'mythic' : ''}">
+          <div class="shop-preview-box">${previewHtml}</div>
+          <div class="shop-item-name">${item.name}</div>
+          ${rBadge}
+          <div class="shop-price-box">🪙 ${formatToken(item.price)}<div class="shop-price-vnd">≈ ${fmtVndShort(item.price)}</div></div>
+          ${btnHtml}
+        </div>`;
+      }).join('');
+    }
+
+    async function equipShopItem(type, itemId) {
+      if (!currentUserSession) { openAuthModal('login'); return; }
+      const payload = type === 'frame' ? { equippedFrame: itemId }
+        : (type === 'skin' ? { equippedCardSkin: itemId } : { equippedTitle: itemId });
+      await updateUserProfile(payload);
+      renderShopGrid();
+    }
+
+    async function buyShopItem(type, itemId, name, price) {
+      if (!currentUserSession) {
+        showToast('🔑 Vui lòng đăng nhập để mua vật phẩm!');
+        closeModal('shopModal');
+        openAuthModal('login');
+        return;
+      }
+      if (!confirm(`Xác nhận mua [${name}] với giá ${formatToken(price)} (${fmtVndShort(price)})?`)) return;
+      try {
+        const token = localStorage.getItem('game_token') || '';
+        const res = await fetch('/api/shop/buy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ type, itemId })
+        });
+        const d = await res.json();
+        if (d.ok && d.user) {
+          currentUserSession = d.user;
+          showLoggedInState(d.user);
+          renderProfileCustomization();
+          renderShopGrid();
+          playLobbyMoneySfx();
+          showToast(d.msg, 4500);
+        } else {
+          showToast(d.msg || 'Không thể mua vật phẩm lúc này!', 3500);
+        }
+      } catch (e) {
+        showToast('Lỗi kết nối máy chủ!');
+      }
+    }
+
     async function loadLeaderboardData() {
       const podiumEl = document.getElementById('lbPodium');
       const listEl = document.getElementById('lbList');
@@ -4861,9 +5215,9 @@
 
         const fmtBal = (u) => (u && u.balance != null) ? formatToken(u.balance) : (u ? u.balanceVND : '0');
         let podiumHtml = '';
-        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div><span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${fmtBal(top2)}</div></div>`;
-        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div><span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${fmtBal(top1)}</div></div>`;
-        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div><span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${fmtBal(top3)}</div></div>`;
+        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div>${window.TitleCatalog && top2.equippedTitle ? window.TitleCatalog.renderTitleHtml(top2.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${fmtBal(top2)}</div></div>`;
+        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div>${window.TitleCatalog && top1.equippedTitle ? window.TitleCatalog.renderTitleHtml(top1.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${fmtBal(top1)}</div></div>`;
+        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div>${window.TitleCatalog && top3.equippedTitle ? window.TitleCatalog.renderTitleHtml(top3.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${fmtBal(top3)}</div></div>`;
         podiumEl.innerHTML = podiumHtml;
 
         listEl.innerHTML = rest.length === 0
@@ -4873,7 +5227,7 @@
               <div class="lb-item-left" style="gap:8px;">
                 <div class="lb-item-rank">#${u.rank}</div>
                 ${renderLbAvatar(u, 'av-sm')}
-                <div class="lb-item-name">${u.username}${curUser === u.username ? ' (Bạn)' : ''} <span class="vip-badge v${u.vipLevel||0}">VIP ${u.vipLevel||0}</span></div>
+                <div class="lb-item-name">${u.username}${curUser === u.username ? ' (Bạn)' : ''} <span class="vip-badge v${u.vipLevel||0}">VIP ${u.vipLevel||0}</span> ${window.TitleCatalog && u.equippedTitle ? window.TitleCatalog.renderTitleHtml(u.equippedTitle, 'ut-sm') : ''}</div>
               </div>
               <div class="lb-item-bal">${fmtBal(u)}</div>
             </div>

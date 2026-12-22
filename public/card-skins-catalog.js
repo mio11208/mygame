@@ -82,6 +82,27 @@
       frontRedColor: '#fda4af',
       backCss: 'background:linear-gradient(135deg,#10b981,#f59e0b,#047857,#fde047,#10b981);background-size:300% 300%;border-color:#fef08a;color:#fff;',
       animMode: 'jade'
+    },
+    {
+      id: 'shop_obsidian_gold', name: 'Hắc Kim Đế Vương', rarity: 'mythic', minVip: 0, exclusive: true, shopOnly: true, price: 1000000,
+      frontCss: 'background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 35%,#451a03 70%,#0f172a 100%);background-size:260% 260%;border-color:#fde047;color:#fef08a;text-shadow:0 0 8px rgba(250,204,21,0.85);',
+      frontRedColor: '#fb7185',
+      backCss: 'background:linear-gradient(135deg,#0f172a,#f59e0b,#fef08a,#78350f,#0f172a);background-size:280% 280%;border-color:#fde047;color:#fef08a;',
+      animMode: 'gold'
+    },
+    {
+      id: 'shop_galaxy_prism', name: 'Ngân Hà Cầu Vồng', rarity: 'mythic', minVip: 0, exclusive: true, shopOnly: true, price: 2500000,
+      frontCss: 'background:linear-gradient(135deg,#0ea5e9 0%,#6366f1 30%,#ec4899 60%,#facc15 85%,#22d3ee 100%);background-size:320% 320%;border-color:#ffffff;color:#ffffff;text-shadow:0 1px 4px rgba(0,0,0,0.65);',
+      frontRedColor: '#fef08a',
+      backCss: 'background:linear-gradient(135deg,#06b6d4,#8b5cf6,#ec4899,#f59e0b,#10b981,#0ea5e9);background-size:320% 320%;border-color:#fef08a;color:#fff;',
+      animMode: 'holo'
+    },
+    {
+      id: 'shop_supreme_dragon', name: 'Thần Long Vô Địch', rarity: 'mythic', minVip: 0, exclusive: true, shopOnly: true, price: 5000000,
+      frontCss: 'background:linear-gradient(135deg,#450a0a 0%,#991b1b 32%,#d97706 65%,#fef08a 100%);background-size:280% 280%;border-color:#fde047;color:#fef08a;text-shadow:0 0 8px rgba(239,68,68,0.85);',
+      frontRedColor: '#fecaca',
+      backCss: 'background:linear-gradient(135deg,#7f1d1d,#ef4444,#f59e0b,#fde047,#dc2626,#450a0a);background-size:300% 300%;border-color:#fef08a;color:#fff;',
+      animMode: 'fire'
     }
   ];
 

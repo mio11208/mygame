@@ -341,8 +341,9 @@
     </div>
   </div>
 
-  <script src="/frames-catalog.js?v=anim4"></script>
-  <script src="/card-skins-catalog.js?v=anim2"></script>
+  <script src="/frames-catalog.js?v=anim5"></script>
+  <script src="/card-skins-catalog.js?v=anim3"></script>
+  <script src="/titles-catalog.js?v=1"></script>
   <script src="/games/wallet-bridge.js"></script>
   <script>
     (function () {
@@ -478,6 +479,9 @@
           : (PRESETS[p.avatar] || (p.displayName || 'U').charAt(0).toUpperCase());
         const svg = (window.FrameCatalog && p.equippedFrame && p.equippedFrame !== 'none') ? window.FrameCatalog.getFrameSvg(p.equippedFrame) : '';
         return `<div class="seat-av"><div class="seat-av-inner">${av}</div>${svg ? `<div class="av-svg-layer">${svg}</div>` : ''}</div>`;
+      }
+      function renderTitleBadge(p) {
+        return (window.TitleCatalog && p && p.equippedTitle) ? window.TitleCatalog.renderTitleHtml(p.equippedTitle, 'ut-sm') : '';
       }
 
       function getMySkin() {
@@ -745,6 +749,7 @@
           <div class="seat-box ${isTurn?'turn':''} ${p.passed && !p.finishRank?'passed':''}">
             ${renderAv(p)}
             <div class="seat-name">${p.displayName}</div>
+            ${renderTitleBadge(p)}
             <div style="color:#fde047;font-size:9px;">${p.isBot ? 'BOT' : GameWallet.formatShort(p.balance)}</div>
             ${statusEl}
             ${timerHtml}

@@ -110,6 +110,58 @@
         transform-origin: 60px 60px;
         animation: fcSpinCCW 5.4s linear infinite;
       }
+
+      /* Mythic "Siêu Cấp Vô Địch" Flapping Wing & Prismatic Effects */
+      @keyframes fcMythicWingFlapL {
+        0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.78; }
+        50%      { transform: rotate(-16deg) scale(1.09); opacity: 1; }
+      }
+      @keyframes fcMythicWingFlapR {
+        0%, 100% { transform: rotate(0deg) scale(1); opacity: 0.78; }
+        50%      { transform: rotate(16deg) scale(1.09); opacity: 1; }
+      }
+      @keyframes fcMythicHoly {
+        0%, 100% { filter: drop-shadow(0 0 7px rgba(254,240,138,0.95)) drop-shadow(0 0 15px rgba(245,158,11,0.75)) brightness(1.04); }
+        50%      { filter: drop-shadow(0 0 14px rgba(255,255,255,1)) drop-shadow(0 0 24px rgba(250,204,21,1)) brightness(1.22); }
+      }
+      @keyframes fcMythicFire {
+        0%, 100% { filter: drop-shadow(0 0 8px rgba(239,68,68,0.95)) drop-shadow(0 0 18px rgba(249,115,22,0.85)) brightness(1.06); }
+        50%      { filter: drop-shadow(0 0 14px rgba(254,240,138,1)) drop-shadow(0 0 26px rgba(220,38,38,1)) brightness(1.22) hue-rotate(-10deg); }
+      }
+      @keyframes fcMythicCosmic {
+        0%   { filter: drop-shadow(0 0 9px rgba(56,189,248,0.95)) drop-shadow(0 0 20px rgba(168,85,247,0.85)) brightness(1.08) hue-rotate(0deg); }
+        50%  { filter: drop-shadow(0 0 14px rgba(236,72,153,1)) drop-shadow(0 0 26px rgba(56,189,248,1)) brightness(1.24) hue-rotate(180deg); }
+        100% { filter: drop-shadow(0 0 9px rgba(56,189,248,0.95)) drop-shadow(0 0 20px rgba(168,85,247,0.85)) brightness(1.08) hue-rotate(360deg); }
+      }
+      @keyframes fcMythicOverlord {
+        0%   { filter: drop-shadow(0 0 9px rgba(250,204,21,1)) drop-shadow(0 0 20px rgba(220,38,38,0.95)) brightness(1.08) hue-rotate(0deg); }
+        33%  { filter: drop-shadow(0 0 14px rgba(236,72,153,1)) drop-shadow(0 0 24px rgba(168,85,247,0.95)) brightness(1.22) hue-rotate(45deg); }
+        66%  { filter: drop-shadow(0 0 14px rgba(56,189,248,1)) drop-shadow(0 0 24px rgba(250,204,21,1)) brightness(1.2) hue-rotate(-30deg); }
+        100% { filter: drop-shadow(0 0 9px rgba(250,204,21,1)) drop-shadow(0 0 20px rgba(220,38,38,0.95)) brightness(1.08) hue-rotate(0deg); }
+      }
+      .av-png-frame.fc-mythic-holy { animation: fcMythicHoly 2s ease-in-out infinite; }
+      .av-png-frame.fc-mythic-fire { animation: fcMythicFire 1.7s ease-in-out infinite; }
+      .av-png-frame.fc-mythic-cosmic { animation: fcMythicCosmic 3.2s linear infinite; }
+      .av-png-frame.fc-mythic-overlord { animation: fcMythicOverlord 2.6s linear infinite; }
+      .fc-mythic-wings-bg {
+        position: absolute;
+        inset: -26%;
+        width: 152%;
+        height: 152%;
+        pointer-events: none;
+        overflow: visible;
+        z-index: -1;
+      }
+      .fc-mythic-wing-l { transform-origin: 48px 66px; animation: fcMythicWingFlapL 1.75s ease-in-out infinite; }
+      .fc-mythic-wing-r { transform-origin: 72px 66px; animation: fcMythicWingFlapR 1.75s ease-in-out infinite; }
+      .fc-orbit-fast { transform-origin: 60px 60px; animation: fcSpinCW 2.4s linear infinite; }
+      .fc-orbit-fast-r { transform-origin: 60px 60px; animation: fcSpinCCW 3.1s linear infinite; }
+      .rarity-tag.r-mythic {
+        background: linear-gradient(135deg, #dc2626, #9333ea, #f59e0b) !important;
+        color: #fef08a !important;
+        border: 1px solid #fde047 !important;
+        box-shadow: 0 0 8px rgba(250, 204, 21, 0.55);
+      }
     `;
     (document.head || document.documentElement).appendChild(st);
   }
@@ -120,7 +172,8 @@
     rare: { key: 'rare', label: 'Hiếm', order: 2, color: '#1d4ed8', bg: '#dbeafe', border: '#60a5fa' },
     epic: { key: 'epic', label: 'Sử Thi', order: 3, color: '#6d28d9', bg: '#ede9fe', border: '#a78bfa' },
     legendary: { key: 'legendary', label: 'Huyền Thoại', order: 4, color: '#b45309', bg: '#fef3c7', border: '#f59e0b' },
-    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c', bg: 'linear-gradient(135deg,#fef08a,#fecdd3)', border: '#f43f5e' }
+    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c', bg: 'linear-gradient(135deg,#fef08a,#fecdd3)', border: '#f43f5e' },
+    mythic: { key: 'mythic', label: 'Siêu Cấp', order: 6, color: '#fef08a', bg: 'linear-gradient(135deg,#dc2626,#9333ea,#f59e0b)', border: '#fde047' }
   };
 
   function wingPair(fill, stroke, yOffset) {
@@ -187,7 +240,11 @@
     excl_cyber: 'fc-holo',
     excl_crown: 'fc-tier-special',
     super_crimson_emperor: 'fc-tier-special',
-    super_celestial_crown: 'fc-holo'
+    super_celestial_crown: 'fc-holo',
+    shop_seraphim_wings: 'fc-mythic-holy',
+    shop_phoenix_inferno: 'fc-mythic-fire',
+    shop_cosmic_emperor: 'fc-mythic-cosmic',
+    shop_supreme_overlord: 'fc-mythic-overlord'
   };
 
   function auraRings(id) {
@@ -222,8 +279,48 @@
     excl_phoenix:           { src: '/images/frames/heart_queen.png?v=4', s: 1.13 },
     excl_cyber:             { src: '/images/frames/violet_wing.png?v=4', s: 1.00 },
     super_crimson_emperor:  { src: '/images/frames/amethyst_titan.png?v=4', s: 1.12, extraFilter: 'hue-rotate(68deg) saturate(1.25)' },
-    super_celestial_crown:  { src: '/images/frames/frost_knight.png?v=4', s: 1.04 }
+    super_celestial_crown:  { src: '/images/frames/frost_knight.png?v=4', s: 1.04 },
+    // SIÊU CẤP VÔ ĐỊCH (mythic - Shop 1 Tỷ+ with animated flapping energy wings!)
+    shop_seraphim_wings:    { src: '/images/frames/shop_seraphim.png?v=5', s: 1.24, mythic: 'holy' },
+    shop_phoenix_inferno:   { src: '/images/frames/shop_phoenix.png?v=5', s: 1.28, mythic: 'fire' },
+    shop_cosmic_emperor:    { src: '/images/frames/shop_cosmic.png?v=5', s: 1.30, mythic: 'cosmic' },
+    shop_supreme_overlord:  { src: '/images/frames/shop_overlord.png?v=5', s: 1.34, mythic: 'overlord' }
   };
+
+  function mythicWingsOverlay(kind) {
+    const pal = kind === 'holy' ? ['#fef08a', '#ffffff', '#f59e0b']
+      : kind === 'fire' ? ['#fde047', '#f97316', '#dc2626']
+      : kind === 'cosmic' ? ['#67e8f9', '#c084fc', '#f472b6']
+      : ['#fde047', '#ef4444', '#a855f7'];
+    const uid = 'mw_' + kind + '_' + Math.floor(Math.random() * 99999);
+    return `<svg class="fc-mythic-wings-bg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${pal[0]}" stop-opacity="0.95"/>
+          <stop offset="50%" stop-color="${pal[1]}" stop-opacity="0.85"/>
+          <stop offset="100%" stop-color="${pal[2]}" stop-opacity="0.45"/>
+        </linearGradient>
+      </defs>
+      <g class="fc-mythic-wing-l">
+        <path d="M40,72 C20,64 6,44 2,16 C12,28 20,34 26,38 C16,24 14,12 18,6 C24,18 28,28 34,34 C30,48 34,62 44,72 Z" fill="url(#${uid})"/>
+        <path d="M36,78 C18,74 7,60 4,40 C14,50 22,56 30,60 Z" fill="${pal[0]}" opacity="0.65"/>
+      </g>
+      <g class="fc-mythic-wing-r">
+        <path d="M80,72 C100,64 114,44 118,16 C108,28 100,34 94,38 C104,24 106,12 102,6 C96,18 92,28 86,34 C90,48 86,62 76,72 Z" fill="url(#${uid})"/>
+        <path d="M84,78 C102,74 113,60 116,40 C106,50 98,56 90,60 Z" fill="${pal[0]}" opacity="0.65"/>
+      </g>
+      <g class="fc-orbit-fast">
+        <circle cx="60" cy="60" r="46" fill="none" stroke="${pal[0]}" stroke-width="1.3" stroke-dasharray="12 10 3 10" opacity="0.85"/>
+        <circle cx="60" cy="14" r="3" fill="${pal[1]}"/>
+        <circle cx="60" cy="106" r="2.6" fill="${pal[0]}"/>
+      </g>
+      <g class="fc-orbit-fast-r">
+        <circle cx="60" cy="60" r="51" fill="none" stroke="${pal[2]}" stroke-width="1.1" stroke-dasharray="7 12" opacity="0.8"/>
+        <circle cx="9" cy="60" r="2.6" fill="${pal[0]}"/>
+        <circle cx="111" cy="60" r="2.6" fill="${pal[1]}"/>
+      </g>
+    </svg>`;
+  }
 
   function pngSparkOverlay(tierCls) {
     const cMain = tierCls === 'fc-holo' ? '#67e8f9'
@@ -262,7 +359,8 @@
     const pngMeta = PNG_FRAME_MAP[id];
     if (pngMeta) {
       const imgStyle = pngMeta.extraFilter ? ` style="filter:${pngMeta.extraFilter};"` : '';
-      return `<div class="av-png-frame ${tierCls}" style="--fc-s:${pngMeta.s};"><img src="${pngMeta.src}" alt="" draggable="false"${imgStyle}>${pngSparkOverlay(tierCls)}</div>`;
+      const mythicBg = pngMeta.mythic ? mythicWingsOverlay(pngMeta.mythic) : '';
+      return `<div class="av-png-frame ${tierCls}" style="--fc-s:${pngMeta.s};">${mythicBg}<img src="${pngMeta.src}" alt="" draggable="false"${imgStyle}>${pngSparkOverlay(tierCls)}</div>`;
     }
     const aura = auraRings(id);
     const wrap = inner => `<svg class="av-svg-overlay ${tierCls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${aura}${inner}</svg>`;
@@ -537,7 +635,7 @@
 
   window.FrameCatalog = {
     RARITY_META: RARITY_META,
-    RARITY_ORDER: ['common', 'rare', 'epic', 'legendary', 'special'],
+    RARITY_ORDER: ['common', 'rare', 'epic', 'legendary', 'special', 'mythic'],
     getFrameSvg: getFrameSvg,
     rarityBadgeHtml: rarityBadgeHtml
   };

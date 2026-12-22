@@ -27,6 +27,8 @@ const userSchema = new mongoose.Schema({
     unlockedFrames: [{ type: String }],
     equippedCardSkin: { type: String, default: 'classic_red' },
     unlockedCardSkins: [{ type: String }],
+    equippedTitle: { type: String, default: '' },
+    unlockedTitles: [{ type: String }],
     isBanned: { type: Boolean, default: false },
     bannedReason: { type: String, default: '' },
     bannedAt: { type: Date, default: null },
@@ -70,10 +72,12 @@ const RARITY_META = {
     rare: { key: 'rare', label: 'Hiếm', order: 2, color: '#1d4ed8' },
     epic: { key: 'epic', label: 'Sử Thi', order: 3, color: '#6d28d9' },
     legendary: { key: 'legendary', label: 'Huyền Thoại', order: 4, color: '#b45309' },
-    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c' }
+    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c' },
+    mythic: { key: 'mythic', label: 'Siêu Cấp', order: 6, color: '#fde047' }
 };
 
 const CardSkinCatalog = require('./public/card-skins-catalog');
+const TitleCatalog = require('./public/titles-catalog');
 const DEFAULT_FRAMES = [
     // BÌNH THƯỜNG (common)
     { id: 'none', name: 'Mặc Định', icon: '', rarity: 'common', minVip: 0, exclusive: false, colors: ['#94a3b8', '#64748b'] },
@@ -104,7 +108,12 @@ const DEFAULT_FRAMES = [
     { id: 'excl_crown', name: 'Hoàng Gia', icon: '♛', rarity: 'special', minVip: 99, exclusive: true, colors: ['#fbbf24', '#7c3aed'] },
     { id: 'excl_phoenix', name: 'Phượng Hoàng', icon: '🔥', rarity: 'special', minVip: 99, exclusive: true, colors: ['#fb923c', '#e11d48'] },
     { id: 'super_crimson_emperor', name: 'Vương Miện Huyết Ngọc', icon: '👑', rarity: 'special', minVip: 99, exclusive: true, colors: ['#ef4444', '#facc15'] },
-    { id: 'super_celestial_crown', name: 'Bạch Kim Hoàng Đế', icon: '✨', rarity: 'special', minVip: 99, exclusive: true, colors: ['#e0f2fe', '#facc15'] }
+    { id: 'super_celestial_crown', name: 'Bạch Kim Hoàng Đế', icon: '✨', rarity: 'special', minVip: 99, exclusive: true, colors: ['#e0f2fe', '#facc15'] },
+    // SIÊU CẤP VÔ ĐỊCH (mythic - Chỉ bán trong Shop, từ 1 Tỷ VND = 1.000.000 Token)
+    { id: 'shop_seraphim_wings', name: 'Thiên Sứ Thánh Dực', icon: '🪽', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 1000000, colors: ['#fef08a', '#f59e0b'] },
+    { id: 'shop_phoenix_inferno', name: 'Phượng Hoàng Niết Bàn', icon: '🔥', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 3000000, colors: ['#f97316', '#dc2626'] },
+    { id: 'shop_cosmic_emperor', name: 'Chí Tôn Ngân Hà', icon: '🌌', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 8000000, colors: ['#38bdf8', '#c084fc'] },
+    { id: 'shop_supreme_overlord', name: 'Đế Vương Vô Địch', icon: '👑', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 20000000, colors: ['#fde047', '#dc2626'] }
 ];
 
 function vipFromBalance(balance) {
@@ -218,6 +227,16 @@ function userOwnsCardSkin(user, skinId) {
     return false;
 }
 
+function userOwnsTitle(user, titleId) {
+    if (!titleId) return true;
+    const t = TitleCatalog.getTitle(titleId);
+    if (!t) return false;
+    const unlocked = Array.isArray(user.unlockedTitles) ? user.unlockedTitles : [];
+    if (unlocked.includes(titleId)) return true;
+    if (user.role === 'admin') return true;
+    return false;
+}
+
 function formatPublicUser(u) {
     return {
         username: u.username,
@@ -230,7 +249,9 @@ function formatPublicUser(u) {
         equippedFrame: u.equippedFrame || 'none',
         unlockedFrames: Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [],
         equippedCardSkin: u.equippedCardSkin || 'classic_red',
-        unlockedCardSkins: Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : []
+        unlockedCardSkins: Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [],
+        equippedTitle: u.equippedTitle || '',
+        unlockedTitles: Array.isArray(u.unlockedTitles) ? u.unlockedTitles : []
     };
 }
 
@@ -679,6 +700,8 @@ async function dbGetAllUsers() {
                 unlockedFrames: Array.isArray(d.unlockedFrames) ? d.unlockedFrames : [],
                 equippedCardSkin: d.equippedCardSkin || 'classic_red',
                 unlockedCardSkins: Array.isArray(d.unlockedCardSkins) ? d.unlockedCardSkins : [],
+                equippedTitle: d.equippedTitle || '',
+                unlockedTitles: Array.isArray(d.unlockedTitles) ? d.unlockedTitles : [],
                 isBanned: Boolean(d.isBanned),
                 bannedReason: d.bannedReason || '',
                 bannedAt: d.bannedAt,
@@ -703,6 +726,8 @@ async function dbGetAllUsers() {
         unlockedFrames: Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [],
         equippedCardSkin: u.equippedCardSkin || 'classic_red',
         unlockedCardSkins: Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [],
+        equippedTitle: u.equippedTitle || '',
+        unlockedTitles: Array.isArray(u.unlockedTitles) ? u.unlockedTitles : [],
         isBanned: Boolean(u.isBanned),
         bannedReason: u.bannedReason || '',
         bannedAt: u.bannedAt,
@@ -711,7 +736,7 @@ async function dbGetAllUsers() {
     }));
 }
 
-async function dbUpdateUserProfile(username, { avatar, equippedFrame, equippedCardSkin }) {
+async function dbUpdateUserProfile(username, { avatar, equippedFrame, equippedCardSkin, equippedTitle }) {
     const cleanUser = String(username || '').trim().toLowerCase();
     const user = await dbFindUser(cleanUser);
     if (!user) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
@@ -744,6 +769,14 @@ async function dbUpdateUserProfile(username, { avatar, equippedFrame, equippedCa
             return { ok: false, msg: 'Bạn chưa mở khóa skin bộ bài này!' };
         }
         updateObj.equippedCardSkin = sid;
+    }
+
+    if (typeof equippedTitle === 'string') {
+        const tid = equippedTitle.trim();
+        if (tid && !userOwnsTitle(user, tid)) {
+            return { ok: false, msg: 'Bạn chưa sở hữu danh hiệu này!' };
+        }
+        updateObj.equippedTitle = tid;
     }
 
     if (isMongoConnected) {
@@ -964,7 +997,8 @@ async function dbGetLeaderboard(limit = 20) {
         balanceVND: (Math.max(0, u.balance || 0) * 1000).toLocaleString('vi-VN') + ' đ',
         vipLevel: computeEffectiveVip(u),
         avatar: u.avatar || '',
-        equippedFrame: u.equippedFrame || 'none'
+        equippedFrame: u.equippedFrame || 'none',
+        equippedTitle: u.equippedTitle || ''
     }));
 }
 
@@ -1532,11 +1566,114 @@ app.get('/api/portal/public', async (req, res) => {
             tournaments,
             frames: getAllFrames(),
             cardSkins: CardSkinCatalog.SKINS,
+            titles: TitleCatalog.TITLES,
             rarityMeta: RARITY_META,
             vipThresholds: VIP_THRESHOLDS
         });
     } catch (err) {
         res.status(500).json({ ok: false, msg: err.message });
+    }
+});
+
+// -------------------------------------------------------------
+// 4.3. API CỬA HÀNG SIÊU CẤP (SHOP KHUNG CÁNH, SKIN BÀI & DANH HIỆU >= 1 TỶ VND)
+// -------------------------------------------------------------
+function getShopCatalog() {
+    const frames = DEFAULT_FRAMES.filter(f => f.shopOnly && Number(f.price) >= 1000000).map(f => ({
+        id: f.id, type: 'frame', name: f.name, icon: f.icon, rarity: f.rarity, price: f.price, colors: f.colors
+    }));
+    const cardSkins = CardSkinCatalog.SKINS.filter(s => s.shopOnly && Number(s.price) >= 1000000).map(s => ({
+        id: s.id, type: 'skin', name: s.name, rarity: s.rarity, price: s.price, animMode: s.animMode
+    }));
+    const titles = TitleCatalog.TITLES.filter(t => t.shopOnly && Number(t.price) >= 1000000).map(t => ({
+        id: t.id, type: 'title', name: t.name, icon: t.icon, rarity: t.rarity, price: t.price, cls: t.cls
+    }));
+    return { frames, cardSkins, titles };
+}
+
+app.get('/api/shop/catalog', (req, res) => {
+    res.json({ ok: true, ...getShopCatalog() });
+});
+
+app.post('/api/shop/buy', express.json(), async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        if (!session) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để mua vật phẩm!' });
+        const { type, itemId } = req.body || {};
+        const cleanType = String(type || '').trim();
+        const cleanId = String(itemId || '').trim();
+        const catalog = getShopCatalog();
+        let item = null;
+        let unlockField = '';
+        let equipField = '';
+        if (cleanType === 'frame') {
+            item = catalog.frames.find(x => x.id === cleanId);
+            unlockField = 'unlockedFrames';
+            equipField = 'equippedFrame';
+        } else if (cleanType === 'skin') {
+            item = catalog.cardSkins.find(x => x.id === cleanId);
+            unlockField = 'unlockedCardSkins';
+            equipField = 'equippedCardSkin';
+        } else if (cleanType === 'title') {
+            item = catalog.titles.find(x => x.id === cleanId);
+            unlockField = 'unlockedTitles';
+            equipField = 'equippedTitle';
+        }
+        if (!item) return res.status(404).json({ ok: false, msg: 'Vật phẩm không tồn tại trong Cửa Hàng!' });
+
+        const username = session.username;
+        const user = await dbFindUser(username);
+        if (!user) return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+
+        const alreadyUnlocked = Array.isArray(user[unlockField]) && user[unlockField].includes(cleanId);
+        if (alreadyUnlocked) {
+            return res.status(400).json({ ok: false, alreadyOwned: true, msg: 'Bạn đã sở hữu vật phẩm này rồi!' });
+        }
+
+        const curBal = await dbGetUserBalance(username);
+        const price = Number(item.price) || 0;
+        if (curBal < price) {
+            const needMore = Number((price - curBal).toFixed(2)).toLocaleString('vi-VN');
+            return res.status(400).json({
+                ok: false,
+                msg: `Số dư không đủ! Cần ${price.toLocaleString('vi-VN')} (thiếu ${needMore}).`
+            });
+        }
+
+        const newBal = Number((curBal - price).toFixed(2));
+        await dbSetUserBalance(username, newBal);
+
+        if (isMongoConnected) {
+            try {
+                await User.findOneAndUpdate(
+                    { username },
+                    { $addToSet: { [unlockField]: cleanId }, $set: { [equipField]: cleanId } }
+                );
+            } catch (e) {
+                console.error('[MongoDB ShopBuy Error]', e.message);
+            }
+        }
+
+        const data = loadLocalData();
+        const target = (username === 'admin' && data.admin) ? data.admin : (data.users && data.users[username]);
+        if (target) {
+            const cur = new Set(Array.isArray(target[unlockField]) ? target[unlockField] : []);
+            cur.add(cleanId);
+            target[unlockField] = Array.from(cur);
+            target[equipField] = cleanId;
+            saveLocalData(data);
+        }
+
+        const updated = await dbFindUser(username);
+        console.log(`[Shop] ✅ [${username}] mua ${cleanType}:${cleanId} giá ${price} => Số dư mới: ${newBal}`);
+        res.json({
+            ok: true,
+            msg: `🎉 Mua thành công [${item.name}]! Đã tự động trang bị vào hồ sơ của bạn.`,
+            user: formatPublicUser(updated)
+        });
+    } catch (err) {
+        console.error('[ShopBuy Error]', err.message);
+        res.status(500).json({ ok: false, msg: 'Lỗi giao dịch Cửa Hàng: ' + err.message });
     }
 });
 
