@@ -1768,27 +1768,75 @@
       box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
     }
 
-    /* 2. Dark-Gold Marquee Bar */
+    /* 2. Luxury Dark-Gold Server Marquee Bar */
+    @keyframes noticePulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      50% { transform: scale(1.18); opacity: 0.85; box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+    }
+    @keyframes noticeSheen {
+      0% { transform: translateX(-140%) skewX(-20deg); }
+      100% { transform: translateX(340%) skewX(-20deg); }
+    }
     .marquee-bar {
-      background: #141827 !important;
-      border-bottom: 1px solid rgba(251, 191, 36, 0.18) !important;
-      padding: 6px 10px !important;
+      position: relative;
+      background: linear-gradient(90deg, #1d1712 0%, #161b2c 35%, #191627 70%, #1d1712 100%) !important;
+      border-top: 1px solid rgba(251, 191, 36, 0.28) !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.34) !important;
+      padding: 6px 9px !important;
+      gap: 7px !important;
+      overflow: hidden;
+      box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.12), 0 3px 12px rgba(0, 0, 0, 0.35);
+    }
+    .marquee-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      width: 35%;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.09), transparent);
+      animation: noticeSheen 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .marquee-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+      color: #fffbeb;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.45);
+      flex-shrink: 0;
+      white-space: nowrap;
+      z-index: 1;
+    }
+    .marquee-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #fef08a;
+      animation: noticePulseDot 1.6s ease-in-out infinite;
     }
     .marquee-icon {
       color: #fbbf24 !important;
-      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
     }
     .marquee-track {
-      color: #e2e8f0 !important;
-      font-weight: 600 !important;
+      color: #fef3c7 !important;
+      font-weight: 700 !important;
+      font-size: 12px !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
     .marquee-inbox-btn {
       position: relative;
       width: 26px;
       height: 26px;
       border-radius: 8px;
-      border: 1px solid rgba(251, 191, 36, 0.35);
-      background: linear-gradient(135deg, #272017, #1a1f33);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      background: linear-gradient(135deg, #2b2116, #1a1f33);
       color: #fbbf24;
       display: inline-flex;
       align-items: center;
@@ -1796,6 +1844,8 @@
       font-size: 13px;
       cursor: pointer;
       flex-shrink: 0;
+      z-index: 1;
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.22);
     }
     .marquee-inbox-dot {
       position: absolute;
@@ -1806,6 +1856,58 @@
       border-radius: 50%;
       background: #ef4444;
       border: 1.5px solid #141827;
+    }
+    /* VIP Server-Wide Popup Announcement Modal */
+    #serverNoticeModal .modal-box {
+      border: 1.5px solid rgba(251, 191, 36, 0.65) !important;
+      box-shadow: 0 0 38px rgba(245, 158, 11, 0.3), 0 24px 60px rgba(0, 0, 0, 0.9) !important;
+      overflow: hidden;
+    }
+    #serverNoticeModal .srv-notice-hero {
+      position: relative;
+      background: radial-gradient(circle at 50% 0%, rgba(251, 191, 36, 0.35), transparent 68%),
+                  linear-gradient(135deg, #7f1d1d 0%, #b45309 55%, #1e1b2e 100%);
+      padding: 16px 14px 14px;
+      text-align: center;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    #serverNoticeModal .srv-notice-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(254, 240, 138, 0.55);
+      color: #fde68a;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    #serverNoticeModal #srvNoticeTitle {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 55%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.75));
+      margin: 0;
+    }
+    #serverNoticeModal .srv-notice-card {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-left: 3.5px solid #fbbf24;
+      border-radius: 12px;
+      padding: 14px 14px;
+      margin-bottom: 16px;
+      text-align: left;
+      color: #f8fafc !important;
+      font-size: 13.5px;
+      line-height: 1.65;
+      white-space: pre-line;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     /* 3. Auth & Quick Actions Bar — 1 sleek horizontal row (pro decor preserved) */
@@ -2482,12 +2584,12 @@
       </div>
     </section>
 
-    <!-- 2. Announcement Marquee -->
+    <!-- 2. Luxury Server Announcement Marquee -->
     <div class="marquee-bar">
-      <span class="marquee-icon">🔊</span>
+      <span class="marquee-live-pill"><span class="marquee-live-dot"></span>THÔNG BÁO</span>
       <div class="marquee-viewport">
         <div class="marquee-track">
-          🏆 Chào mừng đến với TAMBU999 — 42 Siêu Phẩm Vòng Quay, Bắn Cá, Tiến Lên Miền Nam &amp; Xì Dách Phòng đồng bộ 100% ví • Nhập Giftcode nhận thêm tới +10% theo hạng VIP • Điểm danh Hoàn Trả nhận quà mỗi ngày • Mời bạn bè nhận ngay +50.000 đ!
+          🏆 Chào mừng đến với TAMBU999 — 42 Siêu Phẩm Vòng Quay, Bắn Cá, Tiến Lên Miền Nam &amp; Xì Dách Phòng đồng bộ 100% ví • Nhập Giftcode nhận thêm tới +10% theo hạng VIP • Điểm danh Hoàn Trả nhận quà mỗi ngày • Mời bạn bè nhận ngay +50!
         </div>
       </div>
       <button type="button" class="marquee-inbox-btn" onclick="openPromoModal()" title="Thông báo & Sự kiện">
@@ -2519,7 +2621,7 @@
           </div>
           <div class="logged-bal-line">
             <span class="coin-star-badge">★</span>
-            <span class="logged-bal-val" id="displayUserBalance" title="1 TK = 1.000 VND">0 TK</span>
+            <span class="logged-bal-val" id="displayUserBalance" title="1 = 1.000 VND">0</span>
             <button class="btn-refresh-bal" onclick="manualRefreshBalance()" title="Làm mới số dư">🔄</button>
             <button class="lobby-sound-btn" id="lobbySoundBtn" type="button" onclick="toggleLobbySound()" title="Bật/tắt âm thanh nhận tiền">🔊</button>
           </div>
@@ -3149,7 +3251,7 @@
               <strong id="profUsername" style="color:#0f172a; font-size:15px;">-</strong>
               <span class="vip-badge" id="profVipBadge">VIP 0</span>
             </div>
-            <div style="font-size:13.5px; font-weight:800; color:#fbbf24; margin-top:2px;" id="profBalance">0 TK</div>
+            <div style="font-size:13.5px; font-weight:800; color:#fbbf24; margin-top:2px;" id="profBalance">0</div>
             <div style="font-size:11px; color:#b45309; font-weight:700; margin-top:3px;" id="profVipBonus">Nhập Giftcode: +0% thưởng thêm</div>
             <div class="vip-progress-track"><div class="vip-progress-fill" id="profVipBar" style="width:0%"></div></div>
             <div style="font-size:10px; color:#64748b; margin-top:2px;" id="profVipNext">Tiến trình VIP tiếp theo</div>
@@ -3291,7 +3393,7 @@
       </div>
       <div class="lb-footer">
         <div>
-          <div style="font-size:10px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Vị Trí Của Bạn <span style="font-weight:600;text-transform:none;opacity:0.85;">(1 TK = 1.000đ)</span></div>
+          <div style="font-size:10px; color:#94a3b8; font-weight:700; text-transform:uppercase;">Vị Trí Của Bạn <span style="font-weight:600;text-transform:none;opacity:0.85;">(1 = 1.000đ)</span></div>
           <div id="lbMyRankDisplay" style="font-weight:800; color:#fbbf24;">Chưa đăng nhập</div>
         </div>
         <button onclick="loadLeaderboardData()" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d6ef2; padding:6px 12px; border-radius:8px; font-weight:700; cursor:pointer; font-size:12px;">🔄 Làm mới</button>
@@ -3387,13 +3489,14 @@
   <!-- MODAL THÔNG BÁO TOÀN SERVER -->
   <div class="modal-overlay" id="serverNoticeModal" onclick="if(event.target === this) dismissServerNotice()">
     <div class="modal-box">
-      <div class="modal-top-header" style="background:linear-gradient(135deg,#dc2626,#b45309);">
+      <div class="srv-notice-hero">
+        <button class="modal-x-btn" onclick="dismissServerNotice()" style="position:absolute;top:10px;right:10px;">✕</button>
+        <div class="srv-notice-badge">👑 THÔNG BÁO TOÀN SERVER • TAMBU999</div>
         <h3 id="srvNoticeTitle">📢 THÔNG BÁO SERVER</h3>
-        <button class="modal-x-btn" onclick="dismissServerNotice()">✕</button>
       </div>
       <div class="modal-body" style="text-align:center;">
-        <div id="srvNoticeContent" style="font-size:13.5px; line-height:1.6; color:#1e293b; margin-bottom:16px; white-space:pre-line;"></div>
-        <button class="btn-primary-full" onclick="dismissServerNotice()">Đã Hiểu</button>
+        <div id="srvNoticeContent" class="srv-notice-card"></div>
+        <button class="btn-primary-full" onclick="dismissServerNotice()">✨ Đã Hiểu &amp; Vào Sảnh</button>
       </div>
     </div>
   </div>
@@ -3646,13 +3749,13 @@
 
     function formatToken(num) {
       const v = Math.max(0, Number(num) || 0);
-      return v.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + ' TK';
+      return v.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
     }
 
     function setProfBalanceEl(val) {
       const el = document.getElementById('profBalance');
       if (el) {
-        el.innerHTML = `${formatToken(val)} <span style="font-size:10px;color:#94a3b8;font-weight:600;">(1 TK = 1.000đ)</span>`;
+        el.innerHTML = `${formatToken(val)} <span style="font-size:10px;color:#94a3b8;font-weight:600;">(1 = 1.000đ)</span>`;
       }
     }
 
@@ -4635,7 +4738,7 @@
           return `<div class="av-wrap ${sizeCls} ${fid.startsWith('custom_') ? '' : 'frame-' + fid}" ${customStyle}><div class="av-inner">${av}</div><span class="av-frame-icon">${meta.icon || ''}</span></div>`;
         }
 
-        const fmtBal = (u) => (u && u.balance != null) ? formatToken(u.balance) : (u ? u.balanceVND : '0 TK');
+        const fmtBal = (u) => (u && u.balance != null) ? formatToken(u.balance) : (u ? u.balanceVND : '0');
         let podiumHtml = '';
         if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div><span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${fmtBal(top2)}</div></div>`;
         if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div><span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${fmtBal(top1)}</div></div>`;
