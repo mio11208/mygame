@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="/frames-catalog.js?v=anim3"></script>
+  <script src="/frames-catalog.js?v=anim4"></script>
   <script src="/card-skins-catalog.js?v=anim2"></script>
   <style>
     :root {
@@ -1371,6 +1371,206 @@
       font-weight: 800;
     }
     .frame-lock-tag.excl { background: #fef3c7; color: #b45309; }
+    /* Mobile-App Tabbed Profile & Unified Wardrobe */
+    #profileModal .modal-box {
+      max-height: 90vh;
+      overflow-y: auto;
+      padding-bottom: 14px;
+    }
+    .prof-app-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background: #eef2f7;
+      padding: 4px;
+      border-radius: 13px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+    .prof-app-tab {
+      border: none;
+      background: transparent;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.16s ease;
+    }
+    .prof-app-tab.active {
+      background: #fff;
+      color: #1d6ef2;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
+    }
+    .prof-menu-list {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .prof-menu-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 13px;
+      background: #fff;
+      border: none;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s;
+    }
+    .prof-menu-item:last-child { border-bottom: none; }
+    .prof-menu-item:active { background: #f8fafc; }
+    .prof-menu-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .prof-menu-ico {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .prof-menu-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .prof-menu-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: #1d6ef2;
+      background: #dbeafe;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .prof-menu-chev {
+      font-size: 16px;
+      color: #94a3b8;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .prof-menu-item.admin-row {
+      background: #0f172a;
+      color: #fbbf24;
+    }
+    .prof-menu-item.admin-row .prof-menu-ico { background: rgba(251, 191, 36, 0.16); }
+    .prof-menu-item.admin-row .prof-menu-chev { color: #fbbf24; }
+    .wardrobe-subtabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .wardrobe-subtab {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+      border-radius: 11px;
+      padding: 8px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .wardrobe-subtab.active {
+      background: linear-gradient(135deg, #1d6ef2, #2563eb);
+      color: #fff;
+      border-color: #1d6ef2;
+      box-shadow: 0 3px 10px rgba(29, 110, 242, 0.25);
+    }
+    .wardrobe-count-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .wardrobe-subtab.active .wardrobe-count-pill {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+    #profileModal .frame-wardrobe {
+      max-height: 46vh;
+      padding: 6px 2px 10px;
+    }
+    #profileModal .frame-tile {
+      padding: 10px 4px 7px;
+      overflow: visible;
+    }
+    .prof-vip-note {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 9px 11px;
+      border-radius: 11px;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .prof-vip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .prof-vip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      font-size: 11.5px;
+    }
+    .prof-vip-row.unlocked { background: #f8fafc; border-color: #bfdbfe; }
+    .prof-vip-row.current { background: #ecfdf5; border-color: #10b981; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.14); }
+    .prof-vip-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .prof-vip-row.unlocked .prof-vip-tag { background: #dbeafe; color: #1d4ed8; }
+    .prof-vip-row.current .prof-vip-tag { background: #10b981; color: #fff; }
     .promo-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -2050,8 +2250,9 @@
         <button class="modal-x-btn" onclick="closeModal('profileModal')">✕</button>
       </div>
       <div class="modal-body">
-        <div style="display:flex; align-items:center; gap:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:14px; padding:12px; margin-bottom:12px;">
-          <div class="av-wrap av-lg frame-none" id="profAvatarWrap">
+        <!-- Hero Card luôn hiển thị -->
+        <div style="display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #dbeafe; border-radius:14px; padding:14px 12px; margin-bottom:12px;">
+          <div class="av-wrap av-lg frame-none" id="profAvatarWrap" style="margin:2px;">
             <div class="av-inner" id="profAvatarInner">U</div>
             <span class="av-frame-icon" id="profFrameIcon"></span>
           </div>
@@ -2060,68 +2261,106 @@
               <strong id="profUsername" style="color:#0f172a; font-size:15px;">-</strong>
               <span class="vip-badge" id="profVipBadge">VIP 0</span>
             </div>
-            <div style="font-size:13px; font-weight:800; color:#059669; margin-top:2px;" id="profBalance">0 đ</div>
+            <div style="font-size:13.5px; font-weight:800; color:#059669; margin-top:2px;" id="profBalance">0 đ</div>
             <div style="font-size:11px; color:#b45309; font-weight:700; margin-top:3px;" id="profVipBonus">Nhập Giftcode: +0% thưởng thêm</div>
             <div class="vip-progress-track"><div class="vip-progress-fill" id="profVipBar" style="width:0%"></div></div>
             <div style="font-size:10px; color:#64748b; margin-top:2px;" id="profVipNext">Tiến trình VIP tiếp theo</div>
           </div>
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
-          <div class="profile-field">
-            <span style="color:#64748b;">Vai trò:</span>
-            <span id="profRole" style="color:#1d6ef2; font-weight:800;">Thành Viên</span>
+        <!-- Thanh 3 tab kiểu App Điện Thoại -->
+        <div class="prof-app-tabs" role="tablist">
+          <button type="button" class="prof-app-tab active" id="ptabBtnInfo" onclick="switchProfileTab('info')">👤 Hồ Sơ</button>
+          <button type="button" class="prof-app-tab" id="ptabBtnWardrobe" onclick="switchProfileTab('wardrobe')">🎒 Kho Đồ</button>
+          <button type="button" class="prof-app-tab" id="ptabBtnVip" onclick="switchProfileTab('vip')">👑 VIP</button>
+        </div>
+
+        <!-- TAB 1: HỒ SƠ -->
+        <div id="ptabPanelInfo">
+          <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;">
+            <div class="profile-field">
+              <span style="color:#64748b;">Vai trò:</span>
+              <span id="profRole" style="color:#1d6ef2; font-weight:800;">Thành Viên</span>
+            </div>
+            <div class="profile-field">
+              <span style="color:#64748b;">Đã mời bạn bè:</span>
+              <strong id="profRefStats" style="color:#d97706;">0 người (0 đ)</strong>
+            </div>
           </div>
-          <div class="profile-field">
-            <span style="color:#64748b;">Đã mời bạn bè:</span>
-            <strong id="profRefStats" style="color:#d97706;">0 người (0 đ)</strong>
+
+          <!-- Đổi Ảnh Đại Diện -->
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <strong style="font-size:12.5px; color:#1e293b;">🖼️ Ảnh Đại Diện</strong>
+              <label style="background:#1d6ef2; color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer;">
+                Tải ảnh lên
+                <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
+              </label>
+            </div>
+            <div class="preset-av-grid" id="presetAvatarGrid"></div>
+          </div>
+
+          <!-- Menu danh sách kiểu app -->
+          <div class="prof-menu-list">
+            <button type="button" class="prof-menu-item" onclick="switchProfileTab('wardrobe')">
+              <span class="prof-menu-left"><span class="prof-menu-ico">🎒</span><span>Kho Đồ (Khung &amp; Skin Bài)</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-badge" id="profWardrobeBadge">0/0</span><span class="prof-menu-chev">›</span></span>
+            </button>
+            <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openGiftcodeModal();">
+              <span class="prof-menu-left"><span class="prof-menu-ico">🎁</span><span>Nhập Mã Giftcode</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-chev">›</span></span>
+            </button>
+            <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openCheckinModal();">
+              <span class="prof-menu-left"><span class="prof-menu-ico">💰</span><span>Điểm Danh Hoàn Trả Hôm Nay</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-chev">›</span></span>
+            </button>
+            <a href="/admin" id="profAdminBtn" class="prof-menu-item admin-row" style="display:none;">
+              <span class="prof-menu-left"><span class="prof-menu-ico">⚙️</span><span>Trang Quản Trị (Admin)</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-chev">›</span></span>
+            </a>
+          </div>
+
+          <button onclick="handleLogout()" style="width:100%; background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:11px; border-radius:11px; font-weight:800; cursor:pointer; font-size:13px;">Đăng Xuất</button>
+        </div>
+
+        <!-- TAB 2: KHO ĐỒ HỢP NHẤT (KHUNG AVATAR & SKIN BỘ BÀI) -->
+        <div id="ptabPanelWardrobe" style="display:none;">
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px;">
+            <div class="wardrobe-subtabs">
+              <button type="button" class="wardrobe-subtab active" id="wsubBtnFrames" onclick="switchWardrobeSub('frames')">
+                <span>✨ Khung Avatar</span>
+                <span class="wardrobe-count-pill" id="wCountFrames">0/0</span>
+              </button>
+              <button type="button" class="wardrobe-subtab" id="wsubBtnSkins" onclick="switchWardrobeSub('skins')">
+                <span>🃏 Skin Bộ Bài</span>
+                <span class="wardrobe-count-pill" id="wCountSkins">0/0</span>
+              </button>
+            </div>
+
+            <div class="rarity-filter-bar" id="wardrobeRarityBar">
+              <button type="button" class="rarity-pill active" data-r="all" onclick="setWardrobeRarity('all', this)">Tất Cả</button>
+              <button type="button" class="rarity-pill" data-r="common" onclick="setWardrobeRarity('common', this)">Bình Thường</button>
+              <button type="button" class="rarity-pill" data-r="rare" onclick="setWardrobeRarity('rare', this)">Hiếm</button>
+              <button type="button" class="rarity-pill" data-r="epic" onclick="setWardrobeRarity('epic', this)">Sử Thi</button>
+              <button type="button" class="rarity-pill" data-r="legendary" onclick="setWardrobeRarity('legendary', this)">Huyền Thoại</button>
+              <button type="button" class="rarity-pill" data-r="special" onclick="setWardrobeRarity('special', this)">Đặc Biệt</button>
+            </div>
+
+            <div id="wardrobeFramesPane">
+              <div class="frame-wardrobe" id="frameWardrobe"></div>
+            </div>
+            <div id="wardrobeSkinsPane" style="display:none;">
+              <div class="frame-wardrobe" id="cardSkinWardrobe"></div>
+            </div>
           </div>
         </div>
 
-        <!-- Đổi Ảnh Đại Diện -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <strong style="font-size:12.5px; color:#1e293b;">🖼️ Ảnh Đại Diện</strong>
-            <label style="background:#1d6ef2; color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer;">
-              Tải ảnh lên
-              <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="handleAvatarFileChange(event)">
-            </label>
+        <!-- TAB 3: ĐẶC QUYỀN VIP -->
+        <div id="ptabPanelVip" style="display:none;">
+          <div class="prof-vip-note">
+            👑 Hạng VIP được giữ <strong>vĩnh viễn</strong> theo mốc cao nhất đã đạt, <strong>không bị tụt</strong> khi số dư giảm. Mỗi cấp VIP cộng thêm <strong>+1%</strong> tiền thưởng khi nhập Giftcode (tối đa +10%).
           </div>
-          <div class="preset-av-grid" id="presetAvatarGrid"></div>
-        </div>
-
-        <!-- Tủ Khung Avatar -->
-        <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
-          <strong style="font-size:12.5px; color:#1e293b;">✨ Khung Đại Diện (Phân loại độ hiếm)</strong>
-          <div class="rarity-filter-bar" id="lobbyRarityBar">
-            <button type="button" class="rarity-pill active" data-r="all" onclick="setLobbyFrameRarity('all', this)">Tất Cả</button>
-            <button type="button" class="rarity-pill" data-r="common" onclick="setLobbyFrameRarity('common', this)">Bình Thường</button>
-            <button type="button" class="rarity-pill" data-r="rare" onclick="setLobbyFrameRarity('rare', this)">Hiếm</button>
-            <button type="button" class="rarity-pill" data-r="epic" onclick="setLobbyFrameRarity('epic', this)">Sử Thi</button>
-            <button type="button" class="rarity-pill" data-r="legendary" onclick="setLobbyFrameRarity('legendary', this)">Huyền Thoại</button>
-            <button type="button" class="rarity-pill" data-r="special" onclick="setLobbyFrameRarity('special', this)">Đặc Biệt</button>
-          </div>
-          <div class="frame-wardrobe" id="frameWardrobe"></div>
-        </div>
-
-        <div class="prof-section" style="margin-top:10px;">
-          <div class="prof-section-title" style="font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:6px;">🃏 Skin Bộ Bài Đặc Quyền (Tiến Lên & Xì Dách)</div>
-          <div class="rarity-filter-bar" id="lobbySkinRarityBar">
-            <button type="button" class="rarity-pill active" data-r="all" onclick="setLobbySkinRarity('all', this)">Tất Cả</button>
-            <button type="button" class="rarity-pill" data-r="common" onclick="setLobbySkinRarity('common', this)">Bình Thường</button>
-            <button type="button" class="rarity-pill" data-r="rare" onclick="setLobbySkinRarity('rare', this)">Hiếm</button>
-            <button type="button" class="rarity-pill" data-r="epic" onclick="setLobbySkinRarity('epic', this)">Sử Thi</button>
-            <button type="button" class="rarity-pill" data-r="legendary" onclick="setLobbySkinRarity('legendary', this)">Huyền Thoại</button>
-            <button type="button" class="rarity-pill" data-r="special" onclick="setLobbySkinRarity('special', this)">Đặc Biệt</button>
-          </div>
-          <div class="frame-wardrobe" id="cardSkinWardrobe"></div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:8px;">
-          <button class="btn-gold-full" onclick="closeModal('profileModal'); openGiftcodeModal();">🎁 Nhập Mã Giftcode</button>
-          <button class="btn-primary-full" onclick="closeModal('profileModal'); openCheckinModal();">💰 Điểm Danh Hoàn Trả Hôm Nay</button>
-          <a href="/admin" id="profAdminBtn" style="display:none; text-align:center; background:#0f172a; color:#fbbf24; padding:11px; border-radius:10px; font-weight:800; text-decoration:none; font-size:13px;">⚙️ Trang Quản Trị (Admin)</a>
-          <button onclick="handleLogout()" style="background:#fef2f2; border:1px solid #fecaca; color:#dc2626; padding:10px; border-radius:10px; font-weight:700; cursor:pointer; font-size:13px;">Đăng Xuất</button>
+          <div class="prof-vip-list" id="profVipLevelsList"></div>
         </div>
       </div>
     </div>
@@ -2835,18 +3074,77 @@
         ).join('');
       }
 
+      window._profileTab = window._profileTab || 'info';
+      window._wardrobeSub = window._wardrobeSub || 'frames';
+      window._wardrobeRarity = window._wardrobeRarity || 'all';
+
+      window.switchProfileTab = function (tab) {
+        const t = (tab === 'wardrobe' || tab === 'vip') ? tab : 'info';
+        window._profileTab = t;
+        const map = {
+          info: ['ptabBtnInfo', 'ptabPanelInfo'],
+          wardrobe: ['ptabBtnWardrobe', 'ptabPanelWardrobe'],
+          vip: ['ptabBtnVip', 'ptabPanelVip']
+        };
+        Object.entries(map).forEach(([k, [btnId, panelId]]) => {
+          const btn = document.getElementById(btnId);
+          const panel = document.getElementById(panelId);
+          if (btn) btn.classList.toggle('active', k === t);
+          if (panel) panel.style.display = k === t ? 'block' : 'none';
+        });
+      };
+
+      window.switchWardrobeSub = function (sub) {
+        const s = sub === 'skins' ? 'skins' : 'frames';
+        window._wardrobeSub = s;
+        const bf = document.getElementById('wsubBtnFrames');
+        const bs = document.getElementById('wsubBtnSkins');
+        const pf = document.getElementById('wardrobeFramesPane');
+        const ps = document.getElementById('wardrobeSkinsPane');
+        if (bf) bf.classList.toggle('active', s === 'frames');
+        if (bs) bs.classList.toggle('active', s === 'skins');
+        if (pf) pf.style.display = s === 'frames' ? 'block' : 'none';
+        if (ps) ps.style.display = s === 'skins' ? 'block' : 'none';
+      };
+
+      window.setWardrobeRarity = function (rarity, btn) {
+        window._wardrobeRarity = rarity || 'all';
+        document.querySelectorAll('#wardrobeRarityBar .rarity-pill').forEach(b => {
+          b.classList.toggle('active', b.getAttribute('data-r') === window._wardrobeRarity);
+        });
+        if (btn) btn.classList.add('active');
+        renderProfileCustomization();
+      };
+      window.setLobbyFrameRarity = window.setWardrobeRarity;
+      window.setLobbySkinRarity = window.setWardrobeRarity;
+
+      const allFrames = portalState.frames || [];
+      const unlockedFrames = Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [];
+      const unlockedFrameCount = allFrames.filter(f => f.id === 'none' || u.role === 'admin' || unlockedFrames.includes(f.id) || (!f.exclusive && vip >= (f.minVip || 0))).length;
+
+      const allSkins = (window.CardSkinCatalog && portalState.cardSkins && portalState.cardSkins.length)
+        ? portalState.cardSkins
+        : (window.CardSkinCatalog ? window.CardSkinCatalog.SKINS : []);
+      const unlockedSkins = Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [];
+      const unlockedSkinCount = allSkins.filter(s => s.id === 'classic_red' || u.role === 'admin' || unlockedSkins.includes(s.id) || (!s.exclusive && vip >= (s.minVip || 0))).length;
+
+      const cfEl = document.getElementById('wCountFrames');
+      const csEl = document.getElementById('wCountSkins');
+      const wbEl = document.getElementById('profWardrobeBadge');
+      if (cfEl) cfEl.textContent = `${unlockedFrameCount}/${allFrames.length}`;
+      if (csEl) csEl.textContent = `${unlockedSkinCount}/${allSkins.length}`;
+      if (wbEl) wbEl.textContent = `${unlockedFrameCount}/${allFrames.length} khung · ${unlockedSkinCount}/${allSkins.length} skin`;
+
+      const activeRarity = window._wardrobeRarity || 'all';
+      document.querySelectorAll('#wardrobeRarityBar .rarity-pill').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-r') === activeRarity);
+      });
+
+      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
+
       const wardEl = document.getElementById('frameWardrobe');
       if (wardEl) {
-        const activeRarity = window._lobbyFrameRarity || 'all';
-        window.setLobbyFrameRarity = function (rarity, btn) {
-          window._lobbyFrameRarity = rarity;
-          document.querySelectorAll('#lobbyRarityBar .rarity-pill').forEach(b => b.classList.remove('active'));
-          if (btn) btn.classList.add('active');
-          renderProfileCustomization();
-        };
-        const unlocked = Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [];
-        const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
-        const filteredFrames = (portalState.frames || [])
+        const filteredFrames = allFrames
           .filter(f => activeRarity === 'all' || (f.rarity || 'common') === activeRarity)
           .slice()
           .sort((a, b) => (orderMap[a.rarity || 'common'] - orderMap[b.rarity || 'common']) || ((a.minVip || 0) - (b.minVip || 0)));
@@ -2854,7 +3152,7 @@
         wardEl.innerHTML = filteredFrames.map(f => {
           const rKey = f.rarity || 'common';
           const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
-          const isUnlocked = f.id === 'none' || u.role === 'admin' || unlocked.includes(f.id) || (!f.exclusive && vip >= (f.minVip || 0));
+          const isUnlocked = f.id === 'none' || u.role === 'admin' || unlockedFrames.includes(f.id) || (!f.exclusive && vip >= (f.minVip || 0));
           const isEquipped = (u.equippedFrame || 'none') === f.id;
           const svg = (window.FrameCatalog && f.id !== 'none') ? window.FrameCatalog.getFrameSvg(f.id, f) : '';
           const ringHtml = svg
@@ -2879,17 +3177,8 @@
       const skinWardEl = document.getElementById('cardSkinWardrobe');
       if (skinWardEl && window.CardSkinCatalog) {
         window.CardSkinCatalog.injectCardSkinStyles();
-        const activeSR = window._lobbySkinRarity || 'all';
-        window.setLobbySkinRarity = function (rarity, btn) {
-          window._lobbySkinRarity = rarity;
-          document.querySelectorAll('#lobbySkinRarityBar .rarity-pill').forEach(b => b.classList.remove('active'));
-          if (btn) btn.classList.add('active');
-          renderProfileCustomization();
-        };
-        const unlockedSkins = Array.isArray(u.unlockedCardSkins) ? u.unlockedCardSkins : [];
-        const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
-        const skinList = (portalState.cardSkins && portalState.cardSkins.length ? portalState.cardSkins : window.CardSkinCatalog.SKINS)
-          .filter(s => activeSR === 'all' || (s.rarity || 'common') === activeSR)
+        const skinList = allSkins
+          .filter(s => activeRarity === 'all' || (s.rarity || 'common') === activeRarity)
           .slice()
           .sort((a, b) => (orderMap[a.rarity || 'common'] - orderMap[b.rarity || 'common']) || ((a.minVip || 0) - (b.minVip || 0)));
 
@@ -2912,6 +3201,32 @@
             </div>`;
         }).join('');
       }
+
+      const vipListEl = document.getElementById('profVipLevelsList');
+      if (vipListEl) {
+        const rows = [];
+        for (let lv = 1; lv <= 10; lv++) {
+          const goal = th[lv] || 0;
+          const isCurrent = vip === lv;
+          const isReached = vip > lv;
+          const cls = isCurrent ? 'current' : (isReached ? 'unlocked' : '');
+          const pill = isCurrent ? 'Đang đạt' : (isReached ? 'Đã mở' : 'Chưa đạt');
+          rows.push(`
+            <div class="prof-vip-row ${cls}">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="vip-badge" style="min-width:52px;text-align:center;">VIP ${lv}</span>
+                <div>
+                  <div style="font-weight:800;color:#0f172a;">Giftcode +${lv}% thưởng</div>
+                  <div style="font-size:10px;color:#64748b;">Mốc số dư: ${goal ? formatVND(goal) : 'Theo hệ thống'}</div>
+                </div>
+              </div>
+              <span class="prof-vip-tag">${pill}</span>
+            </div>`);
+        }
+        vipListEl.innerHTML = rows.join('');
+      }
+
+      window.switchWardrobeSub(window._wardrobeSub || 'frames');
     }
 
     async function updateUserProfile(payload) {
@@ -2967,8 +3282,11 @@
       document.getElementById('profUsername').textContent = currentUserSession.username;
       document.getElementById('profBalance').textContent = formatVND(currentUserSession.balance);
       document.getElementById('profRole').textContent = currentUserSession.role === 'admin' ? 'Quản Trị Viên (Admin)' : 'Thành Viên';
-      document.getElementById('profAdminBtn').style.display = currentUserSession.role === 'admin' ? 'block' : 'none';
+      document.getElementById('profAdminBtn').style.display = currentUserSession.role === 'admin' ? 'flex' : 'none';
       renderProfileCustomization();
+      if (typeof window.switchProfileTab === 'function') {
+        window.switchProfileTab(window._profileTab || 'info');
+      }
       openModal('profileModal');
 
       try {

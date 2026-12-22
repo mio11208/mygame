@@ -179,7 +179,7 @@
     vip_emerald: 'fc-tier-epic',
     super_frost_crystal: 'fc-tier-epic',
     super_amethyst_wing: 'fc-tier-legendary',
-    vip_diamond: 'fc-holo',
+    vip_diamond: 'fc-tier-legendary',
     super_royal_wing_crown: 'fc-tier-legendary',
     super_golden_dragon: 'fc-tier-legendary',
     excl_dragon: 'fc-tier-special',
@@ -206,27 +206,23 @@
     if (t === 'fc-tier-epic') {
       return `<g class="fc-spin-cw"><circle cx="60" cy="60" r="49" fill="none" stroke="#c084fc" stroke-width="1.4" stroke-dasharray="10 8" opacity="0.82"/></g>`;
     }
-    if (t === 'fc-tier-rare') {
-      return `<g class="fc-spin-ccw"><circle cx="60" cy="60" r="47.5" fill="none" stroke="#60a5fa" stroke-width="1.1" stroke-dasharray="6 8" opacity="0.72"/></g>`;
-    }
     return '';
   }
 
+  // Strict rarity hierarchy: only legendary (4 unique PNGs) and special (6 exclusive luxury PNGs) use 3D painted art
   const PNG_FRAME_MAP = {
-    super_royal_wing_crown: { src: '/images/frames/royal_crown.png?v=3', s: 1.13 },
-    excl_crown:             { src: '/images/frames/royal_crown.png?v=3', s: 1.13 },
-    super_amethyst_wing:    { src: '/images/frames/amethyst_titan.png?v=3', s: 1.12 },
-    super_golden_dragon:    { src: '/images/frames/crimson_dragon.png?v=3', s: 1.03 },
-    excl_dragon:            { src: '/images/frames/crimson_dragon.png?v=3', s: 1.03 },
-    super_crimson_emperor:  { src: '/images/frames/crimson_dragon.png?v=3', s: 1.03 },
-    super_frost_crystal:    { src: '/images/frames/frost_knight.png?v=3', s: 1.04 },
-    super_valkyrie_blue:    { src: '/images/frames/frost_knight.png?v=3', s: 1.04 },
-    vip_diamond:            { src: '/images/frames/frost_knight.png?v=3', s: 1.04 },
-    super_pastel_heart:     { src: '/images/frames/heart_queen.png?v=3', s: 1.13 },
-    super_sakura:           { src: '/images/frames/heart_queen.png?v=3', s: 1.13 },
-    super_celestial_crown:  { src: '/images/frames/violet_wing.png?v=3', s: 1.00 },
-    excl_cyber:             { src: '/images/frames/violet_wing.png?v=3', s: 1.00 },
-    super_angel_wings:      { src: '/images/frames/violet_wing.png?v=3', s: 1.00 }
+    // HUYỀN THOẠI (legendary - 4 unique 3D frames, zero duplicates)
+    super_amethyst_wing:    { src: '/images/frames/amethyst_titan.png?v=4', s: 1.12 },
+    vip_diamond:            { src: '/images/frames/frost_knight.png?v=4', s: 1.04 },
+    super_royal_wing_crown: { src: '/images/frames/royal_crown.png?v=4', s: 1.13 },
+    super_golden_dragon:    { src: '/images/frames/crimson_dragon.png?v=4', s: 1.03 },
+    // ĐẶC BIỆT (special - Admin exclusive, upgraded aura/holo & unique ruby tint)
+    excl_crown:             { src: '/images/frames/royal_crown.png?v=4', s: 1.13 },
+    excl_dragon:            { src: '/images/frames/crimson_dragon.png?v=4', s: 1.03 },
+    excl_phoenix:           { src: '/images/frames/heart_queen.png?v=4', s: 1.13 },
+    excl_cyber:             { src: '/images/frames/violet_wing.png?v=4', s: 1.00 },
+    super_crimson_emperor:  { src: '/images/frames/amethyst_titan.png?v=4', s: 1.12, extraFilter: 'hue-rotate(68deg) saturate(1.25)' },
+    super_celestial_crown:  { src: '/images/frames/frost_knight.png?v=4', s: 1.04 }
   };
 
   function pngSparkOverlay(tierCls) {
@@ -265,7 +261,8 @@
     const tierCls = TIER_CLASS_MAP[id] || (meta && meta.rarity ? `fc-tier-${meta.rarity}` : '');
     const pngMeta = PNG_FRAME_MAP[id];
     if (pngMeta) {
-      return `<div class="av-png-frame ${tierCls}" style="--fc-s:${pngMeta.s};"><img src="${pngMeta.src}" alt="" draggable="false">${pngSparkOverlay(tierCls)}</div>`;
+      const imgStyle = pngMeta.extraFilter ? ` style="filter:${pngMeta.extraFilter};"` : '';
+      return `<div class="av-png-frame ${tierCls}" style="--fc-s:${pngMeta.s};"><img src="${pngMeta.src}" alt="" draggable="false"${imgStyle}>${pngSparkOverlay(tierCls)}</div>`;
     }
     const aura = auraRings(id);
     const wrap = inner => `<svg class="av-svg-overlay ${tierCls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${aura}${inner}</svg>`;
