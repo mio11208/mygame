@@ -2535,6 +2535,86 @@
       border: 1px solid rgba(251, 191, 36, 0.35) !important;
       color: #fde68a !important;
     }
+    /* Luxury Dark-Obsidian & Gold Check-in Modal (#checkinModal) */
+    .checkin-streak-banner {
+      background: linear-gradient(135deg, #251b14 0%, #1a2035 100%);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .checkin-streak-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #fde68a;
+      margin-bottom: 6px;
+    }
+    .checkin-prog-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .checkin-prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #fde047 60%, #f472b6 100%);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.55);
+    }
+    .checkin-days-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 7px !important;
+      margin-bottom: 12px !important;
+    }
+    .checkin-day-box {
+      background: linear-gradient(180deg, #1a2135 0%, #121726 100%) !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.2) !important;
+      border-radius: 12px !important;
+      padding: 9px 6px !important;
+      color: #f8fafc !important;
+      text-align: center;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .checkin-day-box.done {
+      background: linear-gradient(180deg, #102f27 0%, #0c211c 100%) !important;
+      border-color: #10b981 !important;
+    }
+    .checkin-day-box.next {
+      background: linear-gradient(180deg, #2d2212 0%, #1c1610 100%) !important;
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.38) !important;
+    }
+    .checkin-day-box.day7 {
+      grid-column: 1 / -1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      text-align: left !important;
+      padding: 11px 13px !important;
+      background: linear-gradient(135deg, #3b1526 0%, #2b1d3d 55%, #2b2010 100%) !important;
+      border: 1.5px solid #fbbf24 !important;
+      box-shadow: 0 0 18px rgba(251, 191, 36, 0.28) !important;
+    }
+    .checkin-vip7-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #fef08a;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.45);
+      white-space: nowrap;
+    }
+    #checkinStatusText { color: #fde68a !important; }
   </style>
 </head>
 <body>
@@ -2589,7 +2669,7 @@
       <span class="marquee-live-pill"><span class="marquee-live-dot"></span>THÔNG BÁO</span>
       <div class="marquee-viewport">
         <div class="marquee-track">
-          🏆 Chào mừng đến với TAMBU999 — 42 Siêu Phẩm Vòng Quay, Bắn Cá, Tiến Lên Miền Nam &amp; Xì Dách Phòng đồng bộ 100% ví • Nhập Giftcode nhận thêm tới +10% theo hạng VIP • Điểm danh Hoàn Trả nhận quà mỗi ngày • Mời bạn bè nhận ngay +50!
+          🏆 Chào mừng đến với TAMBU999 — 42 Siêu Phẩm Vòng Quay, Bắn Cá, Tiến Lên Miền Nam &amp; Xì Dách Phòng đồng bộ 100% ví • Nhập Giftcode nhận thêm tới +10% theo hạng VIP • Điểm danh 7 ngày nhận ngay VIP 7 vĩnh viễn • Mời bạn bè nhận ngay +50!
         </div>
       </div>
       <button type="button" class="marquee-inbox-btn" onclick="openPromoModal()" title="Thông báo & Sự kiện">
@@ -3181,8 +3261,8 @@
         <span class="nav-label">Trang Chủ</span>
       </div>
       <div class="nav-item" onclick="openCheckinModal()">
-        <div class="nav-icon-wrap">💰</div>
-        <span class="nav-label">Hoàn Trả</span>
+        <div class="nav-icon-wrap">📅</div>
+        <span class="nav-label">Điểm Danh</span>
       </div>
       <div class="nav-item" onclick="openPromoModal()">
         <span class="nav-badge-count">3</span>
@@ -3209,7 +3289,7 @@
       </div>
       <div class="modal-body">
         <div id="promoRegisterBadge" class="info-callout" style="display:none;">
-          🎁 Đăng ký mới xong bạn có thể <strong>Điểm Danh Hoàn Trả (+20.000đ)</strong> và nhập <strong>Giftcode</strong> từ Admin!
+          🎁 Đăng ký mới xong bạn có thể <strong>Điểm Danh Nhận Thưởng (7 ngày tặng VIP 7)</strong> và nhập <strong>Giftcode</strong> từ Admin!
         </div>
         <div class="error-msg-box" id="authErrorMsg"></div>
         <form id="authForm" onsubmit="handleAuthSubmit(event)">
@@ -3301,8 +3381,8 @@
               <span class="prof-menu-right"><span class="prof-menu-chev">›</span></span>
             </button>
             <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openCheckinModal();">
-              <span class="prof-menu-left"><span class="prof-menu-ico">💰</span><span>Điểm Danh Hoàn Trả Hôm Nay</span></span>
-              <span class="prof-menu-right"><span class="prof-menu-chev">›</span></span>
+              <span class="prof-menu-left"><span class="prof-menu-ico">📅</span><span>Điểm Danh Nhận Thưởng</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-badge">7N → VIP 7</span><span class="prof-menu-chev">›</span></span>
             </button>
             <a href="/admin" id="profAdminBtn" class="prof-menu-item admin-row" style="display:none;">
               <span class="prof-menu-left"><span class="prof-menu-ico">⚙️</span><span>Trang Quản Trị (Admin)</span></span>
@@ -3401,20 +3481,21 @@
     </div>
   </div>
 
-  <!-- MODAL 5: Điểm Danh Hoàn Trả Hàng Ngày -->
+  <!-- MODAL 5: Điểm Danh Nhận Thưởng 7 Ngày (Tặng VIP 7) -->
   <div class="modal-overlay" id="checkinModal" onclick="if(event.target === this) closeModal('checkinModal')">
     <div class="modal-box">
       <div class="modal-top-header">
-        <h3>💰 ĐIỂM DANH HOÀN TRẢ</h3>
+        <h3>📅 ĐIỂM DANH NHẬN THƯỞNG</h3>
         <button class="modal-x-btn" onclick="closeModal('checkinModal')">✕</button>
       </div>
       <div class="modal-body">
-        <div class="info-callout">
-          🔥 Điểm danh mỗi ngày để nhận Hoàn Trả cộng thẳng vào ví! Chuỗi càng dài thưởng càng lớn (từ <strong>20.000 đ</strong> tới <strong>50.000 đ</strong>/ngày).
+        <div class="info-callout" style="margin-bottom:10px;">
+          🔥 Điểm danh liên tiếp mỗi ngày nhận thưởng vào ví — Đủ <strong>7 ngày</strong> tặng ngay <strong>👑 VIP 7 vĩnh viễn</strong>!
         </div>
+        <div class="checkin-streak-banner" id="checkinStreakBanner"></div>
         <div class="checkin-days-grid" id="checkinDaysGrid"></div>
-        <div id="checkinStatusText" style="text-align:center; font-size:12.5px; font-weight:700; color:#334155; margin-bottom:10px;"></div>
-        <button id="btnClaimCheckin" class="btn-primary-full" onclick="handleClaimCheckin()">💰 Nhận Hoàn Trả Hôm Nay</button>
+        <div id="checkinStatusText" style="text-align:center; font-size:12.5px; font-weight:700; margin-bottom:10px;"></div>
+        <button id="btnClaimCheckin" class="btn-primary-full" onclick="handleClaimCheckin()">🎁 Điểm Danh Nhận Thưởng Hôm Nay</button>
         <button type="button" class="btn-close-modal" onclick="closeModal('checkinModal')">Đóng</button>
       </div>
     </div>
@@ -3470,8 +3551,8 @@
           <button class="btn-gold-full" style="padding:8px; font-size:12px;" onclick="closeModal('promoModal'); openGiftcodeModal();">Nhập Code Ngay</button>
         </div>
         <div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px;">
-          <div style="font-weight:800; color:#1d4ed8; font-size:13.5px; margin-bottom:4px;">💰 Điểm Danh Hoàn Trả Mỗi Ngày</div>
-          <div style="font-size:12px; color:#1e40af; margin-bottom:8px;">Điểm danh liên tiếp nhận thưởng từ 20.000 đ đến 50.000 đ mỗi ngày.</div>
+          <div style="font-weight:800; color:#fde68a; font-size:13.5px; margin-bottom:4px;">📅 Điểm Danh Nhận Thưởng 7 Ngày</div>
+          <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">Điểm danh liên tiếp nhận thưởng mỗi ngày, đủ 7 ngày tặng vĩnh viễn VIP 7!</div>
           <button class="btn-primary-full" style="padding:8px; font-size:12px;" onclick="closeModal('promoModal'); openCheckinModal();">Điểm Danh Ngay</button>
         </div>
         <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:12px;">
@@ -3941,7 +4022,7 @@
           closeAuthModal();
 
           if (currentAuthMode === 'register') {
-            showToast(`🎉 Chào mừng ${data.user.username}! Hãy Điểm Danh Hoàn Trả hoặc nhập Giftcode nhé!`, 4000);
+            showToast(`🎉 Chào mừng ${data.user.username}! Hãy Điểm Danh 7 ngày nhận VIP 7 hoặc nhập Giftcode nhé!`, 4000);
             setTimeout(() => openCheckinModal(), 500);
           } else {
             showToast(`👋 Chào mừng ${data.user.username} đã quay trở lại!`);
@@ -4483,7 +4564,7 @@
         return;
       }
       if (currentUserSession.balance <= 0) {
-        showToast('⚠️ Số dư của bạn đang 0 đ. Hãy Điểm Danh Hoàn Trả hoặc nhập Giftcode trước khi chơi!');
+        showToast('⚠️ Số dư của bạn đang 0. Hãy Điểm Danh Nhận Thưởng hoặc nhập Giftcode trước khi chơi!');
         openCheckinModal();
         return;
       }
@@ -4583,11 +4664,11 @@
     }
 
     // -------------------------------------------------------------
-    // ĐIỂM DANH HOÀN TRẢ HÀNG NGÀY
+    // ĐIỂM DANH NHẬN THƯỞNG 7 NGÀY (TẶNG VIP 7 VĨNH VIỄN)
     // -------------------------------------------------------------
     async function openCheckinModal() {
       if (!currentUserSession) {
-        showToast('🔑 Vui lòng đăng nhập để Điểm Danh Hoàn Trả!');
+        showToast('🔑 Vui lòng đăng nhập để Điểm Danh Nhận Thưởng!');
         openAuthModal('login');
         return;
       }
@@ -4599,35 +4680,68 @@
       const grid = document.getElementById('checkinDaysGrid');
       const statusTxt = document.getElementById('checkinStatusText');
       const btn = document.getElementById('btnClaimCheckin');
+      const banner = document.getElementById('checkinStreakBanner');
       try {
         const res = await fetch(`/api/checkin/status?user=${encodeURIComponent(currentUserSession.username)}`);
         const d = await res.json();
         if (!d.ok) return;
 
+        const rawStreak = Number(d.streak || 0);
+        const doneCount = d.claimedToday ? (rawStreak > 0 ? ((rawStreak - 1) % 7) + 1 : 0) : (rawStreak % 7);
+        const nextDay = !d.claimedToday ? (rawStreak % 7) + 1 : 0;
+
+        if (banner) {
+          const pct = Math.min(100, Math.round((doneCount / 7) * 100));
+          banner.innerHTML = `
+            <div class="checkin-streak-top">
+              <span>🔥 Tiến trình chu kỳ: ${doneCount} / 7 ngày</span>
+              <span style="color:#fbbf24;">${doneCount >= 7 ? '👑 Đã mở VIP 7' : 'Mốc 7: Tặng VIP 7'}</span>
+            </div>
+            <div class="checkin-prog-track"><div class="checkin-prog-fill" style="width:${pct}%"></div></div>
+          `;
+        }
+
         let html = '';
-        for (let day = 1; day <= 7; day++) {
-          const rewardAmt = (20 + (day - 1) * 5) + 'K';
-          const isDone = day <= d.streak;
-          const isNext = !d.claimedToday && day === (d.streak % 7) + 1;
+        for (let day = 1; day <= 6; day++) {
+          const amt = 20 + (day - 1) * 5;
+          const isDone = day <= doneCount;
+          const isNext = !d.claimedToday && day === nextDay;
           html += `
             <div class="checkin-day-box ${isDone ? 'done' : ''} ${isNext ? 'next' : ''}">
-              <div style="font-weight:800; margin-bottom:2px;">Ngày ${day}</div>
-              <div style="font-weight:800; color:${isDone ? '#059669' : '#d97706'};">+${rewardAmt}</div>
-              <div style="font-size:10px; margin-top:2px;">${isDone ? '✅ Đã nhận' : (isNext ? '👉 Hôm nay' : '🔒')}</div>
+              <div style="font-size:10.5px;font-weight:800;color:${isNext ? '#fde68a' : '#cbd5e1'};">Ngày ${day}</div>
+              <div style="font-size:14px;font-weight:900;color:${isDone ? '#34d399' : '#fbbf24'};margin:2px 0;">+${amt}</div>
+              <div style="font-size:9.5px;color:${isDone ? '#6ee7b7' : (isNext ? '#fde047' : '#64748b')};font-weight:700;">${isDone ? '✅ Đã nhận' : (isNext ? '👉 Hôm nay' : '🔒 Chờ')}</div>
             </div>
           `;
         }
+        const d7Done = 7 <= doneCount;
+        const d7Next = !d.claimedToday && nextDay === 7;
+        html += `
+          <div class="checkin-day-box day7 ${d7Done ? 'done' : ''} ${d7Next ? 'next' : ''}">
+            <div>
+              <div style="font-size:11.5px;font-weight:900;color:#fef08a;">🎁 NGÀY 7 • ĐẠI THƯỞNG</div>
+              <div style="font-size:13.5px;font-weight:900;color:${d7Done ? '#34d399' : '#fbbf24'};margin-top:2px;">+50 vào ví</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+              <span class="checkin-vip7-pill">👑 TẶNG VIP 7</span>
+              <span style="font-size:9.5px;color:${d7Done ? '#6ee7b7' : (d7Next ? '#fde047' : '#cbd5e1')};font-weight:700;">${d7Done ? '✅ Đã nhận' : (d7Next ? '👉 Điểm danh nhận ngay!' : '🔒 Đủ 7 ngày')}</span>
+            </div>
+          </div>
+        `;
         grid.innerHTML = html;
 
         if (d.claimedToday) {
-          statusTxt.textContent = `✅ Hôm nay bạn đã nhận Hoàn Trả (Chuỗi ${d.streak} ngày)!`;
+          statusTxt.textContent = `✅ Hôm nay bạn đã Điểm Danh (Ngày ${doneCount}/7)!`;
           btn.disabled = true;
-          btn.textContent = '✅ Đã Nhận Hôm Nay';
+          btn.textContent = '✅ Đã Điểm Danh Hôm Nay';
           btn.style.opacity = '0.6';
         } else {
-          statusTxt.textContent = `🔥 Phần thưởng hôm nay của bạn: +${d.nextRewardVND}`;
+          const rewardStr = formatToken(d.nextReward);
+          statusTxt.textContent = nextDay === 7
+            ? `👑 Hôm nay là NGÀY 7! Nhận +${rewardStr} & TẶNG VĨNH VIỄN VIP 7!`
+            : `🔥 Phần thưởng hôm nay (Ngày ${nextDay}): +${rewardStr}`;
           btn.disabled = false;
-          btn.textContent = `💰 Nhận +${d.nextRewardVND} Ngay`;
+          btn.textContent = nextDay === 7 ? `👑 Nhận +${rewardStr} & VIP 7 Ngay` : `🎁 Điểm Danh Nhận +${rewardStr}`;
           btn.style.opacity = '1';
         }
       } catch (e) {}
@@ -4637,7 +4751,7 @@
       if (!currentUserSession) return;
       const btn = document.getElementById('btnClaimCheckin');
       btn.disabled = true;
-      btn.textContent = '⏳ Đang cộng tiền...';
+      btn.textContent = '⏳ Đang cộng thưởng...';
       try {
         const token = localStorage.getItem('game_token') || '';
         const res = await fetch('/api/checkin/claim', {
@@ -4649,9 +4763,16 @@
         if (d.ok) {
           const prevBal = Number(currentUserSession.balance) || 0;
           currentUserSession.balance = d.newBalance;
-          document.getElementById('displayUserBalance').textContent = formatToken(d.newBalance);
+          if (d.vipLevel != null) {
+            currentUserSession.vipLevel = d.vipLevel;
+            currentUserSession.maxVipLevel = d.maxVipLevel || d.vipLevel;
+            showLoggedInState(currentUserSession);
+            renderProfileCustomization();
+          } else {
+            document.getElementById('displayUserBalance').textContent = formatToken(d.newBalance);
+          }
           triggerLobbyMoneyEffect(Math.max(1, d.newBalance - prevBal));
-          showToast(d.msg);
+          showToast(d.msg, d.vipGranted ? 5000 : 3500);
           await loadCheckinStatus();
         } else {
           showToast(d.msg || 'Không thể điểm danh lúc này.');

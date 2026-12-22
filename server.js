@@ -1824,7 +1824,7 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         const session = getSessionUser(req);
         const targetUser = (session && session.username) || (req.body && req.body.username ? String(req.body.username).trim().toLowerCase() : '');
         if (!targetUser) {
-            return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để nhận thưởng Hoàn Trả / Điểm Danh!' });
+            return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để Điểm Danh Nhận Thưởng!' });
         }
         const user = await dbFindUser(targetUser);
         if (!user) {
@@ -1837,26 +1837,32 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         const today = getTodayVN(0);
         const yesterday = getTodayVN(-1);
         if (user.lastCheckinDate === today) {
-            return res.status(400).json({ ok: false, msg: '⚠️ Hôm nay bạn đã nhận quà Điểm Danh / Hoàn Trả rồi! Hãy quay lại vào ngày mai.' });
+            return res.status(400).json({ ok: false, msg: '⚠️ Hôm nay bạn đã Điểm Danh Nhận Thưởng rồi! Hãy quay lại vào ngày mai.' });
         }
 
         let newStreak = 1;
         if (user.lastCheckinDate === yesterday) {
             newStreak = Number(user.checkinStreak || 0) + 1;
         }
-        const reward = 20 + Math.min(Math.max(newStreak - 1, 0), 6) * 5;
+        const dayInCycle = ((newStreak - 1) % 7) + 1;
+        const hitDay7 = (dayInCycle === 7);
+        const reward = 20 + (dayInCycle - 1) * 5;
         const rewardVND = (reward * 1000).toLocaleString('vi-VN') + ' đ';
 
         const curBal = await dbGetUserBalance(targetUser);
         const newBalance = Number((curBal + reward).toFixed(2));
         await dbSetUserBalance(targetUser, newBalance);
 
+        const nextVipBase = Math.max(Number(user.vipLevel) || 0, hitDay7 ? 7 : 0);
+        const nextMaxVip = Math.max(Number(user.maxVipLevel) || 0, hitDay7 ? 7 : 0);
+
         if (isMongoConnected) {
             try {
-                await User.findOneAndUpdate(
-                    { username: targetUser },
-                    { lastCheckinDate: today, checkinStreak: newStreak }
-                );
+                const mongoUpdate = { $set: { lastCheckinDate: today, checkinStreak: newStreak } };
+                if (hitDay7) {
+                    mongoUpdate.$max = { vipLevel: 7, maxVipLevel: 7 };
+                }
+                await User.findOneAndUpdate({ username: targetUser }, mongoUpdate);
             } catch (e) {
                 console.error('[MongoDB Checkin Error]', e.message);
             }
@@ -1866,14 +1872,27 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         if (data.admin && data.admin.username === targetUser) {
             data.admin.lastCheckinDate = today;
             data.admin.checkinStreak = newStreak;
+            if (hitDay7) {
+                data.admin.vipLevel = Math.max(Number(data.admin.vipLevel) || 0, 7);
+                data.admin.maxVipLevel = Math.max(Number(data.admin.maxVipLevel) || 0, 7);
+            }
             saveLocalData(data);
         } else if (data.users && data.users[targetUser]) {
             data.users[targetUser].lastCheckinDate = today;
             data.users[targetUser].checkinStreak = newStreak;
+            if (hitDay7) {
+                data.users[targetUser].vipLevel = Math.max(Number(data.users[targetUser].vipLevel) || 0, 7);
+                data.users[targetUser].maxVipLevel = Math.max(Number(data.users[targetUser].maxVipLevel) || 0, 7);
+            }
             saveLocalData(data);
         }
 
-        console.log(`[Checkin] ✅ [${targetUser}] nhận Hoàn Trả ngày ${newStreak}: +${rewardVND} => Số dư: ${newBalance}`);
+        const finalVip = Math.max(computeEffectiveVip({ ...user, vipLevel: nextVipBase, maxVipLevel: nextMaxVip, balance: newBalance }), hitDay7 ? 7 : 0);
+        const msg = hitDay7
+            ? `👑 Hoàn thành Điểm Danh 7 Ngày! Nhận ngay +${reward} & TẶNG VĨNH VIỄN VIP 7!`
+            : `🎉 Điểm danh Ngày ${dayInCycle} thành công! Nhận ngay +${reward} vào ví!`;
+
+        console.log(`[Checkin] ✅ [${targetUser}] Điểm Danh ngày ${dayInCycle} (chuỗi ${newStreak}): +${rewardVND}${hitDay7 ? ' + TẶNG VIP 7!' : ''} => Số dư: ${newBalance}`);
         res.json({
             ok: true,
             reward,
@@ -1881,7 +1900,11 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
             newBalance,
             newBalanceVND: (newBalance * 1000).toLocaleString('vi-VN') + ' đ',
             streak: newStreak,
-            msg: `🎉 Điểm danh / Hoàn trả Ngày ${newStreak} thành công! Bạn nhận được +${rewardVND} vào ví!`
+            dayInCycle,
+            vipGranted: hitDay7,
+            vipLevel: finalVip,
+            maxVipLevel: Math.max(nextMaxVip, finalVip),
+            msg
         });
     } catch (err) {
         res.status(500).json({ ok: false, msg: 'Lỗi nhận thưởng điểm danh: ' + err.message });
