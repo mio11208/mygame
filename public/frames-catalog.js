@@ -39,6 +39,77 @@
       .fc-crown { animation: fcCrownFloat 2.2s ease-in-out infinite; }
       .fc-star { transform-box: fill-box; transform-origin: center; animation: fcTwinkle 1.7s ease-in-out infinite; }
       .fc-star-d { transform-box: fill-box; transform-origin: center; animation: fcTwinkle 1.7s ease-in-out 0.85s infinite; }
+
+      /* 3D Painted PNG Luxury Frames */
+      @keyframes fcPngBreath {
+        0%, 100% { transform: scale(var(--fc-s, 1)); }
+        50%      { transform: scale(calc(var(--fc-s, 1) * 1.032)); }
+      }
+      @keyframes fcPngGlowRare {
+        0%, 100% { filter: drop-shadow(0 0 3px rgba(56,189,248,0.6)) brightness(1); }
+        50%      { filter: drop-shadow(0 0 9px rgba(96,165,250,0.95)) brightness(1.09); }
+      }
+      @keyframes fcPngGlowEpic {
+        0%, 100% { filter: drop-shadow(0 0 4px rgba(168,85,247,0.65)) brightness(1); }
+        50%      { filter: drop-shadow(0 0 11px rgba(216,180,254,1)) brightness(1.12); }
+      }
+      @keyframes fcPngGlowLegend {
+        0%, 100% { filter: drop-shadow(0 0 5px rgba(250,204,21,0.75)) brightness(1); }
+        50%      { filter: drop-shadow(0 0 13px rgba(251,191,36,1)) drop-shadow(0 0 5px rgba(255,255,255,0.65)) brightness(1.14); }
+      }
+      @keyframes fcPngGlowSpecial {
+        0%   { filter: drop-shadow(0 0 5px rgba(239,68,68,0.85)) brightness(1.02) hue-rotate(0deg); }
+        50%  { filter: drop-shadow(0 0 14px rgba(250,204,21,1)) drop-shadow(0 0 5px rgba(255,255,255,0.7)) brightness(1.16) hue-rotate(18deg); }
+        100% { filter: drop-shadow(0 0 5px rgba(239,68,68,0.85)) brightness(1.02) hue-rotate(0deg); }
+      }
+      @keyframes fcPngGlowHolo {
+        0%   { filter: drop-shadow(0 0 6px rgba(56,189,248,0.9)) brightness(1.04) hue-rotate(0deg); }
+        50%  { filter: drop-shadow(0 0 14px rgba(236,72,153,1)) drop-shadow(0 0 6px rgba(255,255,255,0.75)) brightness(1.16) hue-rotate(180deg); }
+        100% { filter: drop-shadow(0 0 6px rgba(56,189,248,0.9)) brightness(1.04) hue-rotate(360deg); }
+      }
+      .av-png-frame {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .av-png-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+        pointer-events: none;
+        user-select: none;
+        -webkit-user-drag: none;
+        transform: scale(var(--fc-s, 1));
+        transform-origin: center center;
+        animation: fcPngBreath 2.8s ease-in-out infinite;
+      }
+      .av-png-frame.fc-tier-rare { animation: fcPngGlowRare 2.6s ease-in-out infinite; }
+      .av-png-frame.fc-tier-epic { animation: fcPngGlowEpic 2.3s ease-in-out infinite; }
+      .av-png-frame.fc-tier-legendary { animation: fcPngGlowLegend 2.1s ease-in-out infinite; }
+      .av-png-frame.fc-tier-special { animation: fcPngGlowSpecial 2.3s ease-in-out infinite; }
+      .av-png-frame.fc-holo { animation: fcPngGlowHolo 3.6s linear infinite; }
+      .fc-png-sparks {
+        position: absolute;
+        inset: -8%;
+        width: 116%;
+        height: 116%;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .fc-orbit-dot {
+        transform-origin: 60px 60px;
+        animation: fcSpinCW 4.2s linear infinite;
+      }
+      .fc-orbit-dot-r {
+        transform-origin: 60px 60px;
+        animation: fcSpinCCW 5.4s linear infinite;
+      }
     `;
     (document.head || document.documentElement).appendChild(st);
   }
@@ -141,6 +212,50 @@
     return '';
   }
 
+  const PNG_FRAME_MAP = {
+    super_royal_wing_crown: { src: '/images/frames/royal_crown.png?v=3', s: 1.13 },
+    excl_crown:             { src: '/images/frames/royal_crown.png?v=3', s: 1.13 },
+    super_amethyst_wing:    { src: '/images/frames/amethyst_titan.png?v=3', s: 1.12 },
+    super_golden_dragon:    { src: '/images/frames/crimson_dragon.png?v=3', s: 1.03 },
+    excl_dragon:            { src: '/images/frames/crimson_dragon.png?v=3', s: 1.03 },
+    super_crimson_emperor:  { src: '/images/frames/crimson_dragon.png?v=3', s: 1.03 },
+    super_frost_crystal:    { src: '/images/frames/frost_knight.png?v=3', s: 1.04 },
+    super_valkyrie_blue:    { src: '/images/frames/frost_knight.png?v=3', s: 1.04 },
+    vip_diamond:            { src: '/images/frames/frost_knight.png?v=3', s: 1.04 },
+    super_pastel_heart:     { src: '/images/frames/heart_queen.png?v=3', s: 1.13 },
+    super_sakura:           { src: '/images/frames/heart_queen.png?v=3', s: 1.13 },
+    super_celestial_crown:  { src: '/images/frames/violet_wing.png?v=3', s: 1.00 },
+    excl_cyber:             { src: '/images/frames/violet_wing.png?v=3', s: 1.00 },
+    super_angel_wings:      { src: '/images/frames/violet_wing.png?v=3', s: 1.00 }
+  };
+
+  function pngSparkOverlay(tierCls) {
+    const cMain = tierCls === 'fc-holo' ? '#67e8f9'
+      : tierCls === 'fc-tier-special' ? '#fef08a'
+      : tierCls === 'fc-tier-legendary' ? '#fde047'
+      : tierCls === 'fc-tier-epic' ? '#e9d5ff'
+      : '#bae6fd';
+    const cAlt = tierCls === 'fc-holo' ? '#f472b6'
+      : tierCls === 'fc-tier-special' ? '#fb7185'
+      : tierCls === 'fc-tier-legendary' ? '#ffffff'
+      : tierCls === 'fc-tier-epic' ? '#f0abfc'
+      : '#ffffff';
+    const orbit = (tierCls === 'fc-holo' || tierCls === 'fc-tier-special' || tierCls === 'fc-tier-legendary')
+      ? `<g class="fc-orbit-dot"><circle cx="60" cy="7" r="2.2" fill="${cMain}" opacity="0.95"/><circle cx="60" cy="113" r="1.7" fill="${cAlt}" opacity="0.85"/></g>
+         <g class="fc-orbit-dot-r"><circle cx="111" cy="60" r="1.8" fill="${cAlt}" opacity="0.9"/><circle cx="9" cy="60" r="1.4" fill="${cMain}" opacity="0.8"/></g>`
+      : (tierCls === 'fc-tier-epic'
+        ? `<g class="fc-orbit-dot"><circle cx="60" cy="8" r="1.9" fill="${cMain}" opacity="0.9"/></g>`
+        : '');
+    return `<svg class="fc-png-sparks" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      ${orbit}
+      ${star(26, 22, 5.2, cMain, false)}
+      ${star(95, 25, 4.6, cAlt, true)}
+      ${star(16, 76, 4.0, cAlt, false)}
+      ${star(104, 78, 4.8, cMain, true)}
+      ${star(60, 12, 4.2, '#ffffff', true)}
+    </svg>`;
+  }
+
   function getFrameSvg(frameId, meta) {
     injectFrameAnimStyles();
     const id = frameId || 'none';
@@ -148,6 +263,10 @@
     if (id === 'none') return '';
 
     const tierCls = TIER_CLASS_MAP[id] || (meta && meta.rarity ? `fc-tier-${meta.rarity}` : '');
+    const pngMeta = PNG_FRAME_MAP[id];
+    if (pngMeta) {
+      return `<div class="av-png-frame ${tierCls}" style="--fc-s:${pngMeta.s};"><img src="${pngMeta.src}" alt="" draggable="false">${pngSparkOverlay(tierCls)}</div>`;
+    }
     const aura = auraRings(id);
     const wrap = inner => `<svg class="av-svg-overlay ${tierCls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${aura}${inner}</svg>`;
 
