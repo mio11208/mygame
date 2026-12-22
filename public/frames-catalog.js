@@ -1,6 +1,49 @@
 (function () {
   if (window.FrameCatalog) return;
 
+  function injectFrameAnimStyles() {
+    if (typeof document === 'undefined' || document.getElementById('frame-anim-styles')) return;
+    const st = document.createElement('style');
+    st.id = 'frame-anim-styles';
+    st.textContent = `
+      @keyframes fcSpinCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      @keyframes fcSpinCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+      @keyframes fcWingL { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(-6deg); } }
+      @keyframes fcWingR { 0%,100% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } }
+      @keyframes fcCrownFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-2.4px); } }
+      @keyframes fcTwinkle { 0%,100% { opacity: 0.35; transform: scale(0.75); } 50% { opacity: 1; transform: scale(1.22); } }
+      @keyframes fcAuraRare { 0%,100% { filter: drop-shadow(0 0 2px rgba(56,189,248,0.55)); } 50% { filter: drop-shadow(0 0 6px rgba(96,165,250,0.95)); } }
+      @keyframes fcAuraEpic { 0%,100% { filter: drop-shadow(0 0 3px rgba(168,85,247,0.65)); } 50% { filter: drop-shadow(0 0 8px rgba(192,132,252,1)); } }
+      @keyframes fcAuraLegend { 0%,100% { filter: drop-shadow(0 0 4px rgba(250,204,21,0.75)); } 50% { filter: drop-shadow(0 0 11px rgba(245,158,11,1)); } }
+      @keyframes fcAuraSpecial {
+        0%   { filter: drop-shadow(0 0 5px rgba(239,68,68,0.85)) hue-rotate(0deg); }
+        50%  { filter: drop-shadow(0 0 12px rgba(250,204,21,1)) hue-rotate(24deg); }
+        100% { filter: drop-shadow(0 0 5px rgba(239,68,68,0.85)) hue-rotate(0deg); }
+      }
+      @keyframes fcAuraHolo {
+        0%   { filter: drop-shadow(0 0 6px rgba(56,189,248,0.9)) hue-rotate(0deg); }
+        50%  { filter: drop-shadow(0 0 12px rgba(236,72,153,1)) hue-rotate(180deg); }
+        100% { filter: drop-shadow(0 0 6px rgba(56,189,248,0.9)) hue-rotate(360deg); }
+      }
+      .av-svg-overlay { overflow: visible; }
+      .av-svg-overlay.fc-tier-rare { animation: fcAuraRare 2.6s ease-in-out infinite; }
+      .av-svg-overlay.fc-tier-epic { animation: fcAuraEpic 2.2s ease-in-out infinite; }
+      .av-svg-overlay.fc-tier-legendary { animation: fcAuraLegend 2s ease-in-out infinite; }
+      .av-svg-overlay.fc-tier-special { animation: fcAuraSpecial 2.2s ease-in-out infinite; }
+      .av-svg-overlay.fc-holo { animation: fcAuraHolo 3.6s linear infinite; }
+      .fc-spin-cw { transform-box: fill-box; transform-origin: center; animation: fcSpinCW 7s linear infinite; }
+      .fc-spin-cw-fast { transform-box: fill-box; transform-origin: center; animation: fcSpinCW 3.8s linear infinite; }
+      .fc-spin-ccw { transform-box: fill-box; transform-origin: center; animation: fcSpinCCW 5.5s linear infinite; }
+      .fc-wing-l { transform-origin: 32px 66px; animation: fcWingL 2.1s ease-in-out infinite; }
+      .fc-wing-r { transform-origin: 88px 66px; animation: fcWingR 2.1s ease-in-out infinite; }
+      .fc-crown { animation: fcCrownFloat 2.2s ease-in-out infinite; }
+      .fc-star { transform-box: fill-box; transform-origin: center; animation: fcTwinkle 1.7s ease-in-out infinite; }
+      .fc-star-d { transform-box: fill-box; transform-origin: center; animation: fcTwinkle 1.7s ease-in-out 0.85s infinite; }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  injectFrameAnimStyles();
+
   const RARITY_META = {
     common: { key: 'common', label: 'Bình Thường', order: 1, color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
     rare: { key: 'rare', label: 'Hiếm', order: 2, color: '#1d4ed8', bg: '#dbeafe', border: '#60a5fa' },
@@ -13,10 +56,14 @@
     const dy = yOffset || 0;
     return `
       <g transform="translate(0,${dy})">
-        <path d="M22,74 C8,66 3,48 6,29 C12,37 16,42 20,44 C15,31 15,20 18,16 C22,26 24,33 27,37 C24,48 25,62 32,74 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>
-        <path d="M10,41 C14,45 19,49 23,53 M9,52 C14,55 19,58 24,61 M13,63 C18,65 23,67 28,69" stroke="${stroke}" stroke-width="0.9" fill="none" opacity="0.8"/>
-        <path d="M98,74 C112,66 117,48 114,29 C108,37 104,42 100,44 C105,31 105,20 102,16 C98,26 96,33 93,37 C96,48 95,62 88,74 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>
-        <path d="M110,41 C106,45 101,49 97,53 M111,52 C106,55 101,58 96,61 M107,63 C102,65 97,67 92,69" stroke="${stroke}" stroke-width="0.9" fill="none" opacity="0.8"/>
+        <g class="fc-wing-l">
+          <path d="M22,74 C8,66 3,48 6,29 C12,37 16,42 20,44 C15,31 15,20 18,16 C22,26 24,33 27,37 C24,48 25,62 32,74 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M10,41 C14,45 19,49 23,53 M9,52 C14,55 19,58 24,61 M13,63 C18,65 23,67 28,69" stroke="${stroke}" stroke-width="0.9" fill="none" opacity="0.8"/>
+        </g>
+        <g class="fc-wing-r">
+          <path d="M98,74 C112,66 117,48 114,29 C108,37 104,42 100,44 C105,31 105,20 102,16 C98,26 96,33 93,37 C96,48 95,62 88,74 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M110,41 C106,45 101,49 97,53 M111,52 C106,55 101,58 96,61 M107,63 C102,65 97,67 92,69" stroke="${stroke}" stroke-width="0.9" fill="none" opacity="0.8"/>
+        </g>
       </g>`;
   }
 
@@ -24,13 +71,15 @@
     const s = scale || 1;
     const ty = y || 12;
     return `
-      <g transform="translate(60,${ty}) scale(${s})">
-        <path d="M-16,10 L-19,-6 L-8,2 L0,-11 L8,2 L19,-6 L16,10 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>
-        <rect x="-16" y="8" width="32" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
-        <circle cx="0" cy="-11" r="2.2" fill="${gem}"/>
-        <circle cx="-19" cy="-6" r="1.8" fill="${gem}"/>
-        <circle cx="19" cy="-6" r="1.8" fill="${gem}"/>
-        <polygon points="0,0 3.5,4 0,8 -3.5,4" fill="${gem}" stroke="#fff" stroke-width="0.5"/>
+      <g class="fc-crown">
+        <g transform="translate(60,${ty}) scale(${s})">
+          <path d="M-16,10 L-19,-6 L-8,2 L0,-11 L8,2 L19,-6 L16,10 Z" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+          <rect x="-16" y="8" width="32" height="5" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.2"/>
+          <circle cx="0" cy="-11" r="2.2" fill="${gem}"/>
+          <circle cx="-19" cy="-6" r="1.8" fill="${gem}"/>
+          <circle cx="19" cy="-6" r="1.8" fill="${gem}"/>
+          <polygon points="0,0 3.5,4 0,8 -3.5,4" fill="${gem}" stroke="#fff" stroke-width="0.5"/>
+        </g>
       </g>`;
   }
 
@@ -44,16 +93,63 @@
     </defs>`;
   }
 
-  function star(cx, cy, r, fill) {
-    return `<path d="M${cx},${cy-r} L${cx+r*0.28},${cy-r*0.28} L${cx+r},${cy} L${cx+r*0.28},${cy+r*0.28} L${cx},${cy+r} L${cx-r*0.28},${cy+r*0.28} L${cx-r},${cy} L${cx-r*0.28},${cy-r*0.28} Z" fill="${fill}"/>`;
+  function star(cx, cy, r, fill, alt) {
+    return `<path class="${alt ? 'fc-star-d' : 'fc-star'}" d="M${cx},${cy-r} L${cx+r*0.28},${cy-r*0.28} L${cx+r},${cy} L${cx+r*0.28},${cy+r*0.28} L${cx},${cy+r} L${cx-r*0.28},${cy+r*0.28} L${cx-r},${cy} L${cx-r*0.28},${cy-r*0.28} Z" fill="${fill}"/>`;
+  }
+
+  const TIER_CLASS_MAP = {
+    super_pastel_heart: 'fc-tier-rare',
+    vip_silver: 'fc-tier-rare',
+    super_galaxy: 'fc-tier-rare',
+    super_angel_wings: 'fc-tier-rare',
+    vip_gold: 'fc-tier-epic',
+    super_sun_wings: 'fc-tier-epic',
+    super_valkyrie_blue: 'fc-tier-epic',
+    vip_emerald: 'fc-tier-epic',
+    super_frost_crystal: 'fc-tier-epic',
+    super_amethyst_wing: 'fc-tier-legendary',
+    vip_diamond: 'fc-holo',
+    super_royal_wing_crown: 'fc-tier-legendary',
+    super_golden_dragon: 'fc-tier-legendary',
+    excl_dragon: 'fc-tier-special',
+    excl_phoenix: 'fc-tier-special',
+    excl_cyber: 'fc-holo',
+    excl_crown: 'fc-tier-special',
+    super_crimson_emperor: 'fc-tier-special',
+    super_celestial_crown: 'fc-holo'
+  };
+
+  function auraRings(id) {
+    const t = TIER_CLASS_MAP[id];
+    if (t === 'fc-holo') {
+      return `<g class="fc-spin-cw-fast"><circle cx="60" cy="60" r="51" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="14 8 4 8" opacity="0.9"/><circle cx="60" cy="9" r="2.8" fill="#fef08a"/><circle cx="60" cy="111" r="2.8" fill="#f472b6"/></g>
+              <g class="fc-spin-ccw"><circle cx="60" cy="60" r="47.5" fill="none" stroke="#e879f9" stroke-width="1.2" stroke-dasharray="6 9" opacity="0.85"/></g>`;
+    }
+    if (t === 'fc-tier-special') {
+      return `<g class="fc-spin-cw-fast"><circle cx="60" cy="60" r="50.5" fill="none" stroke="#facc15" stroke-width="1.8" stroke-dasharray="16 10" opacity="0.92"/><circle cx="110" cy="60" r="2.6" fill="#fef08a"/><circle cx="10" cy="60" r="2.6" fill="#fb7185"/></g>
+              <g class="fc-spin-ccw"><circle cx="60" cy="60" r="47" fill="none" stroke="#ef4444" stroke-width="1.3" stroke-dasharray="8 8" opacity="0.82"/></g>`;
+    }
+    if (t === 'fc-tier-legendary') {
+      return `<g class="fc-spin-cw"><circle cx="60" cy="60" r="50" fill="none" stroke="#fde047" stroke-width="1.5" stroke-dasharray="12 10" opacity="0.88"/><circle cx="60" cy="10" r="2.4" fill="#fef08a"/></g>`;
+    }
+    if (t === 'fc-tier-epic') {
+      return `<g class="fc-spin-cw"><circle cx="60" cy="60" r="49" fill="none" stroke="#c084fc" stroke-width="1.4" stroke-dasharray="10 8" opacity="0.82"/></g>`;
+    }
+    if (t === 'fc-tier-rare') {
+      return `<g class="fc-spin-ccw"><circle cx="60" cy="60" r="47.5" fill="none" stroke="#60a5fa" stroke-width="1.1" stroke-dasharray="6 8" opacity="0.72"/></g>`;
+    }
+    return '';
   }
 
   function getFrameSvg(frameId, meta) {
+    injectFrameAnimStyles();
     const id = frameId || 'none';
     const uid = id.replace(/[^a-z0-9]/gi, '') + '_' + Math.floor(Math.random() * 100000);
     if (id === 'none') return '';
 
-    const wrap = inner => `<svg class="av-svg-overlay" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+    const tierCls = TIER_CLASS_MAP[id] || (meta && meta.rarity ? `fc-tier-${meta.rarity}` : '');
+    const aura = auraRings(id);
+    const wrap = inner => `<svg class="av-svg-overlay ${tierCls}" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${aura}${inner}</svg>`;
 
     if (id === 'vip_bronze') {
       return wrap(`${getDefs(uid, '#f59e0b', '#92400e', '#fcd34d')}
