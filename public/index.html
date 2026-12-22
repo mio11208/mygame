@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>GAMEVUI 24H - Cổng Game Giải Trí Đỉnh Cao</title>
+  <title>TAMBU999 - Cổng Game Giải Trí Đỉnh Cao</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1592,6 +1592,685 @@
       border-color: #1d4ed8;
       color: #fff;
     }
+
+    /* ==============================================================
+       LUXURY OBSIDIAN & AMBER-GOLD PRO THEME (TAMBU999)
+       ============================================================== */
+    :root {
+      --bg-page: #06080f;
+      --bg-app: #0e111b;
+      --bg-surface: #171c2b;
+      --bg-soft-blue: #1e2538;
+      --primary-blue: #f59e0b;
+      --primary-blue-dark: #d97706;
+      --accent-red: #ef4444;
+      --accent-gold: #fbbf24;
+      --accent-green: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-ice: rgba(251, 191, 36, 0.18);
+      --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.14), transparent 42%),
+        radial-gradient(circle at 80% 85%, rgba(234, 88, 12, 0.12), transparent 45%),
+        linear-gradient(180deg, #05070d 0%, #0a0d17 100%) !important;
+      color: #f8fafc !important;
+    }
+
+    .app-wrapper {
+      background: linear-gradient(180deg, #101422 0%, #0c0f19 45%, #090c14 100%) !important;
+      border-left: 1px solid rgba(251, 191, 36, 0.16);
+      border-right: 1px solid rgba(251, 191, 36, 0.16);
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 24px rgba(245, 158, 11, 0.08) !important;
+    }
+
+    /* 1. Top Header */
+    .top-banner-strip {
+      background:
+        radial-gradient(circle at 50% -20%, rgba(245, 158, 11, 0.25), transparent 65%),
+        linear-gradient(180deg, #181c2e 0%, #101320 100%) !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.22) !important;
+      padding: 8px 12px !important;
+    }
+    .top-banner-strip::before { content: '✦' !important; color: #fbbf24; opacity: 0.22 !important; }
+    .top-banner-strip::after { content: '✦' !important; color: #f97316; opacity: 0.28 !important; }
+
+    .banner-app-icon {
+      width: 34px !important;
+      height: 34px !important;
+      border-radius: 10px !important;
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 60%, #b45309 100%) !important;
+      color: #111827 !important;
+      box-shadow: 0 0 14px rgba(249, 115, 22, 0.45) !important;
+    }
+    .banner-promo-pill {
+      background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(234,88,12,0.28)) !important;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a !important;
+      box-shadow: none !important;
+    }
+    .banner-main-title {
+      font-size: 22px !important;
+      letter-spacing: -0.4px !important;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 55%, #ea580c 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none !important;
+      filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.4));
+    }
+    .banner-main-title span {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .banner-wheel-btn {
+      background: linear-gradient(135deg, #23283d, #161a2b) !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.55) !important;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.25) !important;
+    }
+    .banner-notif-badge {
+      border-color: #101320 !important;
+      background: linear-gradient(135deg, #ef4444, #dc2626) !important;
+    }
+
+    /* 1.5 Luxury Hero Banner Carousel */
+    .hero-carousel-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 6.6;
+      overflow: hidden;
+      background: #0b0e18;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.22);
+    }
+    .hero-slides-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hero-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .hero-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(0.92) contrast(1.06);
+    }
+    .hero-slide-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(8,10,18,0.82) 0%, rgba(8,10,18,0.48) 55%, rgba(8,10,18,0.18) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 16px 18px;
+      gap: 4px;
+    }
+    .hero-pill {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      box-shadow: 0 2px 10px rgba(239, 68, 68, 0.5);
+    }
+    .hero-title {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #ffffff 0%, #fef08a 52%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,0.85));
+    }
+    .hero-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+    }
+    .hero-dots {
+      position: absolute;
+      bottom: 7px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+    }
+    .hero-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.35);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .hero-dot.active {
+      width: 18px;
+      background: linear-gradient(90deg, #fde047, #f97316);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
+    }
+
+    /* 2. Dark-Gold Marquee Bar */
+    .marquee-bar {
+      background: #141827 !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.18) !important;
+      padding: 6px 10px !important;
+    }
+    .marquee-icon {
+      color: #fbbf24 !important;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.55));
+    }
+    .marquee-track {
+      color: #e2e8f0 !important;
+      font-weight: 600 !important;
+    }
+    .marquee-inbox-btn {
+      position: relative;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: linear-gradient(135deg, #272017, #1a1f33);
+      color: #fbbf24;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .marquee-inbox-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+      border: 1.5px solid #141827;
+    }
+
+    /* 3. Auth & Quick Actions Bar */
+    .user-actions-bar {
+      background: linear-gradient(180deg, #171c2d 0%, #121625 100%) !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.16) !important;
+      padding: 9px 10px !important;
+      gap: 8px !important;
+    }
+    .guest-auth-row {
+      gap: 0 !important;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      background: #1b2033;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .btn-guest-auth {
+      border-radius: 0 !important;
+      border: none !important;
+      padding: 8px 10px !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+    }
+    .btn-guest-login {
+      background: transparent !important;
+      color: #fde68a !important;
+    }
+    .btn-guest-reg {
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%) !important;
+      color: #111827 !important;
+      box-shadow: none !important;
+    }
+    .logged-user-box {
+      background: rgba(15, 19, 32, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 12px;
+      padding: 5px 7px;
+    }
+    .logged-username { color: #f8fafc !important; }
+    .logged-bal-val {
+      color: #fbbf24 !important;
+      text-shadow: 0 0 8px rgba(251, 191, 36, 0.35);
+    }
+    .icon-mini-btn, .btn-refresh-bal, .lobby-sound-btn {
+      background: rgba(255, 255, 255, 0.08) !important;
+      border: 1px solid rgba(251, 191, 36, 0.22) !important;
+      color: #fde68a !important;
+    }
+    .qa-item {
+      background: transparent !important;
+    }
+    .qa-icon-box {
+      background: linear-gradient(145deg, #242940, #161a2b) !important;
+      border: 1px solid rgba(251, 191, 36, 0.38) !important;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(254, 240, 138, 0.15) !important;
+      color: #fbbf24 !important;
+    }
+    .qa-label {
+      color: #cbd5e1 !important;
+      font-weight: 700 !important;
+    }
+    .qa-red-pill {
+      background: linear-gradient(135deg, #ef4444, #f97316) !important;
+      border: 1px solid rgba(254, 240, 138, 0.65);
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.5);
+    }
+
+    /* 4. Sidebar & Game Area */
+    .main-game-layout {
+      background: transparent !important;
+    }
+    .sidebar-categories {
+      background: transparent !important;
+    }
+    .cat-btn {
+      background: linear-gradient(180deg, #1a2033 0%, #131726 100%) !important;
+      border: 1px solid rgba(251, 191, 36, 0.14) !important;
+      color: #94a3b8 !important;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3) !important;
+    }
+    .cat-btn.active {
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 65%, #dc2626 100%) !important;
+      border-color: #fde68a !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.48) !important;
+    }
+    .cat-btn.active .cat-name {
+      color: #ffffff !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Curved Sub-Tabs & Search */
+    .sub-tabs-header {
+      background: linear-gradient(180deg, #1b2033 0%, #141827 100%) !important;
+      border: 1px solid rgba(251, 191, 36, 0.22) !important;
+      border-radius: 12px !important;
+      padding: 6px 8px !important;
+      margin-bottom: 8px !important;
+    }
+    .sub-tab {
+      color: #94a3b8 !important;
+      font-weight: 800 !important;
+    }
+    .sub-tab.active {
+      color: #fbbf24 !important;
+      border-bottom-color: #fbbf24 !important;
+    }
+    .game-count-pill {
+      background: rgba(251, 191, 36, 0.14) !important;
+      color: #fde68a !important;
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    .sub-search-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid rgba(254, 240, 138, 0.45);
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #111827;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.38);
+    }
+    .game-search-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+      background: #171c2d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 11px;
+      padding: 5px 9px;
+    }
+    .game-search-bar.open { display: flex; }
+    .game-search-bar input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .game-search-bar input::placeholder { color: #64748b; }
+    .game-search-clear {
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* 3-Col Dark Luxury Game Cards */
+    .game-card {
+      background: linear-gradient(180deg, #1d2336 0%, #131726 100%) !important;
+      border: 1px solid rgba(251, 191, 36, 0.2) !important;
+      border-radius: 13px !important;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.42) !important;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(251, 191, 36, 0.65) !important;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), 0 0 12px rgba(251, 191, 36, 0.22) !important;
+    }
+    .game-card-title {
+      color: #f1f5f9 !important;
+      background: linear-gradient(180deg, transparent, rgba(10, 13, 23, 0.65));
+    }
+    .card-badge-pill.badge-hot {
+      background: linear-gradient(135deg, #ef4444, #f97316) !important;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.55);
+    }
+    .card-badge-pill.badge-best {
+      background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+      color: #111827 !important;
+    }
+    .card-badge-pill.badge-new {
+      background: linear-gradient(135deg, #10b981, #059669) !important;
+    }
+    .empty-category-view {
+      background: #141827 !important;
+      border: 1px solid rgba(251, 191, 36, 0.2) !important;
+      color: #cbd5e1 !important;
+    }
+    .empty-category-title { color: #fbbf24 !important; }
+    .btn-return-all {
+      background: linear-gradient(135deg, #fbbf24, #f97316) !important;
+      color: #111827 !important;
+    }
+
+    /* Floating Hồng Bao Gift Widget */
+    @keyframes hbBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-5px) rotate(2deg); }
+    }
+    .floating-hongbao {
+      position: fixed;
+      right: max(12px, calc(50% - 228px));
+      bottom: 82px;
+      z-index: 95;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .floating-hb-close {
+      position: absolute;
+      top: -6px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .floating-hb-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      border: 2px solid #fde047;
+      background: linear-gradient(145deg, #ef4444 0%, #b91c1c 65%, #7f1d1d 100%);
+      color: #fef08a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.55), 0 0 14px rgba(250, 204, 21, 0.45);
+      animation: hbBounce 2.6s ease-in-out infinite;
+    }
+    .floating-hb-btn .hb-ico { font-size: 22px; line-height: 1; }
+    .floating-hb-btn .hb-txt { font-size: 8.5px; font-weight: 900; letter-spacing: 0.2px; color: #fef08a; }
+    .floating-top-btn {
+      background: rgba(23, 28, 43, 0.92) !important;
+      border: 1px solid rgba(251, 191, 36, 0.45) !important;
+      color: #fbbf24 !important;
+      bottom: 148px !important;
+    }
+
+    /* 5. Bottom Navigation Bar */
+    .bottom-nav-bar {
+      background: rgba(14, 17, 28, 0.96) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(251, 191, 36, 0.28) !important;
+      box-shadow: 0 -6px 22px rgba(0, 0, 0, 0.65) !important;
+    }
+    .nav-item { color: #94a3b8 !important; }
+    .nav-item.active { color: #fbbf24 !important; }
+    .nav-item.active .nav-icon-wrap {
+      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.65));
+      transform: translateY(-2px);
+    }
+    .nav-badge-count {
+      background: linear-gradient(135deg, #ef4444, #f97316) !important;
+      border: 1px solid #fef08a !important;
+    }
+
+    /* 6. Dark-Luxury Modals & Unified Profile/Kho Do */
+    .modal-overlay {
+      background: rgba(4, 6, 12, 0.78) !important;
+      backdrop-filter: blur(6px);
+    }
+    .modal-box {
+      background: linear-gradient(180deg, #161b2c 0%, #101422 100%) !important;
+      border: 1px solid rgba(251, 191, 36, 0.28) !important;
+      color: #f1f5f9 !important;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 24px rgba(245, 158, 11, 0.12) !important;
+    }
+    .modal-top-header {
+      background: linear-gradient(135deg, #231c14 0%, #1a1f33 65%, #141827 100%) !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.25) !important;
+      color: #fde68a !important;
+    }
+    .modal-top-header h3 { color: #fde68a !important; }
+    .modal-x-btn {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #f8fafc !important;
+    }
+    .modal-header-tabs {
+      background: #121624 !important;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.2) !important;
+    }
+    .auth-tab-btn {
+      background: transparent !important;
+      color: #94a3b8 !important;
+    }
+    .auth-tab-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #f97316) !important;
+      color: #111827 !important;
+    }
+    .form-group label { color: #cbd5e1 !important; }
+    .form-control {
+      background: #0d111d !important;
+      border: 1px solid rgba(251, 191, 36, 0.28) !important;
+      color: #f8fafc !important;
+    }
+    .form-control:focus {
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.18) !important;
+    }
+    .info-callout {
+      background: rgba(245, 158, 11, 0.12) !important;
+      border: 1px solid rgba(251, 191, 36, 0.35) !important;
+      color: #fde68a !important;
+    }
+    .btn-primary-full {
+      background: linear-gradient(135deg, #fbbf24 0%, #f97316 100%) !important;
+      color: #111827 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 4px 14px rgba(249, 115, 22, 0.38) !important;
+    }
+    .btn-gold-full {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%) !important;
+      color: #111827 !important;
+      font-weight: 900 !important;
+    }
+    .profile-field {
+      background: #1a2033 !important;
+      border: 1px solid rgba(251, 191, 36, 0.16) !important;
+      color: #e2e8f0 !important;
+    }
+    .profile-field span:first-child { color: #94a3b8 !important; }
+    #profUsername { color: #f8fafc !important; }
+    #profBalance { color: #fbbf24 !important; }
+    #profVipBonus { color: #fde68a !important; }
+    #profVipNext { color: #94a3b8 !important; }
+    .prof-hero-card {
+      background: linear-gradient(135deg, #211d18 0%, #1a2035 60%, #14192b 100%) !important;
+      border: 1px solid rgba(251, 191, 36, 0.32) !important;
+    }
+    .prof-avatar-card, .prof-wardrobe-card {
+      background: #131827 !important;
+      border: 1px solid rgba(251, 191, 36, 0.18) !important;
+    }
+    .prof-avatar-card strong { color: #fde68a !important; }
+    .preset-av-btn {
+      background: #1c2236 !important;
+      border-color: rgba(251, 191, 36, 0.2) !important;
+    }
+    .preset-av-btn.active {
+      border-color: #fbbf24 !important;
+      background: rgba(251, 191, 36, 0.2) !important;
+    }
+    .prof-app-tabs {
+      background: #0c101b !important;
+      border: 1px solid rgba(251, 191, 36, 0.2) !important;
+    }
+    .prof-app-tab { color: #94a3b8 !important; }
+    .prof-app-tab.active {
+      background: linear-gradient(135deg, #fbbf24, #f97316) !important;
+      color: #111827 !important;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.4) !important;
+    }
+    .prof-menu-list {
+      background: #161b2c !important;
+      border: 1px solid rgba(251, 191, 36, 0.18) !important;
+    }
+    .prof-menu-item {
+      background: transparent !important;
+      color: #f1f5f9 !important;
+      border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    .prof-menu-item:active { background: rgba(251, 191, 36, 0.08) !important; }
+    .prof-menu-ico {
+      background: rgba(251, 191, 36, 0.12) !important;
+    }
+    .prof-menu-badge {
+      background: rgba(251, 191, 36, 0.18) !important;
+      color: #fde68a !important;
+    }
+    .wardrobe-subtab {
+      background: #1a2033 !important;
+      border-color: rgba(251, 191, 36, 0.22) !important;
+      color: #cbd5e1 !important;
+    }
+    .wardrobe-subtab.active {
+      background: linear-gradient(135deg, #fbbf24, #f97316) !important;
+      border-color: #fde68a !important;
+      color: #111827 !important;
+    }
+    .wardrobe-count-pill {
+      background: rgba(255, 255, 255, 0.1) !important;
+      color: #e2e8f0 !important;
+    }
+    .wardrobe-subtab.active .wardrobe-count-pill {
+      background: rgba(17, 24, 39, 0.22) !important;
+      color: #111827 !important;
+    }
+    .rarity-pill {
+      background: #1a2033 !important;
+      border-color: rgba(251, 191, 36, 0.2) !important;
+      color: #cbd5e1 !important;
+    }
+    .rarity-pill.active {
+      background: linear-gradient(135deg, #fbbf24, #f97316) !important;
+      border-color: #fde68a !important;
+      color: #111827 !important;
+    }
+    .frame-tile {
+      background: linear-gradient(180deg, #1c2236 0%, #131827 100%) !important;
+      border-color: rgba(251, 191, 36, 0.18) !important;
+      color: #f1f5f9 !important;
+    }
+    .frame-tile.equipped {
+      border-color: #10b981 !important;
+      background: linear-gradient(180deg, #113028 0%, #0d211d 100%) !important;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    }
+    .frame-tile.locked {
+      background: #111523 !important;
+      opacity: 0.62;
+    }
+    .prof-vip-note {
+      background: rgba(245, 158, 11, 0.14) !important;
+      border-color: rgba(251, 191, 36, 0.38) !important;
+      color: #fde68a !important;
+    }
+    .prof-vip-row {
+      background: #171d2f !important;
+      border-color: rgba(251, 191, 36, 0.18) !important;
+      color: #f1f5f9 !important;
+    }
+    .prof-vip-row div[style*="color:#0f172a"] { color: #f8fafc !important; }
+    .prof-vip-row.unlocked {
+      background: #192238 !important;
+      border-color: rgba(59, 130, 246, 0.4) !important;
+    }
+    .prof-vip-row.current {
+      background: #102a23 !important;
+      border-color: #10b981 !important;
+    }
+    .promo-tab-btn {
+      background: #1a2033 !important;
+      border-color: rgba(251, 191, 36, 0.2) !important;
+      color: #94a3b8 !important;
+    }
+    .promo-tab-btn.active {
+      background: linear-gradient(135deg, #fbbf24, #f97316) !important;
+      border-color: #fde68a !important;
+      color: #111827 !important;
+    }
+    .lb-row, .lb-podium-card, .checkin-day-card, .promo-card, .ref-box {
+      background: #171d2f !important;
+      border-color: rgba(251, 191, 36, 0.2) !important;
+      color: #f1f5f9 !important;
+    }
   </style>
 </head>
 <body>
@@ -1600,29 +2279,59 @@
   <div class="toast-container" id="toastContainer"></div>
 
   <div class="app-wrapper">
-    <!-- 1. Top Festive Blue-White Header Banner -->
+    <!-- 1. Top Luxury Obsidian-Gold Header -->
     <header class="top-banner-strip">
       <div class="banner-brand-left">
-        <div class="banner-app-icon">🎮</div>
-        <div class="banner-promo-pill">ĐẠI TIỆC<br>GIẢI TRÍ</div>
-        <div class="banner-main-title">GAMEVUI<span>24H</span></div>
+        <div class="banner-app-icon">👑</div>
+        <div class="banner-promo-pill">ĐỈNH CAO<br>VIP 24H</div>
+        <div class="banner-main-title">TAMBU<span>999</span></div>
       </div>
       <div class="banner-right-widgets">
         <div class="banner-wheel-btn" onclick="openPromoModal()" title="Sự kiện & Khuyến mãi">
-          🎡
+          🎁
           <span class="banner-notif-badge">3</span>
         </div>
       </div>
     </header>
+
+    <!-- 1.5 Luxury Auto-Sliding Hero Banner Carousel -->
+    <section class="hero-carousel-wrap" aria-label="Khuyến mãi nổi bật">
+      <div class="hero-slides-track" id="heroSlidesTrack">
+        <div class="hero-slide" onclick="openGiftcodeModal()">
+          <img src="/images/hero_banner_1.jpg?v=1" alt="Hồng Bao May Mắn - Giftcode Mỗi Ngày">
+          <div class="hero-slide-scrim">
+            <span class="hero-pill">HỒNG BAO MAY MẮN</span>
+            <div class="hero-title">PHÁT GIFTCODE MỖI NGÀY</div>
+            <div class="hero-sub">✨ Thưởng thêm tới +10% theo hạng VIP vĩnh viễn</div>
+          </div>
+        </div>
+        <div class="hero-slide" onclick="openLeaderboardModal()">
+          <img src="/images/hero_banner_2.jpg?v=1" alt="Đua Top Đại Gia VIP 10">
+          <div class="hero-slide-scrim">
+            <span class="hero-pill">ĐUA TOP ĐẠI GIA</span>
+            <div class="hero-title">VINH DANH BẬC VIP 10</div>
+            <div class="hero-sub">👑 Sở hữu Khung 3D &amp; Skin Bài độc quyền toàn server</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-dots" id="heroDots">
+        <button type="button" class="hero-dot active" onclick="goHeroSlide(0)" aria-label="Slide 1"></button>
+        <button type="button" class="hero-dot" onclick="goHeroSlide(1)" aria-label="Slide 2"></button>
+      </div>
+    </section>
 
     <!-- 2. Announcement Marquee -->
     <div class="marquee-bar">
       <span class="marquee-icon">🔊</span>
       <div class="marquee-viewport">
         <div class="marquee-track">
-          ✅ Chào mừng bạn đến với GAMEVUI 24H — Đã mở thêm 9 siêu phẩm Vòng Quay PG Soft mới nhất (Aztec, Mạt Chược, Neko, Hổ-Trâu-Thỏ-Rồng) đồng bộ 100% ví • Điểm danh Hoàn Trả nhận ngay tới 50.000 đ mỗi ngày • Mời bạn bè nhận +50.000 đ!
+          🏆 Chào mừng đến với TAMBU999 — 42 Siêu Phẩm Vòng Quay, Bắn Cá, Tiến Lên Miền Nam &amp; Xì Dách Phòng đồng bộ 100% ví • Nhập Giftcode nhận thêm tới +10% theo hạng VIP • Điểm danh Hoàn Trả nhận quà mỗi ngày • Mời bạn bè nhận ngay +50.000 đ!
         </div>
       </div>
+      <button type="button" class="marquee-inbox-btn" onclick="openPromoModal()" title="Thông báo & Sự kiện">
+        📩
+        <span class="marquee-inbox-dot"></span>
+      </button>
     </div>
 
     <!-- 3. User Status & 4 Top Quick Actions -->
@@ -1658,7 +2367,7 @@
       <!-- 4 Action Icons -->
       <div class="quick-actions-4">
         <div class="qa-item" onclick="openGiftcodeModal()">
-          <span class="qa-red-pill">FREE</span>
+          <span class="qa-red-pill">+10%</span>
           <div class="qa-icon-box">🎁</div>
           <span class="qa-label">Nhập Code</span>
         </div>
@@ -1671,9 +2380,9 @@
           <div class="qa-icon-box">👥</div>
           <span class="qa-label">Mời Bạn</span>
         </div>
-        <div class="qa-item" onclick="openAgencyModal()">
-          <div class="qa-icon-box">🤝</div>
-          <span class="qa-label">Đại Lý</span>
+        <div class="qa-item" onclick="openProfileModal('vip')">
+          <div class="qa-icon-box">👑</div>
+          <span class="qa-label">SVIP</span>
         </div>
       </div>
     </div>
@@ -1720,11 +2429,19 @@
       <main class="game-content-area">
         <div class="sub-tabs-header">
           <div class="sub-tabs-group">
-            <div class="sub-tab active" onclick="switchSubTab('hot', this)">Hot Nhất</div>
-            <div class="sub-tab" onclick="switchSubTab('new', this)">Mới Nhất</div>
-            <div class="sub-tab" onclick="switchSubTab('fav', this)">Yêu Thích</div>
+            <div class="sub-tab active" onclick="switchSubTab('hot', this)">HOT</div>
+            <div class="sub-tab" onclick="switchSubTab('new', this)">MỚI</div>
+            <div class="sub-tab" onclick="switchSubTab('fav', this)">YÊU THÍCH</div>
           </div>
-          <span class="game-count-pill" id="gameCountBadge">42 Game</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="game-count-pill" id="gameCountBadge">42 Game</span>
+            <button type="button" class="sub-search-btn" onclick="toggleGameSearch()" title="Tìm trò chơi">🔍</button>
+          </div>
+        </div>
+        <div class="game-search-bar" id="gameSearchBar">
+          <span>🔍</span>
+          <input type="text" id="gameSearchInput" placeholder="Tìm tên game (vd: Tiến Lên, Bắn Cá, Neko...)" oninput="handleGameSearch(this.value)">
+          <button type="button" class="game-search-clear" onclick="clearGameSearch()">✕</button>
         </div>
 
         <!-- 3-Column Game Grid (42 Real Playable Games) -->
@@ -2184,6 +2901,15 @@
 
     <button class="floating-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">⬆ TOP</button>
 
+    <!-- Floating Hồng Bao Gift Widget -->
+    <div class="floating-hongbao" id="floatingHongbao">
+      <button type="button" class="floating-hb-close" onclick="document.getElementById('floatingHongbao').style.display='none'" title="Đóng">✕</button>
+      <button type="button" class="floating-hb-btn" onclick="openGiftcodeModal()" title="Nhập Giftcode nhận quà">
+        <span class="hb-ico">🧧</span>
+        <span class="hb-txt">QUÀ VIP</span>
+      </button>
+    </div>
+
     <!-- 5. Bottom Navigation Bar -->
     <nav class="bottom-nav-bar">
       <div class="nav-item active" id="navHome" onclick="resetToAllCategories()">
@@ -2251,7 +2977,7 @@
       </div>
       <div class="modal-body">
         <!-- Hero Card luôn hiển thị -->
-        <div style="display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #dbeafe; border-radius:14px; padding:14px 12px; margin-bottom:12px;">
+        <div class="prof-hero-card" style="display:flex; align-items:center; gap:14px; background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1px solid #dbeafe; border-radius:14px; padding:14px 12px; margin-bottom:12px;">
           <div class="av-wrap av-lg frame-none" id="profAvatarWrap" style="margin:2px;">
             <div class="av-inner" id="profAvatarInner">U</div>
             <span class="av-frame-icon" id="profFrameIcon"></span>
@@ -2289,7 +3015,7 @@
           </div>
 
           <!-- Đổi Ảnh Đại Diện -->
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
+          <div class="prof-avatar-card" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:10px; margin-bottom:12px;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <strong style="font-size:12.5px; color:#1e293b;">🖼️ Ảnh Đại Diện</strong>
               <label style="background:#1d6ef2; color:#fff; font-size:11px; font-weight:700; padding:5px 10px; border-radius:8px; cursor:pointer;">
@@ -2325,7 +3051,7 @@
 
         <!-- TAB 2: KHO ĐỒ HỢP NHẤT (KHUNG AVATAR & SKIN BỘ BÀI) -->
         <div id="ptabPanelWardrobe" style="display:none;">
-          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px;">
+          <div class="prof-wardrobe-card" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:13px; padding:10px;">
             <div class="wardrobe-subtabs">
               <button type="button" class="wardrobe-subtab active" id="wsubBtnFrames" onclick="switchWardrobeSub('frames')">
                 <span>✨ Khung Avatar</span>
@@ -2636,6 +3362,44 @@
       m.style.display = 'none';
     }
 
+    let currentSearchQuery = '';
+    let heroSlideIdx = 0;
+
+    function goHeroSlide(idx) {
+      const track = document.getElementById('heroSlidesTrack');
+      const dots = document.querySelectorAll('#heroDots .hero-dot');
+      if (!track || !dots.length) return;
+      heroSlideIdx = ((idx % dots.length) + dots.length) % dots.length;
+      track.style.transform = `translateX(-${heroSlideIdx * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle('active', i === heroSlideIdx));
+    }
+    setInterval(() => { goHeroSlide(heroSlideIdx + 1); }, 4500);
+
+    function toggleGameSearch() {
+      const bar = document.getElementById('gameSearchBar');
+      const inp = document.getElementById('gameSearchInput');
+      if (!bar) return;
+      const opening = !bar.classList.contains('open');
+      bar.classList.toggle('open', opening);
+      if (opening && inp) {
+        setTimeout(() => inp.focus(), 60);
+      } else if (!opening) {
+        clearGameSearch();
+      }
+    }
+
+    function handleGameSearch(val) {
+      currentSearchQuery = String(val || '').trim().toLowerCase();
+      applyGameFilters();
+    }
+
+    function clearGameSearch() {
+      currentSearchQuery = '';
+      const inp = document.getElementById('gameSearchInput');
+      if (inp) inp.value = '';
+      applyGameFilters();
+    }
+
     function applyGameFilters() {
       const cards = document.querySelectorAll('.game-card');
       const emptyView = document.getElementById('emptyCategoryView');
@@ -2647,6 +3411,10 @@
         const cardCat = card.getAttribute('data-cat');
         const gameKey = card.getAttribute('data-game');
         const tier = card.getAttribute('data-tier');
+        const titleEl = card.querySelector('.game-card-title');
+        const titleText = (titleEl ? titleEl.textContent : '').toLowerCase();
+        const imgEl = card.querySelector('img');
+        const altText = (imgEl ? (imgEl.getAttribute('alt') || '') : '').toLowerCase();
 
         let matchCat = (currentCategory === 'all') ||
           (currentCategory === 'favorite' ? favs.includes(gameKey) : cardCat === currentCategory);
@@ -2658,7 +3426,12 @@
           matchSub = (tier === 'new');
         }
 
-        if (matchCat && matchSub) {
+        let matchSearch = true;
+        if (currentSearchQuery) {
+          matchSearch = titleText.includes(currentSearchQuery) || altText.includes(currentSearchQuery) || String(gameKey || '').toLowerCase().includes(currentSearchQuery);
+        }
+
+        if (matchCat && matchSub && matchSearch) {
           card.style.display = 'flex';
           visibleCount++;
         } else {
@@ -3277,8 +4050,11 @@
       e.target.value = '';
     }
 
-    async function openProfileModal() {
+    async function openProfileModal(initialTab) {
       if (!currentUserSession) { openAuthModal('login'); return; }
+      if (initialTab === 'info' || initialTab === 'wardrobe' || initialTab === 'vip') {
+        window._profileTab = initialTab;
+      }
       document.getElementById('profUsername').textContent = currentUserSession.username;
       document.getElementById('profBalance').textContent = formatVND(currentUserSession.balance);
       document.getElementById('profRole').textContent = currentUserSession.role === 'admin' ? 'Quản Trị Viên (Admin)' : 'Thành Viên';
