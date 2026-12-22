@@ -2371,7 +2371,15 @@ const BGAMING_GAMES = {
     ScratchDice: { name: '🎟️ Cào Xí Ngầu', badge: 'ARCADE' },
     EuropeanRoulette: { name: '🎡 Roulette Châu Âu', badge: 'CASINO' },
     RocketDiceXY: { name: '🎲 Xúc Xắc Tên Lửa', badge: 'CASINO' },
-    MultihandBlackjack: { name: '🃏 Blackjack Đa Tay', badge: 'GAME BÀI' }
+    MultihandBlackjack: { name: '🃏 Blackjack Đa Tay', badge: 'GAME BÀI' },
+    PlinkoXY: { name: '🟣 Plinko XY', badge: 'ARCADE' },
+    EasterPlinko: { name: '🥚 Plinko Phục Sinh', badge: 'ARCADE' },
+    FrenchRoulette: { name: '🎡 Roulette Pháp', badge: 'CASINO' },
+    AmericanRoulette: { name: '🎡 Roulette Mỹ', badge: 'CASINO' },
+    BonanzaBillion: { name: '💎 Kho Báu Tỷ Phú', badge: 'VÒNG QUAY' },
+    AztecMagicBonanza: { name: '🗿 Phép Thuật Aztec', badge: 'VÒNG QUAY' },
+    DiceBonanza: { name: '🎲 Xúc Xắc Bonanza', badge: 'VÒNG QUAY' },
+    GoldRushWithJohnny: { name: '⛏️ Cơn Sốt Vàng', badge: 'VÒNG QUAY' }
 };
 
 app.get('/game/bgaming/:slug', async (req, res) => {
@@ -2439,7 +2447,13 @@ app.get('/game/bgaming/:slug', async (req, res) => {
 // 6B. ROUTE PRAGMATIC PLAY DEMO (DJ MÈO / DJ NEKO)
 // -------------------------------------------------------------
 const PRAGMATIC_GAMES = {
-    vs10djneko: { name: '🎧 DJ Mèo (DJ Neko)', badge: 'PRAGMATIC' }
+    vs10djneko: { name: '🎧 DJ Mèo (DJ Neko)', badge: 'PRAGMATIC' },
+    vs10bbbonanza: { name: '🎣 Câu Cá Big Bass', badge: 'BẮN CÁ' },
+    vs10bxmasbnza: { name: '🎄 Câu Cá Giáng Sinh', badge: 'BẮN CÁ' },
+    vs20olympgate: { name: '⚡ Cổng Olympus', badge: 'VÒNG QUAY' },
+    vs20fruitsw: { name: '🍭 Kẹo Ngọt Sweet Bonanza', badge: 'VÒNG QUAY' },
+    vs20starlight: { name: '🌟 Công Chúa Ánh Sao', badge: 'VÒNG QUAY' },
+    vs20sugarrush: { name: '🍬 Cơn Sốt Kẹo Đường', badge: 'VÒNG QUAY' }
 };
 
 app.get('/game/pragmatic/:symbol', async (req, res) => {
@@ -2522,7 +2536,13 @@ const PG_GAMES = {
     '53': 'Chim Cánh Cụt Băng',
     '130': 'Heo Vàng May Mắn',
     '1420892': 'DJ Vàng Sôi Động (Rave Party)',
-    '117': 'Đêm Cocktail'
+    '117': 'Đêm Cocktail',
+    '68': 'Chuột May Mắn (Fortune Mouse)',
+    '54': 'Kho Báu Thuyền Trưởng',
+    '75': 'Thần Voi May Mắn (Ganesha)',
+    '48': 'Song Hỷ Lâm Môn (Double Fortune)',
+    '100': 'Kẹo Ngọt Siêu Thắng',
+    '39': 'Heo Vàng Tài Lộc (Piggy Gold)'
 };
 
 app.get('/:gameId/index.html', async (req, res, next) => {
