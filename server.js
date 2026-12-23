@@ -34,6 +34,8 @@ const userSchema = new mongoose.Schema({
     bannedAt: { type: Date, default: null },
     lastCheckinDate: { type: String, default: '' },
     checkinStreak: { type: Number, default: 0 },
+    lastRescueAt: { type: Date, default: null },
+    rescueCount: { type: Number, default: 0 },
     referredBy: { type: String, default: '' },
     referralCount: { type: Number, default: 0 },
     referralEarnings: { type: Number, default: 0 },
@@ -79,6 +81,7 @@ const RARITY_META = {
 
 const CardSkinCatalog = require('./public/card-skins-catalog');
 const TitleCatalog = require('./public/titles-catalog');
+const { registerLiveTables } = require('./live-tables');
 const DEFAULT_FRAMES = [
     // BÌNH THƯỜNG (common)
     { id: 'none', name: 'Mặc Định', icon: '', rarity: 'common', minVip: 0, exclusive: false, colors: ['#94a3b8', '#64748b'] },
@@ -170,7 +173,8 @@ function defaultPortalData() {
                 createdAt: now
             }
         ],
-        customFrames: []
+        customFrames: [],
+        transfers: []
     };
 }
 
@@ -186,7 +190,8 @@ function loadPortalData() {
             announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
             events: Array.isArray(parsed.events) ? parsed.events : [],
             tournaments: Array.isArray(parsed.tournaments) ? parsed.tournaments : [],
-            customFrames: Array.isArray(parsed.customFrames) ? parsed.customFrames : []
+            customFrames: Array.isArray(parsed.customFrames) ? parsed.customFrames : [],
+            transfers: Array.isArray(parsed.transfers) ? parsed.transfers : []
         };
     } catch (e) {
         return defaultPortalData();
@@ -2046,6 +2051,196 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         });
     } catch (err) {
         res.status(500).json({ ok: false, msg: 'Lỗi nhận thưởng điểm danh: ' + err.message });
+    }
+});
+
+// -------------------------------------------------------------
+// LIVE MULTIPLAYER TABLES (Tài Xỉu & Xóc Đĩa)
+// -------------------------------------------------------------
+registerLiveTables(app, {
+    dbGetUserBalance,
+    dbSetUserBalance,
+    getUserPublicInfo: async (username) => {
+        const u = await dbFindUser(username);
+        if (!u) return { vipLevel: 0, equippedTitle: '' };
+        return { vipLevel: computeEffectiveVip(u), equippedTitle: u.equippedTitle || '' };
+    }
+});
+
+// -------------------------------------------------------------
+// CHUYỂN TIỀN CỨU NHAU (P2P TRANSFER) & CỨU TRỢ CHÁY TÚI (RESCUE)
+// -------------------------------------------------------------
+const RESCUE_THRESHOLD = 5;          // Dưới 5 token (5.000đ)
+const RESCUE_REWARD = 50;            // Tặng 50 token (50.000đ)
+const RESCUE_COOLDOWN_MS = 3600000;  // 60 phút
+
+app.post('/api/wallet/transfer', express.json(), async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const body = req.body || {};
+        const fromUser = String((session && session.username) || body.fromUser || '').trim().toLowerCase();
+        const toUser = String(body.toUser || '').trim().toLowerCase();
+        const amount = Number(Number(body.amount).toFixed(2));
+        const note = String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+
+        if (!fromUser) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập để chuyển tiền!' });
+        if (!toUser) return res.status(400).json({ ok: false, msg: 'Vui lòng nhập tên người nhận!' });
+        if (fromUser === toUser) return res.status(400).json({ ok: false, msg: 'Không thể tự chuyển tiền cho chính mình!' });
+        if (!Number.isFinite(amount) || amount < 10) return res.status(400).json({ ok: false, msg: 'Số tiền chuyển tối thiểu là 10 (10.000đ)!' });
+        if (amount > 50000000) return res.status(400).json({ ok: false, msg: 'Mỗi lần chuyển tối đa 50.000.000 (50 Tỷ đ)!' });
+
+        const sender = await dbFindUser(fromUser);
+        const receiver = await dbFindUser(toUser);
+        if (!sender) return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản gửi!' });
+        if (!receiver) return res.status(404).json({ ok: false, msg: `Không tìm thấy người chơi "${toUser}"!` });
+        if (sender.isBanned) return res.status(403).json({ ok: false, msg: '🚫 Tài khoản của bạn đã bị khóa!' });
+        if (receiver.isBanned) return res.status(403).json({ ok: false, msg: '🚫 Tài khoản người nhận đang bị khóa!' });
+
+        const senderBal = await dbGetUserBalance(fromUser);
+        if (senderBal < amount) {
+            return res.status(400).json({ ok: false, msg: `Số dư không đủ! Hiện có ${senderBal.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}.` });
+        }
+        const receiverBal = await dbGetUserBalance(toUser);
+        if (receiverBal + amount > MAX_BALANCE) {
+            return res.status(400).json({ ok: false, msg: 'Ví người nhận đã đạt giới hạn tối đa 100 Tỷ!' });
+        }
+
+        const newSenderBal = Number((senderBal - amount).toFixed(2));
+        const newReceiverBal = Math.min(MAX_BALANCE, Number((receiverBal + amount).toFixed(2)));
+
+        await dbSetUserBalance(fromUser, newSenderBal);
+        await dbSetUserBalance(toUser, newReceiverBal);
+
+        const transfer = {
+            id: 'tf_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            from: fromUser,
+            to: toUser,
+            amount,
+            note,
+            createdAt: new Date().toISOString()
+        };
+
+        const pData = loadPortalData();
+        pData.transfers = Array.isArray(pData.transfers) ? pData.transfers : [];
+        pData.transfers.unshift(transfer);
+        if (pData.transfers.length > 200) pData.transfers = pData.transfers.slice(0, 200);
+        savePortalData(pData);
+
+        console.log(`[Transfer] ✅ ${fromUser} -> ${toUser}: ${amount} | ${note}`);
+        res.json({
+            ok: true,
+            balance: newSenderBal,
+            transfer,
+            msg: `💸 Đã chuyển ${amount.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} cho ${toUser}!`
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi chuyển tiền: ' + err.message });
+    }
+});
+
+app.get('/api/wallet/transfers', async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const username = String((session && session.username) || req.query.username || req.query.user || '').trim().toLowerCase();
+        if (!username) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập!' });
+
+        const pData = loadPortalData();
+        const list = (Array.isArray(pData.transfers) ? pData.transfers : [])
+            .filter(t => t && (t.from === username || t.to === username))
+            .slice(0, 20);
+        res.json({ ok: true, transfers: list });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi tải lịch sử chuyển tiền: ' + err.message });
+    }
+});
+
+app.get('/api/wallet/rescue/status', async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const username = String((session && session.username) || req.query.username || req.query.user || '').trim().toLowerCase();
+        if (!username) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập!' });
+
+        const user = await dbFindUser(username);
+        if (!user) return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+
+        const balance = await dbGetUserBalance(username);
+        const lastMs = user.lastRescueAt ? new Date(user.lastRescueAt).getTime() : 0;
+        const elapsed = Date.now() - lastMs;
+        const remainingMs = lastMs > 0 ? Math.max(0, RESCUE_COOLDOWN_MS - elapsed) : 0;
+        const eligible = balance < RESCUE_THRESHOLD && remainingMs === 0 && !user.isBanned;
+
+        res.json({
+            ok: true,
+            eligible,
+            balance,
+            threshold: RESCUE_THRESHOLD,
+            reward: RESCUE_REWARD,
+            remainingMs,
+            rescueCount: Number(user.rescueCount || 0)
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi kiểm tra cứu trợ: ' + err.message });
+    }
+});
+
+app.post('/api/wallet/rescue/claim', express.json(), async (req, res) => {
+    try {
+        const session = getSessionUser(req);
+        const username = String((session && session.username) || (req.body && req.body.username) || '').trim().toLowerCase();
+        if (!username) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập!' });
+
+        const user = await dbFindUser(username);
+        if (!user) return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+        if (user.isBanned) return res.status(403).json({ ok: false, msg: '🚫 Tài khoản của bạn đã bị khóa!' });
+
+        const balance = await dbGetUserBalance(username);
+        if (balance >= RESCUE_THRESHOLD) {
+            return res.status(400).json({ ok: false, msg: `Chỉ nhận cứu trợ khi số dư dưới ${RESCUE_THRESHOLD} (5.000đ)!` });
+        }
+
+        const lastMs = user.lastRescueAt ? new Date(user.lastRescueAt).getTime() : 0;
+        const remainingMs = lastMs > 0 ? Math.max(0, RESCUE_COOLDOWN_MS - (Date.now() - lastMs)) : 0;
+        if (remainingMs > 0) {
+            const mins = Math.ceil(remainingMs / 60000);
+            return res.status(400).json({ ok: false, msg: `Vui lòng chờ ${mins} phút nữa để nhận lượt cứu trợ tiếp theo!` });
+        }
+
+        const nowDate = new Date();
+        const newBalance = Math.min(MAX_BALANCE, Number((balance + RESCUE_REWARD).toFixed(2)));
+        await dbSetUserBalance(username, newBalance);
+
+        if (isMongoConnected) {
+            try {
+                await User.findOneAndUpdate(
+                    { username },
+                    { $set: { lastRescueAt: nowDate }, $inc: { rescueCount: 1 } }
+                );
+            } catch (e) {
+                console.error('[MongoDB Rescue Error]', e.message);
+            }
+        }
+
+        const data = loadLocalData();
+        if (data.admin && data.admin.username === username) {
+            data.admin.lastRescueAt = nowDate.toISOString();
+            data.admin.rescueCount = Number(data.admin.rescueCount || 0) + 1;
+            saveLocalData(data);
+        } else if (data.users && data.users[username]) {
+            data.users[username].lastRescueAt = nowDate.toISOString();
+            data.users[username].rescueCount = Number(data.users[username].rescueCount || 0) + 1;
+            saveLocalData(data);
+        }
+
+        console.log(`[Rescue] 🆘 [${username}] nhận cứu trợ +${RESCUE_REWARD} => ${newBalance}`);
+        res.json({
+            ok: true,
+            balance: newBalance,
+            reward: RESCUE_REWARD,
+            remainingMs: RESCUE_COOLDOWN_MS,
+            msg: `🆘 Cứu trợ thành công! Nhận ngay +${RESCUE_REWARD} (50.000đ) để gỡ gạc!`
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi nhận cứu trợ: ' + err.message });
     }
 });
 

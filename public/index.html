@@ -2750,6 +2750,92 @@
       flex-direction: column !important;
       gap: 2px !important;
     }
+    /* Transfer & Broke Rescue Modal */
+    .tf-mini-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      border-radius: 6px;
+      padding: 1px 5px;
+      font-size: 11px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .rescue-pill-mini {
+      display: none;
+      align-items: center;
+      gap: 3px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      border: 1px solid #fecaca;
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      animation: rescuePulse 1.2s infinite;
+      white-space: nowrap;
+    }
+    .rescue-pill-mini.show { display: inline-flex; }
+    @keyframes rescuePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+    }
+    .tf-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+    .tf-chip {
+      flex: 1;
+      min-width: 54px;
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tf-chip:hover { border-color: #fde047; }
+    .tf-history {
+      margin-top: 12px;
+      max-height: 165px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tf-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+    }
+    .tf-row .amt-out { color: #f87171; font-weight: 900; }
+    .tf-row .amt-in { color: #4ade80; font-weight: 900; }
+    .rescue-hero {
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.65), rgba(30, 15, 20, 0.9));
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      border-radius: 14px;
+      padding: 16px 12px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .rescue-amount {
+      font-size: 32px;
+      font-weight: 900;
+      color: #fde047;
+      margin: 4px 0;
+    }
+    .tf-msg {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 16px;
+    }
   </style>
 </head>
 <body>
@@ -2838,6 +2924,8 @@
             <span class="coin-star-badge">★</span>
             <span class="logged-bal-val" id="displayUserBalance" title="1 = 1.000 VND">0</span>
             <button class="btn-refresh-bal" onclick="manualRefreshBalance()" title="Làm mới số dư">🔄</button>
+            <button class="tf-mini-btn" type="button" onclick="openTransferModal('transfer')" title="Chuyển tiền & Cứu trợ">💸</button>
+            <button class="rescue-pill-mini" id="rescuePillBtn" type="button" onclick="openTransferModal('rescue')" title="Nhận cứu trợ cháy túi">🆘 Cứu</button>
             <button class="lobby-sound-btn" id="lobbySoundBtn" type="button" onclick="toggleLobbySound()" title="Bật/tắt âm thanh nhận tiền">🔊</button>
           </div>
         </div>
@@ -3717,6 +3805,10 @@
               <span class="prof-menu-left"><span class="prof-menu-ico">🛒</span><span>Cửa Hàng Siêu Cấp (Khung &amp; Danh Hiệu)</span></span>
               <span class="prof-menu-right"><span class="prof-menu-badge">1 Tỷ+</span><span class="prof-menu-chev">›</span></span>
             </button>
+            <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openTransferModal('transfer');">
+              <span class="prof-menu-left"><span class="prof-menu-ico">💸</span><span>Chuyển Tiền &amp; Cứu Trợ Cháy Túi</span></span>
+              <span class="prof-menu-right"><span class="prof-menu-badge">+50 FREE</span><span class="prof-menu-chev">›</span></span>
+            </button>
             <button type="button" class="prof-menu-item" onclick="closeModal('profileModal'); openReferralModal();">
               <span class="prof-menu-left"><span class="prof-menu-ico">👥</span><span>Mời Bạn Bè Nhận Thưởng</span></span>
               <span class="prof-menu-right"><span class="prof-menu-badge">+50</span><span class="prof-menu-chev">›</span></span>
@@ -3955,6 +4047,61 @@
         <div class="shop-grid" id="shopItemsGrid"></div>
         <div style="font-size:10px;color:#94a3b8;text-align:center;margin-top:8px;">
           ✨ Tất cả vật phẩm Shop đều là hàng Siêu Cấp vĩnh viễn (từ 1 Tỷ đ = 1.000.000) • Hiển thị trên BXH &amp; bàn Tiến Lên / Xì Dách!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Chuyển Tiền Cứu Nhau & Cứu Trợ Cháy Túi -->
+  <div class="modal-overlay" id="transferModal" onclick="if(event.target === this) closeModal('transferModal')">
+    <div class="modal-box">
+      <div class="modal-top-header">
+        <h3>💸 CHUYỂN TIỀN &amp; CỨU TRỢ</h3>
+        <button class="modal-x-btn" onclick="closeModal('transferModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="shop-bal-bar">
+          <span style="color:#cbd5e1;font-weight:700;">💰 Số dư hiện tại:</span>
+          <span class="shop-bal-val" id="tfBalanceVal">0</span>
+        </div>
+        <div class="shop-tabs">
+          <button type="button" class="shop-tab-btn active" id="tfTabTransfer" onclick="switchTransferTab('transfer')">💸 Chuyển Tiền</button>
+          <button type="button" class="shop-tab-btn" id="tfTabRescue" onclick="switchTransferTab('rescue')">🆘 Cứu Trợ Cháy Túi</button>
+        </div>
+
+        <div id="tfPanelTransfer">
+          <label style="display:block;font-size:11px;color:#fde68a;font-weight:800;margin-bottom:4px;">Tên tài khoản người nhận</label>
+          <input type="text" id="tfToUser" placeholder="Ví dụ: phu08" style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(251,191,36,0.35);background:#0f172a;color:#fff;font-size:13px;margin-bottom:9px;outline:none;">
+
+          <label style="display:block;font-size:11px;color:#fde68a;font-weight:800;margin-bottom:4px;">Số tiền chuyển (1 = 1.000đ, tối thiểu 10)</label>
+          <input type="number" id="tfAmount" min="10" step="1" placeholder="Nhập số tiền..." style="width:100%;padding:9px 11px;border-radius:10px;border:1px solid rgba(251,191,36,0.35);background:#0f172a;color:#fff;font-size:13px;outline:none;">
+          <div class="tf-chips">
+            <button type="button" class="tf-chip" onclick="setTransferAmount(50)">50</button>
+            <button type="button" class="tf-chip" onclick="setTransferAmount(100)">100</button>
+            <button type="button" class="tf-chip" onclick="setTransferAmount(500)">500</button>
+            <button type="button" class="tf-chip" onclick="setTransferAmount(1000)">1.000</button>
+            <button type="button" class="tf-chip" onclick="setTransferAmount(5000)">5.000</button>
+          </div>
+
+          <input type="text" id="tfNote" maxlength="60" placeholder="Lời nhắn (tuỳ chọn: gỡ đi bạn hiền...)" style="width:100%;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:#0f172a;color:#fff;font-size:12px;margin-bottom:10px;outline:none;">
+
+          <button type="button" class="btn-primary-full" id="tfSubmitBtn" onclick="submitTransfer()">💸 CHUYỂN NGAY</button>
+          <div class="tf-msg" id="tfMsg"></div>
+
+          <div style="font-size:11px;color:#fde68a;font-weight:800;margin-top:10px;">📜 Lịch sử chuyển nhận gần đây</div>
+          <div class="tf-history" id="tfHistoryList"></div>
+        </div>
+
+        <div id="tfPanelRescue" style="display:none;">
+          <div class="rescue-hero">
+            <div style="font-size:34px;">🆘</div>
+            <div style="font-size:12px;color:#fecaca;font-weight:800;">QUỸ CỨU TRỢ CHÁY TÚI (MỖI 60 PHÚT)</div>
+            <div class="rescue-amount">+50</div>
+            <div style="font-size:11px;color:#e2e8f0;">Áp dụng khi số dư của bạn dưới <strong>5</strong> (5.000đ)</div>
+          </div>
+          <div id="rescueStatusText" style="font-size:12px;color:#cbd5e1;text-align:center;margin-bottom:10px;">Đang kiểm tra điều kiện...</div>
+          <button type="button" class="btn-primary-full" id="rescueClaimBtn" onclick="claimRescue()">🆘 NHẬN CỨU TRỢ NGAY</button>
+          <div class="tf-msg" id="rescueMsg"></div>
         </div>
       </div>
     </div>
@@ -5446,6 +5593,193 @@
       }
     }
 
+    // -------------------------------------------------------------
+    // CHUYỂN TIỀN CỨU NHAU & CỨU TRỢ CHÁY TÚI
+    // -------------------------------------------------------------
+    let rescueTimer = null;
+
+    function syncRescuePill(bal) {
+      const btn = document.getElementById('rescuePillBtn');
+      if (!btn) return;
+      btn.classList.toggle('show', !!currentUserSession && Number(bal) < 5);
+    }
+
+    function openTransferModal(tab) {
+      if (!currentUserSession) {
+        openAuthModal('login');
+        return;
+      }
+      document.getElementById('tfBalanceVal').textContent = formatToken(currentUserSession.balance);
+      document.getElementById('tfMsg').textContent = '';
+      document.getElementById('rescueMsg').textContent = '';
+      document.getElementById('transferModal').classList.add('active');
+      switchTransferTab(tab === 'rescue' ? 'rescue' : 'transfer');
+    }
+
+    function switchTransferTab(tab) {
+      const isRescue = tab === 'rescue';
+      document.getElementById('tfTabTransfer').classList.toggle('active', !isRescue);
+      document.getElementById('tfTabRescue').classList.toggle('active', isRescue);
+      document.getElementById('tfPanelTransfer').style.display = isRescue ? 'none' : 'block';
+      document.getElementById('tfPanelRescue').style.display = isRescue ? 'block' : 'none';
+      if (isRescue) loadRescueStatus();
+      else loadTransferHistory();
+    }
+
+    function setTransferAmount(v) {
+      const el = document.getElementById('tfAmount');
+      if (el) el.value = v;
+    }
+
+    async function loadTransferHistory() {
+      const el = document.getElementById('tfHistoryList');
+      if (!el || !currentUserSession) return;
+      el.innerHTML = '<div style="font-size:11px;color:#94a3b8;text-align:center;padding:8px;">Đang tải...</div>';
+      try {
+        const res = await fetch(`/api/wallet/transfers?username=${encodeURIComponent(currentUserSession.username)}`, {
+          headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('game_token') || '') }
+        });
+        const d = await res.json();
+        if (!d.ok || !d.transfers || d.transfers.length === 0) {
+          el.innerHTML = '<div style="font-size:11px;color:#64748b;text-align:center;padding:10px;">Chưa có giao dịch chuyển tiền nào.</div>';
+          return;
+        }
+        const me = String(currentUserSession.username).toLowerCase();
+        el.innerHTML = d.transfers.map(t => {
+          const isOut = t.from === me;
+          const timeStr = new Date(t.createdAt).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+          return `<div class="tf-row">
+            <div>
+              <div style="font-weight:800;color:#f8fafc;">${isOut ? '→ ' + t.to : '← ' + t.from}</div>
+              <div style="font-size:10px;color:#94a3b8;">${t.note ? t.note + ' • ' : ''}${timeStr}</div>
+            </div>
+            <div class="${isOut ? 'amt-out' : 'amt-in'}">${isOut ? '-' : '+'}${formatToken(t.amount)}</div>
+          </div>`;
+        }).join('');
+      } catch (e) {
+        el.innerHTML = '<div style="font-size:11px;color:#ef4444;text-align:center;padding:8px;">Lỗi tải lịch sử.</div>';
+      }
+    }
+
+    async function submitTransfer() {
+      if (!currentUserSession) return openAuthModal('login');
+      const toUser = String(document.getElementById('tfToUser').value || '').trim().toLowerCase();
+      const amount = Number(document.getElementById('tfAmount').value);
+      const note = String(document.getElementById('tfNote').value || '').trim();
+      const msgEl = document.getElementById('tfMsg');
+      const btn = document.getElementById('tfSubmitBtn');
+
+      msgEl.style.color = '#f87171';
+      if (!toUser) { msgEl.textContent = 'Vui lòng nhập tên tài khoản người nhận!'; return; }
+      if (!Number.isFinite(amount) || amount < 10) { msgEl.textContent = 'Số tiền tối thiểu là 10 (10.000đ)!'; return; }
+
+      btn.disabled = true;
+      try {
+        const token = localStorage.getItem('game_token') || '';
+        const res = await fetch('/api/wallet/transfer', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ fromUser: currentUserSession.username, toUser, amount, note })
+        });
+        const d = await res.json();
+        if (!d.ok) {
+          msgEl.style.color = '#f87171';
+          msgEl.textContent = d.msg || 'Chuyển tiền thất bại!';
+        } else {
+          currentUserSession.balance = d.balance;
+          document.getElementById('displayUserBalance').textContent = formatToken(d.balance);
+          document.getElementById('tfBalanceVal').textContent = formatToken(d.balance);
+          setProfBalanceEl(d.balance);
+          syncRescuePill(d.balance);
+          msgEl.style.color = '#4ade80';
+          msgEl.textContent = d.msg;
+          document.getElementById('tfAmount').value = '';
+          document.getElementById('tfNote').value = '';
+          loadTransferHistory();
+        }
+      } catch (e) {
+        msgEl.textContent = 'Lỗi kết nối server!';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadRescueStatus() {
+      if (!currentUserSession) return;
+      const stEl = document.getElementById('rescueStatusText');
+      const btn = document.getElementById('rescueClaimBtn');
+      clearInterval(rescueTimer);
+      try {
+        const res = await fetch(`/api/wallet/rescue/status?username=${encodeURIComponent(currentUserSession.username)}`, {
+          headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('game_token') || '') }
+        });
+        const d = await res.json();
+        if (!d.ok) { stEl.textContent = d.msg || 'Không kiểm tra được.'; btn.disabled = true; return; }
+        document.getElementById('tfBalanceVal').textContent = formatToken(d.balance);
+        if (d.eligible) {
+          stEl.innerHTML = '<span style="color:#4ade80;font-weight:800;">✅ Đủ điều kiện nhận cứu trợ +50 (50.000đ)!</span>';
+          btn.disabled = false;
+          btn.textContent = '🆘 NHẬN CỨU TRỢ NGAY';
+        } else if (d.balance >= d.threshold) {
+          stEl.innerHTML = `Số dư của bạn đang ≥ <strong>${d.threshold}</strong> (5.000đ). Cháy túi dưới 5 mới nhận được nhé!`;
+          btn.disabled = true;
+          btn.textContent = 'Chưa đủ điều kiện';
+        } else {
+          let rem = Math.ceil((d.remainingMs || 0) / 1000);
+          btn.disabled = true;
+          const tick = () => {
+            if (rem <= 0) {
+              clearInterval(rescueTimer);
+              loadRescueStatus();
+              return;
+            }
+            const m = Math.floor(rem / 60);
+            const s = rem % 60;
+            btn.textContent = `Chờ ${m}:${String(s).padStart(2, '0')}`;
+            stEl.textContent = `Bạn đã nhận cứu trợ trước đó. Lượt tiếp theo sau ${m} phút ${s} giây.`;
+            rem -= 1;
+          };
+          tick();
+          rescueTimer = setInterval(tick, 1000);
+        }
+      } catch (e) {
+        stEl.textContent = 'Lỗi kết nối server.';
+      }
+    }
+
+    async function claimRescue() {
+      if (!currentUserSession) return openAuthModal('login');
+      const btn = document.getElementById('rescueClaimBtn');
+      const msgEl = document.getElementById('rescueMsg');
+      btn.disabled = true;
+      try {
+        const token = localStorage.getItem('game_token') || '';
+        const res = await fetch('/api/wallet/rescue/claim', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ username: currentUserSession.username })
+        });
+        const d = await res.json();
+        if (!d.ok) {
+          msgEl.style.color = '#f87171';
+          msgEl.textContent = d.msg || 'Không thể nhận cứu trợ!';
+        } else {
+          currentUserSession.balance = d.balance;
+          document.getElementById('displayUserBalance').textContent = formatToken(d.balance);
+          document.getElementById('tfBalanceVal').textContent = formatToken(d.balance);
+          setProfBalanceEl(d.balance);
+          syncRescuePill(d.balance);
+          triggerLobbyMoneyEffect(d.reward || 50);
+          msgEl.style.color = '#4ade80';
+          msgEl.textContent = d.msg;
+          loadRescueStatus();
+        }
+      } catch (e) {
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = 'Lỗi kết nối server!';
+      }
+    }
+
     // Khởi tạo trạng thái
     syncLobbySoundBtn();
     renderFavoriteStars();
@@ -5471,6 +5805,7 @@
             currentUserSession.balance = d.balance;
             document.getElementById('displayUserBalance').textContent = formatToken(d.balance);
             setProfBalanceEl(d.balance);
+            syncRescuePill(d.balance);
             if (d.balance > prevBal + 0.005) {
               triggerLobbyMoneyEffect(d.balance - prevBal);
             }
