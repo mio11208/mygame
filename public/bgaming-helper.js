@@ -41,7 +41,7 @@
             box-sizing: border-box;
         `;
         topBar.innerHTML = `
-            <a href="/" style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#f3f4f6; padding:5px 10px; border-radius:8px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">
+            <a href="${window.location.origin}/" style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.18); color:#f3f4f6; padding:5px 10px; border-radius:8px; font-size:11.5px; font-weight:700; text-decoration:none; white-space:nowrap; flex-shrink:0;">
                 ← Sảnh
             </a>
             <div style="display:flex; align-items:center; gap:5px; min-width:0; flex:1; justify-content:center;">
@@ -82,7 +82,7 @@
                         <div style="font-size:36px; margin-bottom:8px;">⚠️</div>
                         <h3 style="color:#ef4444; font-size:18px; margin-bottom:8px; font-weight:800;">Số Dư Đã Hết (0 đ)</h3>
                         <p style="color:#cbd5e1; font-size:13px; line-height:1.5; margin-bottom:18px;">Bạn đã sử dụng hết tiền trong ví.<br>Vui lòng quay lại sảnh hoặc nhập Giftcode để tiếp tục chơi!</p>
-                        <a href="/" style="background:linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color:#000; font-weight:800; padding:10px 24px; border-radius:8px; font-size:14px; text-decoration:none; display:inline-block;">Về Sảnh Chờ</a>
+                        <a href="${window.location.origin}/" style="background:linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color:#000; font-weight:800; padding:10px 24px; border-radius:8px; font-size:14px; text-decoration:none; display:inline-block;">Về Sảnh Chờ</a>
                     </div>
                 `;
                 document.documentElement.appendChild(alertEl);

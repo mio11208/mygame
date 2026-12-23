@@ -258,7 +258,7 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
         `;
         bar.innerHTML = `
-            <a href="/" style="pointer-events:auto; display:inline-flex; align-items:center; gap:5px; background:rgba(15, 23, 42, 0.82); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(0,0,0,0.4);">
+            <a href="${REAL_ORIGIN}/" style="pointer-events:auto; display:inline-flex; align-items:center; gap:5px; background:rgba(15, 23, 42, 0.82); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(0,0,0,0.4);">
                 ⬅ Sảnh
             </a>
         `;
@@ -298,7 +298,7 @@
                 alertEl.innerHTML = `
                     <div style="font-size: 15px; margin-bottom: 4px;">⚠️ HẾT SỐ DƯ (0 VNĐ)</div>
                     <div style="font-size: 12px; opacity: 0.95; font-weight: 500;">Bạn đã sử dụng hết số dư. Vui lòng liên hệ Admin hoặc nhập Giftcode để tiếp tục vòng quay!</div>
-                    <button onclick="window.location.href='/'" style="margin-top: 8px; background: #ffffff; color: #b91c1c; border: none; padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Trở về Trang Chủ</button>
+                    <button onclick="window.location.href='${REAL_ORIGIN}/'" style="margin-top: 8px; background: #ffffff; color: #b91c1c; border: none; padding: 5px 14px; border-radius: 6px; font-weight: 700; font-size: 12px; cursor: pointer;">Trở về Trang Chủ</button>
                 `;
                 document.body.appendChild(alertEl);
             }
