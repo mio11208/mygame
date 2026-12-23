@@ -5,7 +5,9 @@
     const meta = window.__GAME_USER__ || {};
     const urlParams = new URLSearchParams(window.location.search);
     const currentUser = meta.username || urlParams.get('user') || 'demo1';
-    const gameName = meta.gameName || '🎧 DJ Mèo (DJ Neko)';
+    const gameName = meta.gameName || 'Pragmatic Play';
+    const ppOrigin = (meta.ppOrigin || 'https://demogamesfree.pragmaticplay.net').replace(/\/+$/, '');
+    const ppHost = ppOrigin.replace(/^https?:\/\//i, '');
     let customBalance = typeof meta.balance === 'number' ? meta.balance : 500.00;
     let lastRemoteBal = null;
     let remoteScale = 1000; // Pragmatic VND mode uses raw VND (1000 đ = 1 lobby credit)
@@ -14,6 +16,20 @@
 
     function formatVND(num) {
         return (Math.max(0, Number(num) || 0) * 1000).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function showToast(msg) {
+        let t = document.getElementById('pp-helper-toast');
+        if (!t) {
+            t = document.createElement('div');
+            t.id = 'pp-helper-toast';
+            t.style.cssText = 'position:fixed;top:52px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.96);border:1px solid rgba(249,115,22,0.75);color:#fef3c7;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;z-index:999999999;max-width:90vw;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;pointer-events:none;transition:opacity .2s;';
+            document.documentElement.appendChild(t);
+        }
+        t.textContent = msg;
+        t.style.opacity = '1';
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => { t.style.opacity = '0'; }, 2800);
     }
 
     function injectTopBar() {
@@ -78,15 +94,34 @@
     }
 
     function rewritePpUrl(url) {
-        if (typeof url !== 'string') return url;
-        if (url.includes('demogamesfree.pragmaticplay.net') && !url.startsWith(window.location.origin)) {
+        if (typeof url !== 'string' || !url) return url;
+        if (url.startsWith(window.location.origin)) return url;
+
+        // Static CDN bundles (/gs2c/common/...) send ACAO: * — load DIRECT from Pragmatic CDN
+        // so Render Free never bottlenecks ~20MB of parallel binary downloads.
+        if (url.includes('/gs2c/common/')) {
+            if (url.startsWith('/gs2c/common/')) {
+                return ppOrigin + url;
+            }
+            return url;
+        }
+
+        // Proxy ALL Pragmatic API endpoints (/gs2c/ge/, /gs2c/saveSettings.do, /gs2c/reloadBalance.do, etc.)
+        if (/^https?:\/\/[^/]*pragmaticplay\.net\//i.test(url)) {
             const clean = url.replace(/^https?:\/\//i, '');
             return window.location.origin + '/__ext/https/' + clean;
         }
-        if (url.startsWith('/gs2c/ge/') || url.startsWith('/gs2c/v3/')) {
-            return window.location.origin + '/__ext/https/demogamesfree.pragmaticplay.net' + url;
+        if (url.startsWith('/gs2c/')) {
+            return window.location.origin + '/__ext/https/' + ppHost + url;
         }
         return url;
+    }
+
+    function replaceBalanceFields(txt) {
+        const displayNum = (customBalance * remoteScale).toFixed(2);
+        return txt
+            .replace(/(^|&)balance=[0-9,]+(?:\.[0-9]+)?/g, `$1balance=${displayNum}`)
+            .replace(/(^|&)balance_cash=[0-9,]+(?:\.[0-9]+)?/g, `$1balance_cash=${displayNum}`);
     }
 
     function patchGameServiceText(txt) {
@@ -109,29 +144,77 @@
             }
         }
 
-        const displayNum = (customBalance * remoteScale).toFixed(2);
-        return txt
-            .replace(/(^|&)balance=[0-9,]+(?:\.[0-9]+)?/g, `$1balance=${displayNum}`)
-            .replace(/(^|&)balance_cash=[0-9,]+(?:\.[0-9]+)?/g, `$1balance_cash=${displayNum}`);
+        return replaceBalanceFields(txt);
     }
+
+    function patchReloadBalanceText(txt) {
+        if (typeof txt !== 'string' || !txt.includes('balance=')) return txt;
+        return replaceBalanceFields(txt);
+    }
+
+    // Capture native XHR getters so we can wrap responseText/response INSIDE open()
+    // BEFORE the game attaches its own onreadystatechange / onload listeners.
+    const respTextDesc = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'responseText');
+    const respDesc = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, 'response');
+    const rawRespTextGetter = respTextDesc && respTextDesc.get;
+    const rawRespGetter = respDesc && respDesc.get;
 
     const origOpen = XMLHttpRequest.prototype.open;
     const origSend = XMLHttpRequest.prototype.send;
+
     XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-        this.__ppUrl = typeof url === 'string' ? url : '';
-        return origOpen.call(this, method, rewritePpUrl(url), ...rest);
-    };
-    XMLHttpRequest.prototype.send = function (...args) {
-        if (this.__ppUrl && this.__ppUrl.includes('gameService')) {
-            this.addEventListener('readystatechange', function () {
-                if (this.readyState === 4 && this.status === 200 && (!this.responseType || this.responseType === 'text')) {
-                    try {
-                        const patched = patchGameServiceText(this.responseText);
-                        Object.defineProperty(this, 'responseText', { get: () => patched, configurable: true });
-                        Object.defineProperty(this, 'response', { get: () => patched, configurable: true });
-                    } catch (e) {}
+        const urlStr = typeof url === 'string' ? url : '';
+        this.__ppUrl = urlStr;
+        this.__ppPatchedText = null;
+        this.__ppMode = urlStr.includes('gameService')
+            ? 'gs'
+            : (urlStr.includes('reloadBalance.do') ? 'rb' : '');
+
+        if (this.__ppMode && rawRespTextGetter && rawRespGetter) {
+            const xhr = this;
+            const getPatched = function () {
+                if (xhr.readyState !== 4 || xhr.status !== 200) {
+                    return rawRespTextGetter.call(xhr);
                 }
-            });
+                if (xhr.__ppPatchedText === null) {
+                    const raw = rawRespTextGetter.call(xhr);
+                    try {
+                        xhr.__ppPatchedText = xhr.__ppMode === 'gs'
+                            ? patchGameServiceText(raw)
+                            : patchReloadBalanceText(raw);
+                    } catch (e) {
+                        xhr.__ppPatchedText = raw;
+                    }
+                }
+                return xhr.__ppPatchedText;
+            };
+            try {
+                Object.defineProperty(xhr, 'responseText', {
+                    get: getPatched,
+                    configurable: true
+                });
+                Object.defineProperty(xhr, 'response', {
+                    get: function () {
+                        if (!xhr.responseType || xhr.responseType === 'text') {
+                            return getPatched();
+                        }
+                        return rawRespGetter.call(xhr);
+                    },
+                    configurable: true
+                });
+            } catch (e) {}
+        }
+
+        return origOpen.call(this, method, rewritePpUrl(urlStr), ...rest);
+    };
+
+    XMLHttpRequest.prototype.send = function (...args) {
+        if (this.__ppMode === 'gs' && customBalance <= 0) {
+            const body = args[0];
+            const bodyStr = typeof body === 'string' ? body : '';
+            if (bodyStr.includes('action=doSpin')) {
+                showToast('Số dư đã hết! Nhận Cứu Trợ hoặc quay lại sảnh nạp thêm.');
+            }
         }
         return origSend.apply(this, args);
     };
@@ -142,11 +225,16 @@
         if (newUrl !== url) {
             input = typeof input === 'string' ? newUrl : new Request(newUrl, input);
         }
+        if (url && url.includes('gameService') && customBalance <= 0 && init && typeof init.body === 'string' && init.body.includes('action=doSpin')) {
+            showToast('Số dư đã hết! Nhận Cứu Trợ hoặc quay lại sảnh nạp thêm.');
+        }
         const resp = await rawFetch(input, init);
-        if (url && url.includes('gameService')) {
+        if (url && (url.includes('gameService') || url.includes('reloadBalance.do'))) {
             try {
                 const txt = await resp.clone().text();
-                const patched = patchGameServiceText(txt);
+                const patched = url.includes('gameService')
+                    ? patchGameServiceText(txt)
+                    : patchReloadBalanceText(txt);
                 return new Response(patched, { status: resp.status, statusText: resp.statusText, headers: resp.headers });
             } catch (e) {}
         }

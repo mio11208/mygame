@@ -2679,16 +2679,23 @@ app.get('/game/pragmatic/:symbol', async (req, res) => {
             validateStatus: () => true
         });
 
+        let ppOrigin = 'https://demogamesfree.pragmaticplay.net';
+        try {
+            const finalUrl = launchResp.request && launchResp.request.res && launchResp.request.res.responseUrl;
+            if (finalUrl) ppOrigin = new URL(finalUrl).origin;
+        } catch (e) {}
+
         let html = typeof launchResp.data === 'string' ? launchResp.data : String(launchResp.data || '');
         const safeUser = JSON.stringify(username);
         const safeName = JSON.stringify(info.name);
         const safeSymbol = JSON.stringify(symbol);
+        const safeOrigin = JSON.stringify(ppOrigin);
         const injectTags = `
         <script>
-        window.__GAME_USER__ = { username: ${safeUser}, balance: ${balance}, gameSymbol: ${safeSymbol}, gameName: ${safeName} };
+        window.__GAME_USER__ = { username: ${safeUser}, balance: ${balance}, gameSymbol: ${safeSymbol}, gameName: ${safeName}, ppOrigin: ${safeOrigin} };
         </script>
         <script src="/pp-helper.js?v=${Date.now()}"></script>
-        <base href="https://demogamesfree.pragmaticplay.net/gs2c/">
+        <base href="${ppOrigin}/gs2c/">
         `;
         if (/<head[^>]*>/i.test(html)) {
             html = html.replace(/<head[^>]*>/i, (m) => m + injectTags);
@@ -2847,6 +2854,8 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
             } else {
                 targetUrl = decodeURIComponent(encodedPart);
             }
+        } else if (req.originalUrl.startsWith('/gs2c/')) {
+            targetUrl = 'https://demogamesfree.pragmaticplay.net' + req.originalUrl;
         } else if (req.originalUrl.startsWith('/shared/')) {
             targetUrl = 'https://static.pg-demo.com' + req.originalUrl;
         } else {
@@ -2895,13 +2904,24 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
             }
         }
         forwardHeaders['accept-encoding'] = 'gzip, deflate';
-        forwardHeaders['origin'] = 'https://m.pg-demo.com';
         let refGameId = '135';
         try {
             const refMatch = (req.headers['referer'] || '').match(/\/(\d+)\/index\.html/);
             if (refMatch && PG_GAMES[refMatch[1]]) refGameId = refMatch[1];
         } catch (e) {}
-        forwardHeaders['referer'] = `https://m.pg-demo.com/${refGameId}/index.html`;
+        if (targetUrl.includes('pg-demo.com')) {
+            forwardHeaders['origin'] = 'https://m.pg-demo.com';
+            forwardHeaders['referer'] = `https://m.pg-demo.com/${refGameId}/index.html`;
+        } else if (targetUrl.includes('pragmaticplay.net')) {
+            forwardHeaders['origin'] = 'https://demogamesfree.pragmaticplay.net';
+            forwardHeaders['referer'] = 'https://demogamesfree.pragmaticplay.net/gs2c/html5Game.do';
+        } else {
+            try {
+                const uObj = new URL(targetUrl);
+                forwardHeaders['origin'] = uObj.origin;
+                forwardHeaders['referer'] = uObj.origin + '/';
+            } catch (e) {}
+        }
 
         const isPgApi = targetUrl.includes('/web-api/') || targetUrl.includes('/game-api/');
         const sessionKey = `${requestUser}:${refGameId}:${req.ip || ''}:${(req.headers['user-agent'] || '').length}`;
@@ -2960,6 +2980,14 @@ app.use(express.raw({ type: '*/*', limit: '10mb' }), async (req, res) => {
         }
         if (response.status >= 400) {
             console.warn(`[PG-PROXY ${response.status}] ${targetUrl.slice(0, 140)}`);
+        }
+
+        if (targetUrl.includes('pragmaticplay.net') && targetUrl.includes('/regulation/process.do') && response.status === 455) {
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Access-Control-Allow-Headers', '*');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+            return res.status(200).send('{}');
         }
 
         if (isPgApi && response.headers['set-cookie']) {
