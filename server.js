@@ -2669,42 +2669,85 @@ app.get('/game/pragmatic/:symbol', async (req, res) => {
 
         const balance = await dbGetUserBalance(username);
         const openUrl = `https://demogamesfree.pragmaticplay.net/gs2c/openGame.do?gameSymbol=${encodeURIComponent(symbol)}&websiteUrl=https%3A%2F%2Fdemogamesfree.pragmaticplay.net&jurisdiction=99&lobby_url=https%3A%2F%2Fwww.pragmaticplay.com%2Fen%2F&lang=VI&cur=VND`;
-        const launchResp = await axios.get(openUrl, {
-            headers: {
-                'User-Agent': req.headers['user-agent'] || 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36',
-                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
-            },
-            maxRedirects: 5,
-            timeout: 12000,
-            validateStatus: () => true
-        });
 
-        let ppOrigin = 'https://demogamesfree.pragmaticplay.net';
+        // Serve clean fullscreen iframe shell directly pointing at Pragmatic's official demo launcher
+        // (avoids build.js:3989 TypeError under proxied <base>/origin and enables native Buy Bonus on mobile & desktop).
+        const escHtml = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const balVnd = (Math.max(0, Number(balance) || 0) * 1000).toLocaleString('vi-VN') + ' đ';
+        const shellHtml = `<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>${escHtml(info.name)} - TAMBU999</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #07060d; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #pp-top-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 44px;
+      background: linear-gradient(180deg, rgba(18, 12, 34, 0.98), rgba(10, 8, 22, 0.95));
+      border-bottom: 1px solid rgba(249, 115, 22, 0.4);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 0 8px; z-index: 99;
+    }
+    .pp-back {
+      display: inline-flex; align-items: center;
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 5px 10px; border-radius: 8px; font-size: 11.5px;
+      font-weight: 700; text-decoration: none; white-space: nowrap; flex-shrink: 0;
+    }
+    .pp-title { display: flex; align-items: center; gap: 5px; min-width: 0; flex: 1; justify-content: center; }
+    .pp-name { font-size: 12px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pp-tag {
+      background: rgba(249,115,22,0.22); color: #fdba74; border: 1px solid rgba(249,115,22,0.5);
+      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
+    }
+    .pp-bal-wrap {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(16,185,129,0.14); border: 1px solid rgba(16,185,129,0.38);
+      padding: 4px 9px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+    }
+    .pp-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; }
+    .pp-bal { font-size: 11.5px; font-weight: 800; color: #38bdf8; font-variant-numeric: tabular-nums; }
+    iframe#ppFrame {
+      position: fixed; top: 44px; left: 0; width: 100%; height: calc(100% - 44px);
+      border: 0; background: #000;
+    }
+  </style>
+</head>
+<body>
+  <div id="pp-top-bar">
+    <a class="pp-back" href="/">← Sảnh</a>
+    <div class="pp-title">
+      <span class="pp-name">${escHtml(info.name)}</span>
+      <span class="pp-tag">DEMO • MUA BONUS</span>
+    </div>
+    <div class="pp-bal-wrap">
+      <span class="pp-dot"></span>
+      <span class="pp-bal" id="ppLiveBal">${escHtml(balVnd)}</span>
+    </div>
+  </div>
+  <iframe id="ppFrame" src="${openUrl}" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen referrerpolicy="no-referrer"></iframe>
+  <script>
+    (function () {
+      var u = ${JSON.stringify(username)};
+      setInterval(async function () {
         try {
-            const finalUrl = launchResp.request && launchResp.request.res && launchResp.request.res.responseUrl;
-            if (finalUrl) ppOrigin = new URL(finalUrl).origin;
+          var r = await fetch('/api/state?user=' + encodeURIComponent(u));
+          var d = await r.json();
+          if (typeof d.balance === 'number') {
+            var el = document.getElementById('ppLiveBal');
+            if (el) el.textContent = (Math.max(0, Number(d.balance) || 0) * 1000).toLocaleString('vi-VN') + ' đ';
+          }
         } catch (e) {}
-
-        let html = typeof launchResp.data === 'string' ? launchResp.data : String(launchResp.data || '');
-        const safeUser = JSON.stringify(username);
-        const safeName = JSON.stringify(info.name);
-        const safeSymbol = JSON.stringify(symbol);
-        const safeOrigin = JSON.stringify(ppOrigin);
-        const injectTags = `
-        <script>
-        window.__GAME_USER__ = { username: ${safeUser}, balance: ${balance}, gameSymbol: ${safeSymbol}, gameName: ${safeName}, ppOrigin: ${safeOrigin} };
-        </script>
-        <script src="/pp-helper.js?v=${Date.now()}"></script>
-        <base href="${ppOrigin}/gs2c/">
-        `;
-        if (/<head[^>]*>/i.test(html)) {
-            html = html.replace(/<head[^>]*>/i, (m) => m + injectTags);
-        } else {
-            html = injectTags + html;
-        }
+      }, 4000);
+    })();
+  </script>
+</body>
+</html>`;
 
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.status(launchResp.status === 200 ? 200 : 200).send(html);
+        res.send(shellHtml);
     } catch (err) {
         console.error('[Pragmatic Error]', err.message);
         res.status(500).send('Lỗi tải game Pragmatic: ' + err.message);
