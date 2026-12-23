@@ -171,33 +171,50 @@
       }
     `;
     SKINS.forEach(s => {
-      const fSel = `.hand-card.cskin-front-${s.id}, .pcard.cskin-front-${s.id}, .bcard.cskin-front-${s.id}, .mcard.cskin-front-${s.id}, .cskin-front-${s.id}`;
-      const rSel = `.hand-card.cskin-front-${s.id}.red, .pcard.cskin-front-${s.id}.red, .bcard.cskin-front-${s.id}.red, .mcard.cskin-front-${s.id}.red, .cskin-front-${s.id}.red`;
-      const bSel = `.card-back-badge.cskin-back-${s.id}, .mcard.back.cskin-back-${s.id}, .bcard.back.cskin-back-${s.id}, .deal-deck.cskin-back-${s.id}, .deal-fly-card.cskin-back-${s.id}, .opp-stack-card.cskin-back-${s.id}, .cskin-back-${s.id}`;
+      const fSelArr = [
+        `.hand-card.cskin-front-${s.id}`,
+        `.pcard.cskin-front-${s.id}`,
+        `.bcard.cskin-front-${s.id}`,
+        `.mcard.cskin-front-${s.id}`,
+        `.cskin-front-${s.id}`
+      ];
+      const bSelArr = [
+        `.card-back-badge.cskin-back-${s.id}`,
+        `.mcard.back.cskin-back-${s.id}`,
+        `.bcard.back.cskin-back-${s.id}`,
+        `.deal-deck.cskin-back-${s.id}`,
+        `.deal-fly-card.cskin-back-${s.id}`,
+        `.opp-stack-card.cskin-back-${s.id}`,
+        `.cskin-back-${s.id}`
+      ];
+      const fSel = fSelArr.join(', ');
+      const rSel = fSelArr.map(x => `${x}.red`).join(', ');
+      const bSel = bSelArr.join(', ');
+      const afterSel = [...fSelArr, ...bSelArr].map(x => `${x}::after`).join(', ');
 
       let extraAnim = '';
       let shimmerRule = '';
       if (s.animMode === 'shimmer') {
         extraAnim = 'position:relative;overflow:hidden;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-25%; left:0; width:50%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent); animation:csShimmer 3.6s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-25%; left:0; width:50%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent); animation:csShimmer 3.6s ease-in-out infinite; }`;
       } else if (s.animMode === 'neon') {
         extraAnim = 'position:relative;overflow:hidden;animation:csGradFlow 3.5s ease infinite, csNeonPulse 2.2s ease-in-out infinite;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-25%; left:0; width:45%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(103,232,249,0.55),transparent); animation:csShimmer 2.8s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-25%; left:0; width:45%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(103,232,249,0.55),transparent); animation:csShimmer 2.8s ease-in-out infinite; }`;
       } else if (s.animMode === 'royal') {
         extraAnim = 'position:relative;overflow:hidden;animation:csGradFlow 4s ease infinite, csRoyalPulse 2.4s ease-in-out infinite;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-25%; left:0; width:48%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(254,240,138,0.62),transparent); animation:csShimmer 3s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-25%; left:0; width:48%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(254,240,138,0.62),transparent); animation:csShimmer 3s ease-in-out infinite; }`;
       } else if (s.animMode === 'gold') {
         extraAnim = 'position:relative;overflow:hidden;animation:csGradFlow 3s ease infinite, csGoldPulse 2.1s ease-in-out infinite;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-25%; left:0; width:55%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.8),transparent); animation:csShimmer 2.6s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-25%; left:0; width:55%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.8),transparent); animation:csShimmer 2.6s ease-in-out infinite; }`;
       } else if (s.animMode === 'fire') {
         extraAnim = 'position:relative;overflow:hidden;animation:csGradFlow 2.6s ease infinite, csFirePulse 1.8s ease-in-out infinite;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-25%; left:0; width:55%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(254,240,138,0.75),transparent); animation:csShimmer 2.3s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-25%; left:0; width:55%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(254,240,138,0.75),transparent); animation:csShimmer 2.3s ease-in-out infinite; }`;
       } else if (s.animMode === 'holo') {
         extraAnim = 'position:relative;overflow:hidden;animation:csGradFlow 2.8s linear infinite, csHoloGlow 3.2s ease-in-out infinite;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-30%; left:0; width:60%; height:160%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.88),rgba(236,72,153,0.35),transparent); animation:csShimmer 2.2s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-30%; left:0; width:60%; height:160%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.88),rgba(236,72,153,0.35),transparent); animation:csShimmer 2.2s ease-in-out infinite; }`;
       } else if (s.animMode === 'jade') {
         extraAnim = 'position:relative;overflow:hidden;animation:csGradFlow 3.2s ease infinite, csJadeGlow 2.2s ease-in-out infinite;';
-        shimmerRule = `${fSel}::after, ${bSel}::after { content:''; position:absolute; top:-25%; left:0; width:55%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(254,240,138,0.72),rgba(110,231,183,0.4),transparent); animation:csShimmer 2.5s ease-in-out infinite; }`;
+        shimmerRule = `${afterSel} { content:''; position:absolute; top:-25%; left:0; width:55%; height:150%; pointer-events:none; background:linear-gradient(90deg,transparent,rgba(254,240,138,0.72),rgba(110,231,183,0.4),transparent); animation:csShimmer 2.5s ease-in-out infinite; }`;
       }
 
       css += `
