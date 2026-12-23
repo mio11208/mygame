@@ -248,13 +248,11 @@
         if (document.getElementById('pg-top-pill')) return;
         const bar = document.createElement('div');
         bar.id = 'pg-top-pill';
-        const gName = (window.__GAME_USER__ && window.__GAME_USER__.gameName) ? window.__GAME_USER__.gameName : 'Vòng Quay';
         bar.style.cssText = `
             position: fixed;
-            top: 6px; left: 8px; right: 8px;
+            top: 6px; left: 8px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
             pointer-events: none;
             z-index: 9999998;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -263,11 +261,6 @@
             <a href="/" style="pointer-events:auto; display:inline-flex; align-items:center; gap:5px; background:rgba(15, 23, 42, 0.82); backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:5px 11px; border-radius:999px; font-size:11px; font-weight:700; text-decoration:none; box-shadow:0 3px 10px rgba(0,0,0,0.4);">
                 ⬅ Sảnh
             </a>
-            <div style="pointer-events:auto; display:inline-flex; align-items:center; gap:6px; background:rgba(15, 23, 42, 0.82); backdrop-filter:blur(6px); border:1px solid rgba(16, 185, 129, 0.45); padding:5px 11px; border-radius:999px; box-shadow:0 3px 10px rgba(0,0,0,0.4);">
-                <span style="width:6px; height:6px; border-radius:50%; background:#10b981; box-shadow:0 0 6px #10b981;"></span>
-                <span style="font-size:10px; color:#cbd5e1; font-weight:600; max-width:110px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${gName}</span>
-                <span id="pgLiveVndBal" style="font-size:11px; font-weight:800; color:#38bdf8;">${formatVNDShort(customBalance)}</span>
-            </div>
         `;
         (document.body || document.documentElement).appendChild(bar);
     }
