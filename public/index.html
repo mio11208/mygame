@@ -587,6 +587,7 @@
     .badge-best { background: linear-gradient(135deg, #2563eb, #1e40af); }
     .badge-hot { background: linear-gradient(135deg, #ef4444, #f59e0b); }
     .badge-new { background: linear-gradient(135deg, #10b981, #059669); }
+    .badge-bonus { background: linear-gradient(135deg, #f59e0b, #dc2626); color: #fff; box-shadow: 0 0 8px rgba(245, 158, 11, 0.55); }
 
     .card-fav-btn {
       position: absolute;
@@ -2997,6 +2998,7 @@
         <div class="sub-tabs-header">
           <div class="sub-tabs-group">
             <div class="sub-tab active" onclick="switchSubTab('hot', this)">HOT</div>
+            <div class="sub-tab" onclick="switchSubTab('bonus', this)">MUA BONUS</div>
             <div class="sub-tab" onclick="switchSubTab('new', this)">MỚI</div>
             <div class="sub-tab" onclick="switchSubTab('fav', this)">YÊU THÍCH</div>
           </div>
@@ -3495,9 +3497,9 @@
             <div class="game-card-title">Roulette Mỹ</div>
           </div>
 
-          <div class="game-card" data-cat="slot" data-game="bg:BonanzaBillion" data-tier="hot" onclick="launchGame('bg:BonanzaBillion')">
+          <div class="game-card" data-cat="slot" data-game="bg:BonanzaBillion" data-tier="hot" data-bonus="1" onclick="launchGame('bg:BonanzaBillion')">
             <div class="game-card-banner">
-              <span class="card-badge-pill badge-hot">HOT</span>
+              <span class="card-badge-pill badge-bonus">MUA BONUS</span>
               <button class="card-fav-btn" data-fav-id="bg:BonanzaBillion" onclick="toggleFavorite(event, 'bg:BonanzaBillion')">★</button>
               <img src="/images/bg_BonanzaBillion.png" alt="Kho Báu Tỷ Phú">
             </div>
@@ -3505,9 +3507,9 @@
             <div class="game-card-title">Kho Báu Tỷ Phú</div>
           </div>
 
-          <div class="game-card" data-cat="slot" data-game="bg:AztecMagicBonanza" data-tier="hot" onclick="launchGame('bg:AztecMagicBonanza')">
+          <div class="game-card" data-cat="slot" data-game="bg:AztecMagicBonanza" data-tier="hot" data-bonus="1" onclick="launchGame('bg:AztecMagicBonanza')">
             <div class="game-card-banner">
-              <span class="card-badge-pill badge-hot">HOT</span>
+              <span class="card-badge-pill badge-bonus">MUA BONUS</span>
               <button class="card-fav-btn" data-fav-id="bg:AztecMagicBonanza" onclick="toggleFavorite(event, 'bg:AztecMagicBonanza')">★</button>
               <img src="/images/bg_AztecMagicBonanza.png" alt="Phép Thuật Aztec">
             </div>
@@ -3515,9 +3517,9 @@
             <div class="game-card-title">Phép Thuật Aztec</div>
           </div>
 
-          <div class="game-card" data-cat="slot" data-game="bg:DiceBonanza" data-tier="new" onclick="launchGame('bg:DiceBonanza')">
+          <div class="game-card" data-cat="slot" data-game="bg:DiceBonanza" data-tier="new" data-bonus="1" onclick="launchGame('bg:DiceBonanza')">
             <div class="game-card-banner">
-              <span class="card-badge-pill badge-new">MỚI</span>
+              <span class="card-badge-pill badge-bonus">MUA BONUS</span>
               <button class="card-fav-btn" data-fav-id="bg:DiceBonanza" onclick="toggleFavorite(event, 'bg:DiceBonanza')">★</button>
               <img src="/images/bg_DiceBonanza.png" alt="Xúc Xắc Bonanza">
             </div>
@@ -3525,9 +3527,9 @@
             <div class="game-card-title">Xúc Xắc Bonanza</div>
           </div>
 
-          <div class="game-card" data-cat="slot" data-game="bg:GoldRushWithJohnny" data-tier="new" onclick="launchGame('bg:GoldRushWithJohnny')">
+          <div class="game-card" data-cat="slot" data-game="bg:GoldRushWithJohnny" data-tier="new" data-bonus="1" onclick="launchGame('bg:GoldRushWithJohnny')">
             <div class="game-card-banner">
-              <span class="card-badge-pill badge-new">MỚI</span>
+              <span class="card-badge-pill badge-bonus">MUA BONUS</span>
               <button class="card-fav-btn" data-fav-id="bg:GoldRushWithJohnny" onclick="toggleFavorite(event, 'bg:GoldRushWithJohnny')">★</button>
               <img src="/images/bg_GoldRushWithJohnny.png" alt="Cơn Sốt Vàng">
             </div>
@@ -4295,6 +4297,8 @@
           matchSub = favs.includes(gameKey);
         } else if (currentSubFilter === 'new') {
           matchSub = (tier === 'new');
+        } else if (currentSubFilter === 'bonus') {
+          matchSub = card.getAttribute('data-bonus') === '1';
         }
 
         let matchSearch = true;
