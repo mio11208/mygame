@@ -1,0 +1,114 @@
+# TAMBU999 (`QuayHu`) — Project Context
+
+> Tài liệu ngữ cảnh tổng hợp cho AI agent / Anti Cloud Remote. **Không lưu mật khẩu, API key, token hay `MONGO_URI` vào file này** (repo là **PUBLIC**).
+
+---
+
+## 1. Mục tiêu & Tổng quan dự án
+- **Tên cổng game:** **TAMBU999** (tên cũ `GAMEVUI 24H` còn xuất hiện ở một vài chỗ phụ).
+- **Production URL:** `https://tambu999.onrender.com` (Render Free, tự động deploy từ GitHub `main`).
+- **GitHub Repo:** `https://github.com/mio11208/mygame` — nhánh `main` — **BẮT BUỘC giữ chế độ `PUBLIC`** (chuyển sang Private từng làm Render lỗi không kéo được code).
+- **HEAD tham chiếu lúc tạo tài liệu:** `f8dd347fa63cef1324734a720c0060f8d7b48019`.
+- **Database:** MongoDB Atlas (`Project 0` → `Cluster0`, database `quayhu`, AWS `AP_SOUTHEAST_1`), kết nối qua biến môi trường `MONGO_URI` trên Render. Đã dọn `sample_mflix`, dung lượng sử dụng hiện rất nhỏ (~0.3 MB / 512 MB). Khi không có `MONGO_URI` (local), hệ thống tự fallback sang file JSON (`users.json`, `state.json`, `giftcodes.json`, `portal_data.json`).
+- **Đơn vị tiền tệ:** `1` token trong ví = `1.000 VNĐ`. Hiển thị gọn ở sảnh dạng số thuần (không ghi suffix `TK`).
+- **Giới hạn số dư tối đa:** `MAX_BALANCE = 100000000` (**100 Tỷ VNĐ**).
+
+---
+
+## 2. Quy tắc bắt buộc (Constraints & Conventions)
+1. **Giữ repo `PUBLIC`:** Tuyệt đối không chuyển `mio11208/mygame` sang Private.
+2. **Không dùng cụm từ `"Nổ Hũ"`:** Luôn thay bằng `"Vòng Quay"` (hoặc `"Thắng Lớn"` / `"Trúng Lớn"`).
+3. **Bảo mật thông tin:** Không commit, không ghi ra tài liệu/chat các giá trị bí mật (`MONGO_URI`, `GH_TOKEN`, mật khẩu admin/user, API keys).
+4. **Không sao chép mã nguồn thương mại / vượt chống debug từ web thứ ba:** Không rip HTML/JS game có bản quyền hoặc vượt `debugger;`. Với tính năng riêng như Mua Bonus/slot tuỳ chỉnh, luôn tự dựng sạch hoặc dùng game demo công khai chính chủ.
+5. **Tôn trọng cache-busting:** Khi sửa các catalog JS, luôn tăng query version `?v=...` ở các file HTML (`index.html`, `admin.html`, `tien-len.html`, `xi-dach.html`). Hiện tại:
+   - `/frames-catalog.js?v=anim5`
+   - `/card-skins-catalog.js?v=anim4`
+   - `/titles-catalog.js?v=1`
+6. **Link quay về sảnh trong helper game nhúng:** Các game có thẻ `<base href="...">` trỏ ra domain ngoài (PG Soft, BGaming, Pixmove...), nên **tuyệt đối không dùng `href="/"`** — luôn dùng `${REAL_ORIGIN}/` hoặc `${window.location.origin}/`.
+
+---
+
+## 3. Cấu trúc thư mục chính
+```text
+d:\QuayHu\
+├── server.js                  # Express backend, MongoDB/JSON fallback, API auth/VIP/shop/transfer/rescue, proxy PG/BGaming/Pragmatic
+├── live-tables.js             # Engine Live Multiplayer toàn server cho Tài Xỉu & Xóc Đĩa (Dealer, Soi Cầu, Chat)
+├── card-rooms.js              # Engine phòng chơi multiplayer Tiến Lên Miền Nam (4 người) & Xì Dách (tối đa 10 người)
+├── package.json               # Node dependencies: express, axios, cors, mongoose
+├── users.json / state.json / giftcodes.json / portal_data.json  # Fallback JSON cục bộ
+├── PROJECT_CONTEXT.md         # File ngữ cảnh này
+└── public/
+    ├── index.html             # Sảnh chính TAMBU999 (Dark-Obsidian & Amber-Gold, 62 thẻ game, Shop, Hồ Sơ/Kho Đồ/VIP, Điểm Danh, BXH, Chuyển Tiền & Cứu Trợ)
+    ├── admin.html             # Trang quản trị (/admin): user, giftcode, sự kiện, giải đấu, thông báo, khung độc quyền, nút +1 Tỷ
+    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo độ hiếm (common → rare → epic → legendary → special → mythic)
+    ├── card-skins-catalog.js  # Catalog skin bộ bài (kèm 3 skin Shop siêu cấp & animation shimmer/glow)
+    ├── titles-catalog.js      # Catalog danh hiệu động (6 danh hiệu Shop 1B–15B VNĐ)
+    ├── test-helper.js         # Helper PG Soft (Cocos wallet sync, giữ nút ⬅ Sảnh gọn trái, đã bỏ pill số tiền góc phải)
+    ├── bgaming-helper.js      # Helper BGaming (đồng bộ ví MongoDB, link ⬅ Sảnh tuyệt đối)
+    ├── pp-helper.js           # Helper cũ cho Pragmatic Play (hiện Pragmatic dùng iframe shell sạch trong server.js)
+    ├── avia-helper.js         # Helper Avia Masters
+    ├── pickaxe-helper.js      # Helper Falling Pickaxe
+    ├── games/
+    │   ├── wallet-bridge.js   # Cầu nối ví + HUD + âm thanh dùng chung cho game tự host
+    │   ├── tai-xiu.html       # Tài Xỉu Live chung bàn toàn server (Dealer Ngọc Anh)
+    │   ├── xoc-dia.html       # Xóc Đĩa Live chung bàn toàn server (Dealer Bảo Trâm)
+    │   ├── tien-len.html      # Tiến Lên Miền Nam phòng riêng (có skin bài & danh hiệu)
+    │   ├── xi-dach.html       # Xì Dách phòng riêng (tối đa 10 người, cược riêng cần nhà cái duyệt)
+    │   ├── ban-ca.html        # Bắn cá tự host
+    │   ├── blackjack.html     # Blackjack solo
+    │   └── rong-ho.html       # Rồng Hổ solo
+    └── images/
+        ├── dealer_taixiu.jpg  # Chân dung Dealer Ngọc Anh (480x480)
+        ├── dealer_xocdia.jpg  # Chân dung Dealer Bảo Trâm (480x480)
+        ├── hero_banner_1.jpg / hero_banner_2.jpg
+        └── frames/            # 10 PNG trong suốt 256x256 (6 VIP/special + 4 mythic Shop có cánh)
+```
+
+---
+
+## 4. Hệ thống game hiện có (62 thẻ game ngoài sảnh)
+| Nhóm | Số lượng | Kết nối ví | Ghi chú |
+|---|---:|---|---|
+| **PG Soft** (`PG_GAMES`) | 28 | Đồng bộ ví MongoDB qua `test-helper.js` | Chạy qua proxy `m.pg-demo.com`. Bản demo gốc **không bật** Feature Buy và giới hạn mức cược tối đa server (vd `180.00`). |
+| **BGaming** (`BGAMING_GAMES`) | 18 | Đồng bộ ví MongoDB qua `bgaming-helper.js` | **4 game có sẵn Mua Bonus + tab lọc `MUA BONUS`:** `BonanzaBillion`, `AztecMagicBonanza`, `DiceBonanza`, `GoldRushWithJohnny`. |
+| **Pragmatic Play** (`PRAGMATIC_GAMES`) | 7 | **`DEMO • MUA BONUS` (chưa trừ ví MongoDB)** | Chạy qua **iframe shell sạch** trỏ thẳng `demogamesfree.pragmaticplay.net/gs2c/openGame.do` để tránh crash `build.js:3989` dưới domain proxy. |
+| **Live Multiplayer** (`live-tables.js`) | 2 | Đồng bộ ví MongoDB 100% | `tai-xiu` (25s cược → 4s lắc → 7s mở) & `xoc-dia`, có Dealer đứng lắc, tổng tiền thời gian thực, Soi Cầu, Chat gáy nhau. |
+| **Phòng Bài** (`card-rooms.js`) | 2 | Đồng bộ ví MongoDB 100% | `tien-len` (4 người, bot đánh đôi/sảnh, kick, chia bài, timer) & `xi-dach` (10 người, giấu bài quắc, duyệt cược riêng). |
+| **Game tự host & Arcade khác** | 5 | Đồng bộ ví MongoDB 100% | Bắn cá, Blackjack, Rồng Hổ, Falling Pickaxe, Aviamasters... |
+
+---
+
+## 5. Các tính năng nền tảng đã hoàn thiện
+- **VIP 1–10 vĩnh viễn:** Dùng `$max` trên `maxVipLevel` nên khi số dư giảm **không bị tụt VIP**. Hiện đang cộng thêm `+1% → +10%` khi nhập Giftcode.
+- **Điểm Danh Nhận Thưởng (7 ngày):** Đổi tên từ `Hoàn Trả`; ngày thứ 7 của mỗi chu kỳ **tặng vĩnh viễn VIP 7**.
+- **Cửa Hàng Siêu Cấp (`#shopModal`, giá ≥ 1 Tỷ VNĐ = `1.000.000` token):**
+  - 4 khung cánh 3D thần thoại (`shop_seraphim_wings` 1B, `shop_phoenix_inferno` 3B, `shop_cosmic_emperor` 8B, `shop_supreme_overlord` 20B).
+  - 3 skin bài siêu cấp (`shop_obsidian_gold`, `shop_galaxy_prism`, `shop_supreme_dragon`).
+  - 6 danh hiệu động (`titles-catalog.js`, 1B–15B), hiển thị ở Hồ Sơ, BXH, Tiến Lên & Xì Dách.
+- **Kho Đồ hợp nhất (Profile mobile-app 3 tab):** `Hồ Sơ` / `Kho Đồ` (3 sub-tab: Khung, Skin Bài, Danh Hiệu) / `VIP`.
+- **Chuyển Tiền Cứu Nhau (P2P Transfer):** `POST /api/wallet/transfer` & `GET /api/wallet/transfers` (tối thiểu `10`, tối đa `50.000.000`, chặn tự chuyển/tài khoản khóa/vượt 100 Tỷ, lưu 200 giao dịch gần nhất trong `portal_data.json`).
+- **Cứu Trợ Cháy Túi (Rescue):** `GET /api/wallet/rescue/status` & `POST /api/wallet/rescue/claim` — khi số dư `< 5` (5.000đ) được nhận **`+50` (50.000đ)** mỗi **60 phút**. Có nút đỏ nhấp nháy `🆘 Cứu` cạnh số dư.
+- **Bảng xếp hạng & Thông báo server:** BXH Top 3 nổi bật, số tiền gọn, thanh thông báo marquee & modal tối–vàng.
+
+---
+
+## 6. Kinh nghiệm kỹ thuật & Lỗi từng gặp (Lessons Learned)
+1. **Pragmatic Play không re-host HTML qua proxy được:** Khi HTML của Pragmatic chạy ngoài domain gốc `demogamesfree.pragmaticplay.net`, `build.js:3989` luôn crash `Cannot read properties of undefined (reading 'transform')` (kể cả khi tắt sạch `pp-helper.js` và đổi URL/`<base>`). Giải pháp ổn định nhất là **iframe shell sạch** (nhưng không đồng bộ ví cross-origin). Muốn game **có Mua Bonus + nối ví MongoDB**, ưu tiên nhóm **BGaming** hoặc tự dựng game riêng.
+2. **PG Soft mức cược & Mua Bonus:** `m.pg-demo.com` / `api.pg-demo.com` kiểm tra `cs` & `ml` phía server trên mọi `/Spin`. Không sửa giả ở client để vượt mức tối đa `180.00` (sẽ bị từ chối cược).
+3. **`::after` CSS bug trên selector nhiều phần tử:** Trong `card-skins-catalog.js`, viết `${a}, ${b}::after` chỉ gắn `::after` vào selector cuối cùng khiến các lá bài phía trước bị áp `position: absolute` và biến mất. Luôn `.map(s => s + '::after')` cho **từng** selector.
+4. **Thẻ `<base href>` làm hỏng link tương đối:** Mọi link `<a href="/">` hoặc `fetch('/api/...')` bên trong trang game có `<base href="https://domain-ngoai/">` đều bị trỏ sai domain → **404**. Luôn ghép `${window.location.origin}/` hoặc `${REAL_ORIGIN}/`.
+5. **Express không có `app.use(express.json())` toàn cục trong `server.js`:** Mọi route `POST` mới (hoặc module tách riêng như `live-tables.js`) phải gắn `express.json()` trực tiếp trên route đó.
+6. **Push GitHub bằng PowerShell 5.1:**
+   - Máy Windows hiện không có `git` CLI trong PATH; đẩy code qua `gh api` (Git Data API: blobs → tree → commit → PATCH ref).
+   - **Quan trọng:** Ghi payload JSON bằng `[System.Text.Encoding]::ASCII` (tránh UTF-8 BOM của PowerShell 5.1 gây lỗi GitHub HTTP 400 `Problems parsing JSON`).
+   - File `QuayHu-Deploy.zip` có thể lớn (~31 MB) vì có file phụ cục bộ — **chỉ push đúng các file mã nguồn cần thiết** lên `main`.
+7. **Render Free cold start:** Cần uptime ping mỗi ~5 phút để tránh ngủ đông; giữ `MONGO_URI` cấu hình sẵn trên Render để không mất tài khoản khi restart.
+8. **Quyền ghi `portal_data.json`:** `loadPortalData()` lọc từng key cố định (`announcements`, `events`, `tournaments`, `customFrames`, `transfers`). Khi thêm key mới phải cập nhật cả `defaultPortalData()` và `loadPortalData()`.
+
+---
+
+## 7. Hướng phát triển gợi ý tiếp theo
+- **Mua VIP / Thẻ SVIP tăng `%` tiền thắng nhận được** ở server (`delta > 0`) — giải quyết nhu cầu tăng tiền thắng mà không phụ thuộc giới hạn cược `180.00` của PG Soft, đồng thời tạo chỗ tiêu tiền cho tài khoản giàu.
+- **Tự dựng 1 game slot có Mua Bonus (75×) + Free Spin ×8→×1024** nối ví MongoDB và chỉnh được RTP trong `/admin`.
+- **Mở rộng nhóm BGaming `MUA BONUS`** (tất cả đều nối ví MongoDB thật).
+- **Giải đấu có giờ / Quỹ Jackpot chung toàn server** để tăng tương tác khi hội bạn vào cùng lúc.
