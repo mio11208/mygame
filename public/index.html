@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="/frames-catalog.js?v=anim5"></script>
+  <script src="/frames-catalog.js?v=anim8"></script>
   <script src="/card-skins-catalog.js?v=anim4"></script>
   <script src="/titles-catalog.js?v=1"></script>
   <style>
@@ -991,7 +991,7 @@
       align-items: flex-end;
       justify-content: center;
       gap: 10px;
-      padding: 16px 12px 12px;
+      padding: 22px 12px 12px;
       background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
       border-bottom: 1px solid #dbeafe;
     }
@@ -1283,8 +1283,8 @@
     .frame-excl_crown { background: linear-gradient(135deg, #fbbf24, #7c3aed, #fde047); box-shadow: 0 0 14px rgba(124,58,237,0.85); animation: frameGlow 2.2s infinite alternate; }
     .frame-excl_phoenix { background: linear-gradient(135deg, #fb923c, #e11d48, #fde047); box-shadow: 0 0 14px rgba(225,29,72,0.85); animation: frameGlow 1.6s infinite alternate; }
     @keyframes frameGlow {
-      from { filter: brightness(1); }
-      to { filter: brightness(1.22); }
+      from { opacity: 0.94; }
+      to { opacity: 1; }
     }
 
     .vip-badge {
@@ -2359,7 +2359,19 @@
     .prof-hero-card {
       background: linear-gradient(135deg, #211d18 0%, #1a2035 60%, #14192b 100%) !important;
       border: 1px solid rgba(251, 191, 36, 0.32) !important;
+      gap: 14px !important;
+      padding: 14px 12px 14px 10px !important;
     }
+    #profAvatarWrap.av-lg {
+      width: 54px !important;
+      height: 54px !important;
+      padding: 3px !important;
+      margin: 12px 16px 12px 18px !important;
+      flex-shrink: 0;
+    }
+    #profAvatarWrap.av-lg .av-inner { font-size: 20px; }
+    #profAvatarWrap.av-lg .av-frame-icon { font-size: 14px; top: -6px; right: -6px; }
+    .prof-hero-card > div:last-child { position: relative; z-index: 3; }
     .prof-avatar-card, .prof-wardrobe-card {
       background: #131827 !important;
       border: 1px solid rgba(251, 191, 36, 0.18) !important;
@@ -2481,6 +2493,7 @@
       background: linear-gradient(180deg, #1b2035 0%, #121626 100%) !important;
       border-bottom: 1px solid rgba(251, 191, 36, 0.22) !important;
       color: #f8fafc !important;
+      padding-top: 22px !important;
     }
     .lb-podium-name, .lb-podium .podium-name, .lb-podium strong {
       color: #f8fafc !important;
@@ -5567,9 +5580,9 @@
 
         const fmtBal = (u) => (u && u.balance != null) ? formatToken(u.balance) : (u ? u.balanceVND : '0');
         let podiumHtml = '';
-        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div>${window.TitleCatalog && top2.equippedTitle ? window.TitleCatalog.renderTitleHtml(top2.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${fmtBal(top2)}</div></div>`;
-        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;">👑</div><div style="position:relative;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div>${window.TitleCatalog && top1.equippedTitle ? window.TitleCatalog.renderTitleHtml(top1.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${fmtBal(top1)}</div></div>`;
-        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:4px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div>${window.TitleCatalog && top3.equippedTitle ? window.TitleCatalog.renderTitleHtml(top3.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${fmtBal(top3)}</div></div>`;
+        if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;display:flex;flex-direction:column;align-items:center;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:11px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div>${window.TitleCatalog && top2.equippedTitle ? window.TitleCatalog.renderTitleHtml(top2.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top2.vipLevel||0}">VIP ${top2.vipLevel||0}</span><div class="podium-bal">${fmtBal(top2)}</div></div>`;
+        if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;margin-bottom:4px;">👑</div><div style="position:relative;display:flex;flex-direction:column;align-items:center;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:11px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div>${window.TitleCatalog && top1.equippedTitle ? window.TitleCatalog.renderTitleHtml(top1.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top1.vipLevel||0}">VIP ${top1.vipLevel||0}</span><div class="podium-bal">${fmtBal(top1)}</div></div>`;
+        if (top3) podiumHtml += `<div class="podium-slot rank-3"><div style="position:relative;display:flex;flex-direction:column;align-items:center;">${renderLbAvatar(top3, 'av-md')}<div class="podium-badge" style="position:static;margin-top:11px;">🥉 #3</div></div><div class="podium-user">${top3.username}</div>${window.TitleCatalog && top3.equippedTitle ? window.TitleCatalog.renderTitleHtml(top3.equippedTitle, 'ut-sm') : ''}<span class="vip-badge v${top3.vipLevel||0}">VIP ${top3.vipLevel||0}</span><div class="podium-bal">${fmtBal(top3)}</div></div>`;
         podiumEl.innerHTML = podiumHtml;
 
         listEl.innerHTML = rest.length === 0

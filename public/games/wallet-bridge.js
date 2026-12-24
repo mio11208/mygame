@@ -459,6 +459,43 @@
         [0, 0.055, 0.11, 0.165].forEach(function (off, i) {
           playNoiseBurst(ctx, 0.036, 1750 + i * 220, 1.4, 0.15, off);
         });
+      } else if (type === 'card_fan') {
+        [0, 0.045, 0.09].forEach(function (off, i) {
+          playNoiseBurst(ctx, 0.03, 1900 + i * 520, 1.7, 0.12, off);
+        });
+        playBeep(660, 990, 0.08, 0.035, 'triangle', 0.02);
+      } else if (type === 'card_heo') {
+        playNoiseBurst(ctx, 0.09, 900, 0.75, 0.24, 0);
+        playBeep(110, 48, 0.28, 0.22, 'triangle', 0);
+        playBeep(220, 165, 0.24, 0.11, 'sawtooth', 0.01);
+        playBeep(523.25, 523.25, 0.18, 0.06, 'triangle', 0.04);
+      } else if (type === 'card_combo') {
+        playNoiseBurst(ctx, 0.06, 1500, 1.0, 0.18, 0);
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+          playBeep(f, f * 1.02, 0.14, 0.075, 'triangle', i * 0.045);
+        });
+      } else if (type === 'slot_spin') {
+        playNoiseBurst(ctx, 0.18, 1200, 0.7, 0.14, 0);
+        playBeep(130, 62, 0.14, 0.14, 'sine', 0);
+        playBeep(260, 520, 0.12, 0.06, 'triangle', 0.03);
+      } else if (type === 'slot_stop') {
+        playBeep(140, 58, 0.065, 0.09, 'triangle', 0);
+        playNoiseBurst(ctx, 0.028, 800, 1.2, 0.08, 0);
+      } else if (type === 'slot_cascade') {
+        playBeep(440, 880, 0.09, 0.08, 'triangle', 0);
+        playBeep(660, 1320, 0.11, 0.065, 'sine', 0.05);
+        playNoiseBurst(ctx, 0.045, 2400, 1.5, 0.09, 0.01);
+      } else if (type === 'slot_bonus') {
+        playBeep(110, 55, 0.3, 0.18, 'sawtooth', 0);
+        playNoiseBurst(ctx, 0.22, 1600, 0.8, 0.14, 0);
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) {
+          playBeep(f, f, 0.28, 0.08, 'triangle', 0.08 + i * 0.055);
+        });
+      } else if (type === 'jackpot') {
+        playBeep(130.81, 65.4, 0.35, 0.18, 'triangle', 0);
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568.0, 2093.0].forEach(function (f, i) {
+          playBeep(f, f * 1.005, 0.32, 0.085, i % 2 === 0 ? 'triangle' : 'sine', i * 0.075);
+        });
       } else if (type === 'dice') {
         playBeep(260, 190, 0.05, 0.05, 'square', 0);
         playBeep(310, 220, 0.05, 0.04, 'square', 0.08);

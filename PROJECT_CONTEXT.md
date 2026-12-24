@@ -21,7 +21,7 @@
 3. **Bảo mật thông tin:** Không commit, không ghi ra tài liệu/chat các giá trị bí mật (`MONGO_URI`, `GH_TOKEN`, mật khẩu admin/user, API keys).
 4. **Không sao chép mã nguồn thương mại / vượt chống debug từ web thứ ba:** Không rip HTML/JS game có bản quyền hoặc vượt `debugger;`. Với tính năng riêng như Mua Bonus/slot tuỳ chỉnh, luôn tự dựng sạch hoặc dùng game demo công khai chính chủ.
 5. **Tôn trọng cache-busting:** Khi sửa các catalog JS, luôn tăng query version `?v=...` ở các file HTML (`index.html`, `admin.html`, `tien-len.html`, `xi-dach.html`). Hiện tại:
-   - `/frames-catalog.js?v=anim5`
+   - `/frames-catalog.js?v=anim8`
    - `/card-skins-catalog.js?v=anim4`
    - `/titles-catalog.js?v=1`
 6. **Link quay về sảnh trong helper game nhúng:** Các game có thẻ `<base href="...">` trỏ ra domain ngoài (PG Soft, BGaming, Pixmove...), nên **tuyệt đối không dùng `href="/"`** — luôn dùng `${REAL_ORIGIN}/` hoặc `${window.location.origin}/`.
@@ -40,7 +40,7 @@ d:\QuayHu\
 └── public/
     ├── index.html             # Sảnh chính TAMBU999 (Dark-Obsidian & Amber-Gold, 62 thẻ game, Shop, Hồ Sơ/Kho Đồ/VIP, Điểm Danh, BXH, Chuyển Tiền & Cứu Trợ)
     ├── admin.html             # Trang quản trị (/admin): user, giftcode, sự kiện, giải đấu, thông báo, khung độc quyền, nút +1 Tỷ
-    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo độ hiếm (common → rare → epic → legendary → special → mythic)
+    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo độ hiếm (mask cắt rỗng tâm, hào quang dịu, 4 khung Siêu Cấp tách 3 lớp cánh vỗ mượt 60fps)
     ├── card-skins-catalog.js  # Catalog skin bộ bài (kèm 3 skin Shop siêu cấp & animation shimmer/glow)
     ├── titles-catalog.js      # Catalog danh hiệu động (6 danh hiệu Shop 1B–15B VNĐ)
     ├── test-helper.js         # Helper PG Soft (Cocos wallet sync, giữ nút ⬅ Sảnh gọn trái, đã bỏ pill số tiền góc phải)
@@ -49,10 +49,10 @@ d:\QuayHu\
     ├── avia-helper.js         # Helper Avia Masters
     ├── pickaxe-helper.js      # Helper Falling Pickaxe
     ├── games/
-    │   ├── wallet-bridge.js   # Cầu nối ví + HUD + âm thanh dùng chung cho game tự host
+    │   ├── wallet-bridge.js   # Cầu nối ví + HUD + âm thanh WebAudio dùng chung cho game tự host
     │   ├── tai-xiu.html       # Tài Xỉu Live chung bàn toàn server (Dealer Ngọc Anh)
     │   ├── xoc-dia.html       # Xóc Đĩa Live chung bàn toàn server (Dealer Bảo Trâm)
-    │   ├── tien-len.html      # Tiến Lên Miền Nam phòng riêng (có skin bài & danh hiệu)
+    │   ├── tien-len.html      # Tiến Lên Miền Nam Pro phòng riêng (bàn nỉ gỗ gụ, vòng đếm ngược SVG, bài bay & hiệu ứng Chặt Heo, vuốt chọn bài, Chat gáy)
     │   ├── xi-dach.html       # Xì Dách phòng riêng (tối đa 10 người, cược riêng cần nhà cái duyệt)
     │   ├── ban-ca.html        # Bắn cá tự host
     │   ├── blackjack.html     # Blackjack solo
@@ -61,7 +61,7 @@ d:\QuayHu\
         ├── dealer_taixiu.jpg  # Chân dung Dealer Ngọc Anh (480x480)
         ├── dealer_xocdia.jpg  # Chân dung Dealer Bảo Trâm (480x480)
         ├── hero_banner_1.jpg / hero_banner_2.jpg
-        └── frames/            # 10 PNG trong suốt 256x256 (6 VIP/special + 4 mythic Shop có cánh)
+        └── frames/            # 10 PNG gốc 256x256 + 12 PNG tách 3 lớp (ring/wing_l/wing_r) cho 4 khung Siêu Cấp
 ```
 
 ---
@@ -73,8 +73,8 @@ d:\QuayHu\
 | **BGaming** (`BGAMING_GAMES`) | 18 | Đồng bộ ví MongoDB qua `bgaming-helper.js` | **4 game có sẵn Mua Bonus + tab lọc `MUA BONUS`:** `BonanzaBillion`, `AztecMagicBonanza`, `DiceBonanza`, `GoldRushWithJohnny`. |
 | **Pragmatic Play** (`PRAGMATIC_GAMES`) | 7 | **`DEMO • MUA BONUS` (chưa trừ ví MongoDB)** | Chạy qua **iframe shell sạch** trỏ thẳng `demogamesfree.pragmaticplay.net/gs2c/openGame.do` để tránh crash `build.js:3989` dưới domain proxy. |
 | **Live Multiplayer** (`live-tables.js`) | 2 | Đồng bộ ví MongoDB 100% | `tai-xiu` (25s cược → 4s lắc → 7s mở) & `xoc-dia`, có Dealer đứng lắc, tổng tiền thời gian thực, Soi Cầu, Chat gáy nhau. |
-| **Phòng Bài** (`card-rooms.js`) | 2 | Đồng bộ ví MongoDB 100% | `tien-len` (4 người, bot đánh đôi/sảnh, kick, chia bài, timer) & `xi-dach` (10 người, giấu bài quắc, duyệt cược riêng). |
-| **Game tự host & Arcade khác** | 5 | Đồng bộ ví MongoDB 100% | Bắn cá, Blackjack, Rồng Hổ, Falling Pickaxe, Aviamasters... |
+| **Phòng Bài** (`card-rooms.js`) | 2 | Đồng bộ ví MongoDB 100% | `tien-len` (4 người, Pro felt UI, bài bay, chặt heo VFX, emote, timer SVG) & `xi-dach` (10 người, giấu bài quắc, duyệt cược riêng). |
+| **Game tự host & Arcade khác** | 5 | Đồng bộ ví MongoDB 100% | Bắn cá, Blackjack, Rồng Hổ, Falling Pickaxe, Aviamasters. |
 
 ---
 

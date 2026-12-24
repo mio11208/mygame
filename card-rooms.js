@@ -274,6 +274,24 @@ function findTLMNPlays(hand, tableCombo, mustInclude3S) {
     return candidates;
 }
 
+function getTLMNComboLabel(combo) {
+    if (!combo || !combo.cards || !combo.cards.length) return '';
+    if (combo.type === 'single') {
+        const c = combo.cards[0];
+        if (combo.highRank === 12) return c.red ? 'Heo Đỏ' : 'Heo Đen';
+        return 'Lẻ ' + c.label + c.suitSym;
+    }
+    if (combo.type === 'pair') {
+        if (combo.highRank === 12) return 'Đôi Heo';
+        return 'Đôi ' + combo.cards[0].label;
+    }
+    if (combo.type === 'triple') return 'Sám Cô ' + combo.cards[0].label;
+    if (combo.type === 'four_kind') return 'Tứ Quý ' + combo.cards[0].label;
+    if (combo.type === 'straight') return 'Sảnh ' + combo.len + ' lá';
+    if (combo.type === 'seq_pairs') return combo.pairs + ' Đôi Thông';
+    return '';
+}
+
 function chooseBestTLMNBotPlay(hand, tableCombo, mustInclude3S) {
     const plays = findTLMNPlays(hand, tableCombo, mustInclude3S);
     if (!plays.length) return null;
@@ -282,7 +300,7 @@ function chooseBestTLMNBotPlay(hand, tableCombo, mustInclude3S) {
     const winningPlay = plays.find(p => p.cards.length === hand.length);
     if (winningPlay) return winningPlay;
 
-    const isBomb = (p) => p.type === 'four_kind' || p.type === 'pair_seq';
+    const isBomb = (p) => p.type === 'four_kind' || p.type === 'seq_pairs';
     const hasNonBomb = plays.some(p => !isBomb(p));
 
     if (!tableCombo) {
@@ -473,6 +491,10 @@ function registerCardRoomRoutes(app, deps) {
         room.status = 'playing';
         room.phase = 'playing';
         room.tableCombo = null;
+        room.prevTableCombo = null;
+        room.lastMove = null;
+        room.moveSeq = room.moveSeq || 0;
+        room.emotes = room.emotes || [];
         room.lastPlayerIdx = null;
         room.chopStackMult = 0;
         room.settlement = null;
@@ -701,14 +723,20 @@ function registerCardRoomRoutes(app, deps) {
         }
 
         // Handle Chặt Heo / Chặt Chồng instant penalty
+        let wasChop = false;
+        let victimIdx = null;
+        let chopPaid = 0;
         if (isChopMove(room.tableCombo, combo) && room.lastPlayerIdx !== null && room.lastPlayerIdx !== playerIdx) {
-            const victim = room.players[room.lastPlayerIdx];
+            wasChop = true;
+            victimIdx = room.lastPlayerIdx;
+            const victim = room.players[victimIdx];
             const chopMult = calcChopPenaltyMult(room.tableCombo) + (room.chopStackMult || 0);
             const pen = room.betMode === 'nhat_nhi_ba_tu'
                 ? Number((Math.max(0.5, chopMult / 6) * room.betAmount).toFixed(2))
                 : Number((chopMult * room.betAmount).toFixed(2));
             let paid = pen;
             if (!victim.isBot) paid = Math.min(await dbGetUserBalance(victim.username), pen);
+            chopPaid = Number(paid.toFixed(2));
             await applyWalletDelta(victim, -paid);
             await applyWalletDelta(p, paid);
             victim.delta = Number(((victim.delta || 0) - paid).toFixed(2));
@@ -720,9 +748,25 @@ function registerCardRoomRoutes(app, deps) {
             room.log = `${p.displayName} đánh ${combo.cards.map(c => c.label + c.suitSym).join(' ')}`;
         }
 
+        room.prevTableCombo = room.tableCombo ? { cards: room.tableCombo.cards, ownerSkin: room.tableCombo.ownerSkin || 'classic_red' } : null;
         p.hand = p.hand.filter(c => !cardIds.includes(c.id));
         room.mustInclude3S = false;
         room.tableCombo = { ...combo, ownerSkin: p.equippedCardSkin || 'classic_red', ownerName: p.displayName };
+        room.moveSeq = (room.moveSeq || 0) + 1;
+        room.lastMove = {
+            seq: room.moveSeq,
+            kind: wasChop ? 'chop' : 'play',
+            playerIdx,
+            victimIdx,
+            comboType: combo.type,
+            comboLen: combo.len,
+            comboPairs: combo.pairs || 0,
+            comboLabel: getTLMNComboLabel(combo),
+            isHeo: combo.highRank === 12,
+            chopDelta: wasChop ? chopPaid : 0,
+            cards: combo.cards,
+            at: Date.now()
+        };
         room.lastPlayerIdx = playerIdx;
         room.updatedAt = Date.now();
 
@@ -754,6 +798,8 @@ function registerCardRoomRoutes(app, deps) {
         if (!room.tableCombo) return { ok: false, msg: 'Bạn đang đi đầu vòng, không thể bỏ lượt!' };
         const p = room.players[playerIdx];
         p.passed = true;
+        room.moveSeq = (room.moveSeq || 0) + 1;
+        room.lastMove = { seq: room.moveSeq, kind: 'pass', playerIdx, at: Date.now() };
         room.log = `${p.displayName} bỏ lượt`;
         room.updatedAt = Date.now();
         advanceTLMNTurn(room);
@@ -770,6 +816,8 @@ function registerCardRoomRoutes(app, deps) {
             if (nextIdx === room.lastPlayerIdx) {
                 // Everyone else passed -> new free round!
                 room.tableCombo = null;
+                room.prevTableCombo = null;
+                room.newRoundSeq = (room.newRoundSeq || 0) + 1;
                 room.chopStackMult = 0;
                 for (const pl of room.players) {
                     if (!(pl.finishRank > 0)) pl.passed = false;
@@ -978,6 +1026,10 @@ function registerCardRoomRoutes(app, deps) {
             dealerIdx: room.dealerIdx,
             mustInclude3S: Boolean(room.mustInclude3S),
             tableCombo: room.tableCombo,
+            prevTableCombo: room.prevTableCombo || null,
+            moveSeq: room.moveSeq || 0,
+            lastMove: room.lastMove || null,
+            emotes: (room.emotes || []).filter(e => Date.now() - e.at <= 4500),
             log: room.log || '',
             settlement: room.settlement || null,
             viewerIdx,
@@ -1093,6 +1145,10 @@ function registerCardRoomRoutes(app, deps) {
             lastPlayerIdx: null,
             lastWinner: null,
             tableCombo: null,
+            prevTableCombo: null,
+            moveSeq: 0,
+            lastMove: null,
+            emotes: [],
             mustInclude3S: false,
             chopStackMult: 0,
             log: `Phòng ${code} đã tạo! Cược: ${(betAmount * 1000).toLocaleString('vi-VN')} đ`,
@@ -1410,6 +1466,29 @@ function registerCardRoomRoutes(app, deps) {
             }
         }
         return res.status(400).json({ ok: false, msg: 'Thao tác không hợp lệ lúc này!' });
+    });
+
+    app.post('/api/rooms/:code/emote', express.json(), (req, res) => {
+        const username = authUser(req);
+        if (!username) return res.status(401).json({ ok: false, msg: 'Vui lòng đăng nhập!' });
+        const room = rooms.get(req.params.code);
+        if (!room) return res.status(404).json({ ok: false, msg: 'Phòng không tồn tại!' });
+        const pIdx = room.players.findIndex(pl => pl.username === username);
+        if (pIdx === -1) return res.status(403).json({ ok: false, msg: 'Bạn không ở trong phòng này!' });
+        touchHuman(room, username);
+        const rawText = String((req.body && req.body.text) || '').trim().slice(0, 28);
+        if (!rawText) return res.status(400).json({ ok: false, msg: 'Nội dung trống!' });
+        if (!Array.isArray(room.emotes)) room.emotes = [];
+        room.emotes.push({
+            id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            playerIdx: pIdx,
+            username,
+            text: rawText,
+            at: Date.now()
+        });
+        if (room.emotes.length > 8) room.emotes = room.emotes.slice(-8);
+        room.updatedAt = Date.now();
+        return res.json({ ok: true, room: sanitizeRoom(room, username) });
     });
 }
 
