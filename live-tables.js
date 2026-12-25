@@ -13,9 +13,9 @@ const DEALER_LINES = {
     bettingMid: 'Nhanh tay chọn cửa nào anh em ơi, cầu đang rất đẹp!',
     bettingClose: 'Sắp đóng cược rồi, ai All-in thì vào lẹ nha!',
     shaking: 'Bắt đầu lắc đây... Hồi hộp quá anh em ơi!',
-    tai: (sum) => `Mở bát! ${sum} điểm — TÀI nổ rực rỡ! Chúc mừng anh em theo Tài!`,
+    tai: (sum) => `Mở bát! ${sum} điểm — TÀI về rực rỡ! Chúc mừng anh em theo Tài!`,
     xiu: (sum) => `Mở bát! ${sum} điểm — XỈU về chuẩn bài! Chúc mừng hội Xỉu!`,
-    bao: (sum) => `BÃO LỚN ${sum} ĐIỂM!! Nổ x30 quá đỉnh anh em ơi!!`
+    bao: (sum) => `BÃO LỚN ${sum} ĐIỂM!! Trúng x30 quá đỉnh anh em ơi!!`
   },
   xocdia: {
     bettingStart: 'Mời anh em vào bàn Xóc Đĩa Hoàng Gia! Đặt cược mạnh tay nào!',
@@ -89,8 +89,8 @@ function createTable(game) {
 
   return {
     game,
-    dealerName: game === 'taixiu' ? 'Ngọc Anh' : 'Bảo Trâm',
-    dealerAvatar: game === 'taixiu' ? '/images/dealer_taixiu.jpg' : '/images/dealer_xocdia.jpg',
+    dealerName: game === 'taixiu' ? 'Minh Quân' : 'Bảo Trâm',
+    dealerAvatar: game === 'taixiu' ? '/images/dealer_taixiu_live.jpg' : '/images/dealer_xocdia.jpg',
     roundId: 1016,
     phase: 'betting',
     timeLeft: BETTING_SECONDS,
@@ -108,7 +108,7 @@ function createTable(game) {
       {
         id: 'sys_welcome',
         system: true,
-        username: game === 'taixiu' ? 'Dealer Ngọc Anh' : 'Dealer Bảo Trâm',
+        username: game === 'taixiu' ? 'Dealer Minh Quân' : 'Dealer Bảo Trâm',
         vipLevel: 10,
         text: game === 'taixiu'
           ? 'Chào mừng anh em đến bàn Tài Xỉu Live toàn server! Chúc cả bàn đại thắng!'
@@ -118,6 +118,9 @@ function createTable(game) {
     ],
     chatRate: new Map(),
     onlineUsers: new Map(),
+    vipEvent: null,
+    vipEventSeq: 0,
+    vipJoinCooldown: new Map(),
     settling: false
   };
 }
@@ -139,6 +142,22 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
     taixiu: createTable('taixiu'),
     xocdia: createTable('xocdia')
   };
+
+  const VIP_EVENT_TTL_MS = 8500;
+  function emitVipEvent(table, payload) {
+    table.vipEventSeq += 1;
+    table.vipEvent = {
+      id: `ve_${table.vipEventSeq}_${Date.now()}`,
+      ...payload,
+      at: Date.now()
+    };
+    return table.vipEvent;
+  }
+
+  function getActiveVipEvent(table) {
+    if (!table.vipEvent) return null;
+    return (Date.now() - table.vipEvent.at) < VIP_EVENT_TTL_MS ? table.vipEvent : null;
+  }
 
   async function settleRound(table) {
     if (table.settling) return;
@@ -207,18 +226,49 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
 
       table.lastPayouts = payoutMap;
 
+      let emittedBao = false;
+      if (table.game === 'taixiu' && result.isTriple) {
+        emittedBao = true;
+        emitVipEvent(table, {
+          kind: 'bao',
+          username: '',
+          svipLevel: 0,
+          amount: 0,
+          side: 'bao',
+          text: `💥 BÃO LỚN ${result.dice.join('-')} (${result.sum} điểm) x30!! Cả bàn bùng sắc vàng!`
+        });
+      }
+
       if (bigWinners.length > 0) {
         bigWinners.sort((a, b) => b.net - a.net);
         const top = bigWinners[0];
+        let topSvip = 0;
+        if (typeof getUserPublicInfo === 'function') {
+          try {
+            const info = await getUserPublicInfo(top.username);
+            if (info && info.svipLevel) topSvip = info.svipLevel;
+          } catch (e) {}
+        }
         table.chat.push({
           id: 'win_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
           system: true,
           username: 'HỆ THỐNG',
           vipLevel: 10,
-          text: `🎉 ${top.username} vừa húp +${formatShort(top.net)} tại ván #${table.roundId}!`,
+          svipLevel: topSvip,
+          text: `🎉 ${topSvip > 0 ? 'SVIP ' + topSvip + ' ' : ''}${top.username} vừa húp +${formatShort(top.net)} tại ván #${table.roundId}!`,
           time: Date.now()
         });
         if (table.chat.length > 30) table.chat.shift();
+        if (!emittedBao) {
+          emitVipEvent(table, {
+            kind: 'big_win',
+            username: top.username,
+            svipLevel: topSvip,
+            amount: top.net,
+            side: result.winner,
+            text: `🏆 ${topSvip > 0 ? 'SVIP ' + topSvip + ' ' : ''}${top.username} vừa thắng đậm +${formatShort(top.net)} tại ván #${table.roundId}!`
+          });
+        }
       }
     } catch (e) {
       console.error(`[LiveTable ${table.game} Settle Error]`, e.message);
@@ -278,8 +328,38 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
     if (!table) return res.status(404).json({ ok: false, msg: 'Không tìm thấy bàn!' });
 
     const username = sanitizeUsername(req.query.username);
+    const now = Date.now();
     if (username) {
-      table.onlineUsers.set(username, Date.now());
+      const wasOnline = table.onlineUsers.has(username);
+      table.onlineUsers.set(username, now);
+      if (!wasOnline && typeof getUserPublicInfo === 'function') {
+        try {
+          const info = await getUserPublicInfo(username);
+          const svipLevel = (info && Number(info.svipLevel)) || 0;
+          const lastGreet = table.vipJoinCooldown.get(username) || 0;
+          if (svipLevel >= 1 && (now - lastGreet) > 90000) {
+            table.vipJoinCooldown.set(username, now);
+            emitVipEvent(table, {
+              kind: 'vip_enter',
+              username,
+              svipLevel,
+              amount: 0,
+              side: '',
+              text: `👑 Chào đón đại gia SVIP ${svipLevel} ${username} vừa vào bàn!`
+            });
+            table.chat.push({
+              id: 'vipin_' + now + '_' + Math.random().toString(36).slice(2, 6),
+              system: true,
+              username: `Dealer ${table.dealerName}`,
+              vipLevel: 10,
+              svipLevel,
+              text: `👑 Chào đón đại gia SVIP ${svipLevel} ${username} vừa vào bàn!`,
+              time: now
+            });
+            if (table.chat.length > 30) table.chat.shift();
+          }
+        } catch (e) {}
+      }
     }
 
     let balance = null;
@@ -308,7 +388,8 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
       onlineCount: Math.max(1, table.onlineUsers.size),
       balance,
       myBets: username ? (table.bets[username] || {}) : {},
-      myLastPayout: (username && table.phase === 'result') ? (table.lastPayouts[username] || null) : null
+      myLastPayout: (username && table.phase === 'result') ? (table.lastPayouts[username] || null) : null,
+      vipEvent: getActiveVipEvent(table)
     });
   });
 
@@ -349,8 +430,17 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
       table.counts[side] = table.betUsersBySide[side].size;
       table.onlineUsers.set(username, Date.now());
 
+      let svipLevel = 0;
+      if (typeof getUserPublicInfo === 'function') {
+        try {
+          const info = await getUserPublicInfo(username);
+          if (info && info.svipLevel) svipLevel = Number(info.svipLevel) || 0;
+        } catch (e) {}
+      }
+
       table.recentBets.push({
         username,
+        svipLevel,
         side,
         label: VALID_SIDES[game][side].label,
         amount,
@@ -358,12 +448,26 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
       });
       if (table.recentBets.length > 20) table.recentBets.shift();
 
+      if (amount >= 500 || (svipLevel >= 1 && amount >= 100)) {
+        emitVipEvent(table, {
+          kind: 'big_bet',
+          username,
+          svipLevel,
+          amount,
+          side,
+          text: svipLevel > 0
+            ? `💎 Đại gia SVIP ${svipLevel} ${username} vừa xuống tay ${formatShort(amount)} cửa ${VALID_SIDES[game][side].label}!`
+            : `🔥 Tay chơi ${username} vừa mạnh tay ${formatShort(amount)} cửa ${VALID_SIDES[game][side].label}!`
+        });
+      }
+
       res.json({
         ok: true,
         balance: nextBal,
         totals: table.totals,
         counts: table.counts,
-        myBets: table.bets[username]
+        myBets: table.bets[username],
+        vipEvent: getActiveVipEvent(table)
       });
     } catch (e) {
       res.status(500).json({ ok: false, msg: 'Lỗi đặt cược: ' + e.message });

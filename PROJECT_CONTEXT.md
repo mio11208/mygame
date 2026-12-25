@@ -54,15 +54,18 @@ d:\QuayHu\
     ├── pickaxe-helper.js      # Helper Falling Pickaxe (kèm presence)
     ├── games/
     │   ├── wallet-bridge.js   # Cầu nối ví + HUD + âm thanh WebAudio + presence dùng chung cho game tự host
-    │   ├── tai-xiu.html       # Tài Xỉu Live chung bàn toàn server (Dealer Ngọc Anh)
+    │   ├── tai-xiu.html       # Tài Xỉu Live chung bàn toàn server (Dealer Minh Quân video 16:9 5 trạng thái, tương tác SVIP/Bão, nút Live/Ảnh, nhập tiền cược bằng bàn phím)
     │   ├── xoc-dia.html       # Xóc Đĩa Live chung bàn toàn server (Dealer Bảo Trâm)
     │   ├── tien-len.html      # Tiến Lên Miền Nam Pro phòng riêng (bàn nỉ gỗ gụ, vòng đếm ngược SVG, bài bay & hiệu ứng Chặt Heo, vuốt chọn bài, Chat gáy, badge SVIP)
     │   ├── xi-dach.html       # Xì Dách Pro phòng riêng (tối đa 10 người, bàn nỉ gỗ gụ + ngai Nhà Cái, vòng đếm ngược SVG, bài bay, VFX Xì Bàn/Xì Dách/Ngũ Linh/Quắc, Chat gáy, badge SVIP)
     │   ├── ban-ca.html        # Bắn cá tự host
     │   ├── blackjack.html     # Blackjack solo
     │   └── rong-ho.html       # Rồng Hổ solo
+    ├── videos/
+    │   └── taixiu/            # 5 clip MP4 không tiếng (854x480, H.264 baseline, +faststart, ~1.3 MB tổng): idle, shake, win_tai, win_xiu, vip_react
     └── images/
-        ├── dealer_taixiu.jpg  # Chân dung Dealer Ngọc Anh (480x480)
+        ├── dealer_taixiu.jpg  # Chân dung Dealer cũ (dự phòng)
+        ├── dealer_taixiu_live.jpg # Poster đồng bộ khung đầu Dealer Minh Quân (854x480) cho chế độ Ảnh tĩnh & chờ video
         ├── dealer_xocdia.jpg  # Chân dung Dealer Bảo Trâm (480x480)
         ├── hero_banner_1.jpg / hero_banner_2.jpg
         └── frames/            # PNG gốc 256x256 + PNG tách 3 lớp (ring/wing_l/wing_r) cho 4 khung Siêu Cấp & svip/ (SVIP 1–10, SVIP 5–10 tách 3 lớp cánh)
@@ -76,7 +79,7 @@ d:\QuayHu\
 | **PG Soft** (`PG_GAMES`) | 28 | Đồng bộ ví MongoDB qua `test-helper.js` | Chạy qua proxy `m.pg-demo.com`. Bản demo gốc **không bật** Feature Buy và giới hạn mức cược tối đa server (vd `180.00`). |
 | **BGaming** (`BGAMING_GAMES`) | 18 | Đồng bộ ví MongoDB qua `bgaming-helper.js` | **4 game có sẵn Mua Bonus + tab lọc `MUA BONUS`:** `BonanzaBillion`, `AztecMagicBonanza`, `DiceBonanza`, `GoldRushWithJohnny`. |
 | **Pragmatic Play** (`PRAGMATIC_GAMES`) | 7 | **`DEMO • MUA BONUS` (chưa trừ ví MongoDB)** | Chạy qua **iframe shell sạch** trỏ thẳng `demogamesfree.pragmaticplay.net/gs2c/openGame.do` để tránh crash `build.js:3989` dưới domain proxy. |
-| **Live Multiplayer** (`live-tables.js`) | 2 | Đồng bộ ví MongoDB 100% | `tai-xiu` (25s cược → 4s lắc → 7s mở) & `xoc-dia`, có Dealer đứng lắc, tổng tiền thời gian thực, Soi Cầu, Chat gáy nhau. |
+| **Live Multiplayer** (`live-tables.js`) | 2 | Đồng bộ ví MongoDB 100% | `tai-xiu` (Dealer Minh Quân video 5 trạng thái `idle`/`shake`/`win_tai`/`win_xiu`/`vip_react`, 25s cược → 4s lắc → 7s mở, sự kiện SVIP/cược lớn/Bão, nhập tiền cược bàn phím) & `xoc-dia` (Dealer Bảo Trâm). |
 | **Phòng Bài** (`card-rooms.js`) | 2 | Đồng bộ ví MongoDB 100% | `tien-len` (4 người, Pro felt UI, bài bay, chặt heo VFX, emote, timer SVG) & `xi-dach` (10 người, giấu bài quắc, duyệt cược riêng). |
 | **Game tự host & Arcade khác** | 5 | Đồng bộ ví MongoDB 100% | Bắn cá, Blackjack, Rồng Hổ, Falling Pickaxe, Aviamasters. |
 

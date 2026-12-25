@@ -7,6 +7,13 @@ const mongoose = require('mongoose');
 
 const app = express();
 app.use(cors());
+app.use('/videos', express.static(path.join(__dirname, 'public', 'videos'), {
+    maxAge: '7d',
+    acceptRanges: true,
+    setHeaders: (res) => {
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+    }
+}));
 app.use(express.static('public'));
 
 // -------------------------------------------------------------
