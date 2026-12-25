@@ -393,10 +393,12 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
       table.onlineUsers.set(username, now);
 
       let vipLevel = 0;
+      let svipLevel = 0;
       if (typeof getUserPublicInfo === 'function') {
         try {
           const info = await getUserPublicInfo(username);
           if (info && info.vipLevel) vipLevel = info.vipLevel;
+          if (info && info.svipLevel) svipLevel = info.svipLevel;
         } catch (e) {}
       }
 
@@ -405,6 +407,7 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
         system: false,
         username,
         vipLevel,
+        svipLevel,
         text: rawText,
         time: now
       };

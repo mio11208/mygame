@@ -21,10 +21,10 @@
 3. **Bảo mật thông tin:** Không commit, không ghi ra tài liệu/chat các giá trị bí mật (`MONGO_URI`, `GH_TOKEN`, mật khẩu admin/user, API keys).
 4. **Không sao chép mã nguồn thương mại / vượt chống debug từ web thứ ba:** Không rip HTML/JS game có bản quyền hoặc vượt `debugger;`. Với tính năng riêng như Mua Bonus/slot tuỳ chỉnh, luôn tự dựng sạch hoặc dùng game demo công khai chính chủ.
 5. **Tôn trọng cache-busting:** Khi sửa các catalog JS, luôn tăng query version `?v=...` ở các file HTML (`index.html`, `admin.html`, `tien-len.html`, `xi-dach.html`). Hiện tại:
-   - `/frames-catalog.js?v=svip1`
-   - `/card-skins-catalog.js?v=anim4`
-   - `/titles-catalog.js?v=svip2`
-   - `/svip-catalog.js?v=2`
+   - `/frames-catalog.js?v=svip2`
+   - `/card-skins-catalog.js?v=svip2`
+   - `/titles-catalog.js?v=svip3`
+   - `/svip-catalog.js?v=3`
    - `/presence-client.js?v=1`
 6. **Link quay về sảnh trong helper game nhúng:** Các game có thẻ `<base href="...">` trỏ ra domain ngoài (PG Soft, BGaming, Pixmove...), nên **tuyệt đối không dùng `href="/"`** — luôn dùng `${REAL_ORIGIN}/` hoặc `${window.location.origin}/`.
 
@@ -34,19 +34,19 @@
 ```text
 d:\QuayHu\
 ├── server.js                  # Express backend, MongoDB/JSON fallback, API auth/VIP/SVIP/shop/presence/broadcast/transfer/rescue, proxy PG/BGaming/Pragmatic
-├── live-tables.js             # Engine Live Multiplayer toàn server cho Tài Xỉu & Xóc Đĩa (Dealer, Soi Cầu, Chat)
+├── live-tables.js             # Engine Live Multiplayer toàn server cho Tài Xỉu & Xóc Đĩa (Dealer, Soi Cầu, Chat kèm SVIP)
 ├── card-rooms.js              # Engine phòng chơi multiplayer Tiến Lên Miền Nam (4 người) & Xì Dách Pro (tối đa 10 người, turn timer 25s/30s, moveSeq)
 ├── package.json               # Node dependencies: express, axios, cors, mongoose
 ├── users.json / state.json / giftcodes.json / portal_data.json  # Fallback JSON cục bộ
 ├── PROJECT_CONTEXT.md         # File ngữ cảnh này
 └── public/
-    ├── index.html             # Sảnh chính TAMBU999 (Dark-Obsidian & Amber-Gold, 62 thẻ game, Shop 4 tab gồm SVIP 1–10, Hồ Sơ/Kho Đồ/VIP, Điểm Danh, BXH, Chuyển Tiền & Cứu Trợ)
-    ├── admin.html             # Trang quản trị (/admin): Thanh phát thông báo nhanh toàn server, tab Trực Tuyến & Thống Kê (tổng tiền trừ Admin, user online + game đang chơi), tab Thành Viên & SVIP, giftcode, sự kiện, giải đấu, khung độc quyền
-    ├── svip-catalog.js        # Catalog SVIP 1–10 mua tuần tự (100M → 10 Tỷ VNĐ, +15% → +60% Giftcode & Điểm Danh, badge động .svip-b1..10)
+    ├── index.html             # Sảnh chính TAMBU999 (8 bậc độ hiếm tách SVIP / Siêu Cấp / 👑 Tối Thượng; SVIP thay thế badge VIP thường và giữ nguyên danh hiệu khi mua/đeo)
+    ├── admin.html             # Trang quản trị (/admin): Thanh phát thông báo nhanh toàn server, tab Trực Tuyến & Thống Kê (tổng tiền trừ Admin, user online + game đang chơi), tab Thành Viên & SVIP (SVIP thay thế badge VIP), 8 bậc lọc khung
+    ├── svip-catalog.js        # Catalog SVIP 1–10 mua tuần tự (100M → 10 Tỷ VNĐ, +15% → +60% Giftcode & Điểm Danh; SVIP 1–4: svip, 5–7: mythic, 8–10: supreme)
     ├── presence-client.js     # Heartbeat 15s + sendBeacon offline + banner thông báo nhanh toàn server trên Sảnh & 62 game
-    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo độ hiếm (mask cắt rỗng tâm, hào quang dịu, 4 khung Siêu Cấp + 10 khung SVIP 1–10 trong đó SVIP 5–10 tách 3 lớp cánh vỗ 60fps)
-    ├── card-skins-catalog.js  # Catalog skin bộ bài (kèm 3 skin Shop siêu cấp & animation shimmer/glow)
-    ├── titles-catalog.js      # Catalog danh hiệu động (6 danh hiệu Shop 1B–15B VNĐ + 10 danh hiệu SVIP 1–10 .ut-svip-1..10)
+    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo 8 bậc độ hiếm (mask cắt rỗng tâm, hào quang dịu, tách SVIP / Siêu Cấp / 👑 Tối Thượng)
+    ├── card-skins-catalog.js  # Catalog skin bộ bài (shop_obsidian_gold: Siêu Cấp; shop_galaxy_prism & shop_supreme_dragon: 👑 Tối Thượng)
+    ├── titles-catalog.js      # Catalog danh hiệu động (SVIP 1–4: svip, 5–7: mythic, title_thien_de/title_vo_dich/SVIP 8–10: 👑 Tối Thượng)
     ├── test-helper.js         # Helper PG Soft (Cocos wallet sync, giữ nút ⬅ Sảnh gọn trái, đã bỏ pill số tiền góc phải, tích hợp presence)
     ├── bgaming-helper.js      # Helper BGaming (đồng bộ ví MongoDB, link ⬅ Sảnh tuyệt đối, tích hợp presence)
     ├── pp-helper.js           # Helper cũ cho Pragmatic Play (hiện Pragmatic dùng iframe shell sạch kèm presence trong server.js)

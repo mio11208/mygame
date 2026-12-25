@@ -10,19 +10,19 @@
     { id: 'title_thanbai', name: 'Thần Bài Bất Bại', icon: '🃏', rarity: 'legendary', price: 2000000, cls: 'ut-emerald', shopOnly: true },
     { id: 'title_vuavongquay', name: 'Vua Vòng Quay', icon: '👑', rarity: 'special', price: 3500000, cls: 'ut-fire', shopOnly: true },
     { id: 'title_chien_than', name: 'Chiến Thần Sảnh', icon: '⚔️', rarity: 'special', price: 6000000, cls: 'ut-crimson', shopOnly: true },
-    { id: 'title_thien_de', name: 'Thiên Đế Tối Thượng', icon: '✨', rarity: 'mythic', price: 10000000, cls: 'ut-cosmic', shopOnly: true },
-    { id: 'title_vo_dich', name: 'Độc Cô Cầu Bại', icon: '🔥', rarity: 'mythic', price: 15000000, cls: 'ut-overlord', shopOnly: true },
+    { id: 'title_thien_de', name: 'Thiên Đế Tối Thượng', icon: '✨', rarity: 'supreme', price: 10000000, cls: 'ut-cosmic', shopOnly: true },
+    { id: 'title_vo_dich', name: 'Độc Cô Cầu Bại', icon: '🔥', rarity: 'supreme', price: 15000000, cls: 'ut-overlord', shopOnly: true },
     // SVIP 1–10 Exclusive Animated Titles (unlocked sequentially via SVIP tier)
-    { id: 'title_svip_1', name: 'SVIP 1 • Lam Ngọc', icon: '💎', rarity: 'mythic', price: 0, cls: 'ut-svip-1', shopOnly: false, svipOnly: true, minSvip: 1 },
-    { id: 'title_svip_2', name: 'SVIP 2 • Lục Bảo', icon: '🍀', rarity: 'mythic', price: 0, cls: 'ut-svip-2', shopOnly: false, svipOnly: true, minSvip: 2 },
-    { id: 'title_svip_3', name: 'SVIP 3 • Tử Tinh', icon: '🔮', rarity: 'mythic', price: 0, cls: 'ut-svip-3', shopOnly: false, svipOnly: true, minSvip: 3 },
-    { id: 'title_svip_4', name: 'SVIP 4 • Huyết Ngọc', icon: '❤️‍🔥', rarity: 'mythic', price: 0, cls: 'ut-svip-4', shopOnly: false, svipOnly: true, minSvip: 4 },
+    { id: 'title_svip_1', name: 'SVIP 1 • Lam Ngọc', icon: '💎', rarity: 'svip', price: 0, cls: 'ut-svip-1', shopOnly: false, svipOnly: true, minSvip: 1 },
+    { id: 'title_svip_2', name: 'SVIP 2 • Lục Bảo', icon: '🍀', rarity: 'svip', price: 0, cls: 'ut-svip-2', shopOnly: false, svipOnly: true, minSvip: 2 },
+    { id: 'title_svip_3', name: 'SVIP 3 • Tử Tinh', icon: '🔮', rarity: 'svip', price: 0, cls: 'ut-svip-3', shopOnly: false, svipOnly: true, minSvip: 3 },
+    { id: 'title_svip_4', name: 'SVIP 4 • Huyết Ngọc', icon: '❤️‍🔥', rarity: 'svip', price: 0, cls: 'ut-svip-4', shopOnly: false, svipOnly: true, minSvip: 4 },
     { id: 'title_svip_5', name: 'SVIP 5 • Thiên Dực', icon: '🪽', rarity: 'mythic', price: 0, cls: 'ut-svip-5', shopOnly: false, svipOnly: true, minSvip: 5 },
     { id: 'title_svip_6', name: 'SVIP 6 • Băng Long', icon: '❄️', rarity: 'mythic', price: 0, cls: 'ut-svip-6', shopOnly: false, svipOnly: true, minSvip: 6 },
     { id: 'title_svip_7', name: 'SVIP 7 • Hỏa Phượng', icon: '🔥', rarity: 'mythic', price: 0, cls: 'ut-svip-7', shopOnly: false, svipOnly: true, minSvip: 7 },
-    { id: 'title_svip_8', name: 'SVIP 8 • Tinh Vân', icon: '🌌', rarity: 'mythic', price: 0, cls: 'ut-svip-8', shopOnly: false, svipOnly: true, minSvip: 8 },
-    { id: 'title_svip_9', name: 'SVIP 9 • Long Đế', icon: '🐉', rarity: 'mythic', price: 0, cls: 'ut-svip-9', shopOnly: false, svipOnly: true, minSvip: 9 },
-    { id: 'title_svip_10', name: 'SVIP 10 • Chí Tôn', icon: '👑', rarity: 'mythic', price: 0, cls: 'ut-svip-10', shopOnly: false, svipOnly: true, minSvip: 10 }
+    { id: 'title_svip_8', name: 'SVIP 8 • Tinh Vân', icon: '🌌', rarity: 'supreme', price: 0, cls: 'ut-svip-8', shopOnly: false, svipOnly: true, minSvip: 8 },
+    { id: 'title_svip_9', name: 'SVIP 9 • Long Đế', icon: '🐉', rarity: 'supreme', price: 0, cls: 'ut-svip-9', shopOnly: false, svipOnly: true, minSvip: 9 },
+    { id: 'title_svip_10', name: 'SVIP 10 • Chí Tôn', icon: '👑', rarity: 'supreme', price: 0, cls: 'ut-svip-10', shopOnly: false, svipOnly: true, minSvip: 10 }
   ];
 
   const MAP = {};

@@ -6,16 +6,16 @@
   }
 })(typeof self !== 'undefined' ? self : this, function () {
   const TIERS = [
-    { level: 1, id: 'svip_1', name: 'Lam Ngọc Tôn Quý', shortName: 'Lam Ngọc', icon: '💎', price: 100000, bonusPct: 15, frameId: 'svip_1', titleId: 'title_svip_1', cls: 'svip-b1', winged: false, colors: ['#38bdf8', '#1d4ed8'] },
-    { level: 2, id: 'svip_2', name: 'Lục Bảo Thánh Quang', shortName: 'Lục Bảo', icon: '🍀', price: 200000, bonusPct: 20, frameId: 'svip_2', titleId: 'title_svip_2', cls: 'svip-b2', winged: false, colors: ['#34d399', '#047857'] },
-    { level: 3, id: 'svip_3', name: 'Tử Tinh Hoàng Gia', shortName: 'Tử Tinh', icon: '🔮', price: 350000, bonusPct: 25, frameId: 'svip_3', titleId: 'title_svip_3', cls: 'svip-b3', winged: false, colors: ['#c084fc', '#6d28d9'] },
-    { level: 4, id: 'svip_4', name: 'Huyết Ngọc Chiến Vương', shortName: 'Huyết Ngọc', icon: '❤️‍🔥', price: 500000, bonusPct: 30, frameId: 'svip_4', titleId: 'title_svip_4', cls: 'svip-b4', winged: false, colors: ['#fb7185', '#b91c1c'] },
-    { level: 5, id: 'svip_5', name: 'Thiên Dực Hoàng Kim', shortName: 'Thiên Dực', icon: '🪽', price: 800000, bonusPct: 35, frameId: 'svip_5', titleId: 'title_svip_5', cls: 'svip-b5', winged: true, colors: ['#fef08a', '#d97706'] },
-    { level: 6, id: 'svip_6', name: 'Băng Long Thần Dực', shortName: 'Băng Long', icon: '❄️', price: 1200000, bonusPct: 40, frameId: 'svip_6', titleId: 'title_svip_6', cls: 'svip-b6', winged: true, colors: ['#bae6fd', '#0284c7'] },
-    { level: 7, id: 'svip_7', name: 'Hỏa Phượng Chí Tôn', shortName: 'Hỏa Phượng', icon: '🔥', price: 2000000, bonusPct: 45, frameId: 'svip_7', titleId: 'title_svip_7', cls: 'svip-b7', winged: true, colors: ['#fdba74', '#dc2626'] },
-    { level: 8, id: 'svip_8', name: 'Tinh Vân Vũ Trụ', shortName: 'Tinh Vân', icon: '🌌', price: 3500000, bonusPct: 50, frameId: 'svip_8', titleId: 'title_svip_8', cls: 'svip-b8', winged: true, colors: ['#38bdf8', '#a855f7'] },
-    { level: 9, id: 'svip_9', name: 'Hắc Kim Long Đế', shortName: 'Long Đế', icon: '🐉', price: 6000000, bonusPct: 55, frameId: 'svip_9', titleId: 'title_svip_9', cls: 'svip-b9', winged: true, colors: ['#fde047', '#1e293b'] },
-    { level: 10, id: 'svip_10', name: 'Chí Tôn Vô Thượng', shortName: 'Chí Tôn', icon: '👑', price: 10000000, bonusPct: 60, frameId: 'svip_10', titleId: 'title_svip_10', cls: 'svip-b10', winged: true, colors: ['#fde047', '#ec4899'] }
+    { level: 1, id: 'svip_1', name: 'Lam Ngọc Tôn Quý', shortName: 'Lam Ngọc', icon: '💎', rarity: 'svip', price: 100000, bonusPct: 15, frameId: 'svip_1', titleId: 'title_svip_1', cls: 'svip-b1', winged: false, colors: ['#38bdf8', '#1d4ed8'] },
+    { level: 2, id: 'svip_2', name: 'Lục Bảo Thánh Quang', shortName: 'Lục Bảo', icon: '🍀', rarity: 'svip', price: 200000, bonusPct: 20, frameId: 'svip_2', titleId: 'title_svip_2', cls: 'svip-b2', winged: false, colors: ['#34d399', '#047857'] },
+    { level: 3, id: 'svip_3', name: 'Tử Tinh Hoàng Gia', shortName: 'Tử Tinh', icon: '🔮', rarity: 'svip', price: 350000, bonusPct: 25, frameId: 'svip_3', titleId: 'title_svip_3', cls: 'svip-b3', winged: false, colors: ['#c084fc', '#6d28d9'] },
+    { level: 4, id: 'svip_4', name: 'Huyết Ngọc Chiến Vương', shortName: 'Huyết Ngọc', icon: '❤️‍🔥', rarity: 'svip', price: 500000, bonusPct: 30, frameId: 'svip_4', titleId: 'title_svip_4', cls: 'svip-b4', winged: false, colors: ['#fb7185', '#b91c1c'] },
+    { level: 5, id: 'svip_5', name: 'Thiên Dực Hoàng Kim', shortName: 'Thiên Dực', icon: '🪽', rarity: 'mythic', price: 800000, bonusPct: 35, frameId: 'svip_5', titleId: 'title_svip_5', cls: 'svip-b5', winged: true, colors: ['#fef08a', '#d97706'] },
+    { level: 6, id: 'svip_6', name: 'Băng Long Thần Dực', shortName: 'Băng Long', icon: '❄️', rarity: 'mythic', price: 1200000, bonusPct: 40, frameId: 'svip_6', titleId: 'title_svip_6', cls: 'svip-b6', winged: true, colors: ['#bae6fd', '#0284c7'] },
+    { level: 7, id: 'svip_7', name: 'Hỏa Phượng Chí Tôn', shortName: 'Hỏa Phượng', icon: '🔥', rarity: 'mythic', price: 2000000, bonusPct: 45, frameId: 'svip_7', titleId: 'title_svip_7', cls: 'svip-b7', winged: true, colors: ['#fdba74', '#dc2626'] },
+    { level: 8, id: 'svip_8', name: 'Tinh Vân Vũ Trụ', shortName: 'Tinh Vân', icon: '🌌', rarity: 'supreme', price: 3500000, bonusPct: 50, frameId: 'svip_8', titleId: 'title_svip_8', cls: 'svip-b8', winged: true, colors: ['#38bdf8', '#a855f7'] },
+    { level: 9, id: 'svip_9', name: 'Hắc Kim Long Đế', shortName: 'Long Đế', icon: '🐉', rarity: 'supreme', price: 6000000, bonusPct: 55, frameId: 'svip_9', titleId: 'title_svip_9', cls: 'svip-b9', winged: true, colors: ['#fde047', '#1e293b'] },
+    { level: 10, id: 'svip_10', name: 'Chí Tôn Vô Thượng', shortName: 'Chí Tôn', icon: '👑', rarity: 'supreme', price: 10000000, bonusPct: 60, frameId: 'svip_10', titleId: 'title_svip_10', cls: 'svip-b10', winged: true, colors: ['#fde047', '#ec4899'] }
   ];
 
   const MAP = {};

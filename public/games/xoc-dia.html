@@ -761,7 +761,9 @@
         const list = document.getElementById('chatList');
         list.innerHTML = chats.map(m => {
           if (m.system) return `<div class="chat-item sys"><b>${esc(m.username)}:</b> ${esc(m.text)}</div>`;
-          const vip = m.vipLevel > 0 ? `<span class="chat-vip">V${m.vipLevel}</span>` : '';
+          const vip = m.svipLevel > 0
+            ? `<span class="chat-vip" style="background:linear-gradient(110deg,#d97706,#db2777);border:1px solid #fde047;">SVIP ${m.svipLevel}</span>`
+            : (m.vipLevel > 0 ? `<span class="chat-vip">V${m.vipLevel}</span>` : '');
           return `<div class="chat-item">${vip}<span class="chat-user">${esc(m.username)}:</span>${esc(m.text)}</div>`;
         }).join('');
         list.scrollTop = list.scrollHeight;

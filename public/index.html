@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <script src="/frames-catalog.js?v=svip1"></script>
-  <script src="/card-skins-catalog.js?v=anim4"></script>
-  <script src="/titles-catalog.js?v=svip2"></script>
-  <script src="/svip-catalog.js?v=2"></script>
+  <script src="/frames-catalog.js?v=svip2"></script>
+  <script src="/card-skins-catalog.js?v=svip2"></script>
+  <script src="/titles-catalog.js?v=svip3"></script>
+  <script src="/svip-catalog.js?v=3"></script>
   <script src="/presence-client.js?v=1"></script>
   <style>
     :root {
@@ -1240,6 +1240,9 @@
     .rarity-tag.r-epic { background: #ede9fe; color: #6d28d9; border-color: #a78bfa; }
     .rarity-tag.r-legendary { background: #fef3c7; color: #b45309; border-color: #f59e0b; }
     .rarity-tag.r-special { background: linear-gradient(135deg,#fef08a,#fecdd3); color: #be123c; border-color: #f43f5e; }
+    .rarity-tag.r-svip { background: linear-gradient(135deg,#0284c7,#7c3aed,#d97706); color: #f0f9ff; border-color: #7dd3fc; }
+    .rarity-tag.r-mythic { background: linear-gradient(135deg,#dc2626,#9333ea,#f59e0b); color: #fef08a; border-color: #fde047; }
+    .rarity-tag.r-supreme { background: linear-gradient(110deg,#b91c1c,#d97706,#0891b2,#7c3aed,#db2777,#ca8a04); color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.9); border-color: #fef08a; }
     .av-wrap .av-inner {
       width: 100%;
       height: 100%;
@@ -2715,6 +2718,10 @@
       border-color: rgba(253, 224, 71, 0.72);
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.2), inset 0 0 16px rgba(168, 85, 247, 0.12);
     }
+    .shop-card.supreme {
+      border-color: rgba(254, 240, 138, 0.9);
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.28), 0 0 12px rgba(236, 72, 153, 0.18), inset 0 0 18px rgba(168, 85, 247, 0.18);
+    }
     .shop-preview-box {
       min-height: 82px;
       display: flex;
@@ -3955,7 +3962,9 @@
               <button type="button" class="rarity-pill" data-r="epic" onclick="setWardrobeRarity('epic', this)">Sử Thi</button>
               <button type="button" class="rarity-pill" data-r="legendary" onclick="setWardrobeRarity('legendary', this)">Huyền Thoại</button>
               <button type="button" class="rarity-pill" data-r="special" onclick="setWardrobeRarity('special', this)">Đặc Biệt</button>
+              <button type="button" class="rarity-pill" data-r="svip" onclick="setWardrobeRarity('svip', this)">SVIP</button>
               <button type="button" class="rarity-pill" data-r="mythic" onclick="setWardrobeRarity('mythic', this)">Siêu Cấp</button>
+              <button type="button" class="rarity-pill" data-r="supreme" onclick="setWardrobeRarity('supreme', this)">👑 Tối Thượng</button>
             </div>
 
             <div id="wardrobeFramesPane">
@@ -4849,13 +4858,17 @@
       const svipPct = window.SvipCatalog ? window.SvipCatalog.getBonusPct(svip) : 0;
       renderAvatarContent(document.getElementById('profAvatarInner'), u.username, u.avatar);
       applyFrameStyle(document.getElementById('profAvatarWrap'), document.getElementById('profFrameIcon'), u.equippedFrame);
-      renderVipBadgeEl(document.getElementById('profVipBadge'), vip);
+      const pvb = document.getElementById('profVipBadge');
+      if (pvb) {
+        renderVipBadgeEl(pvb, vip);
+        pvb.style.display = svip > 0 ? 'none' : 'inline-flex';
+      }
       const psvEl = document.getElementById('profSvipBadge');
       if (psvEl) psvEl.innerHTML = (svip > 0 && window.SvipCatalog) ? window.SvipCatalog.renderSvipBadgeHtml(svip, 'svip-sm') : '';
       const ptEl = document.getElementById('profTitleBadge');
       if (ptEl) ptEl.innerHTML = (window.TitleCatalog && u.equippedTitle) ? window.TitleCatalog.renderTitleHtml(u.equippedTitle, 'ut-sm') : '';
       document.getElementById('profVipBonus').textContent = svip > 0
-        ? `👑 SVIP ${svip}: +${svipPct}% Giftcode & Điểm Danh • VIP ${vip} (+${vip}%) giữ nguyên`
+        ? `👑 SVIP ${svip}: +${svipPct}% Giftcode & Điểm Danh (thay thế huy hiệu VIP ${vip})`
         : (vip > 0
           ? `Đặc quyền VIP ${vip}: +${vip}% Giftcode (Nâng SVIP 1–10 nhận +15%→+60%!)`
           : 'Đạt VIP 1 trở lên hoặc mua SVIP 1–10 (+15%→+60% Giftcode & Điểm Danh)');
@@ -4958,7 +4971,7 @@
         b.classList.toggle('active', b.getAttribute('data-r') === activeRarity);
       });
 
-      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5, mythic: 6 };
+      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5, svip: 6, mythic: 7, supreme: 8 };
 
       const wardEl = document.getElementById('frameWardrobe');
       if (wardEl) {
@@ -4971,6 +4984,7 @@
           const rKey = f.rarity || 'common';
           const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
           const isSvipItem = Boolean(f.svipOnly && f.minSvip);
+          const isShopItem = Boolean(f.shopOnly);
           const isUnlocked = f.id === 'none' || u.role === 'admin' || unlockedFrames.includes(f.id) || (isSvipItem && svip >= f.minSvip) || (!f.exclusive && vip >= (f.minVip || 0));
           const isEquipped = (u.equippedFrame || 'none') === f.id;
           const svg = (window.FrameCatalog && f.id !== 'none') ? window.FrameCatalog.getFrameSvg(f.id, f) : '';
@@ -4981,10 +4995,10 @@
             ? '<span class="frame-lock-tag" style="background:#d1fae5;color:#047857;">Đang dùng</span>'
             : (isUnlocked
               ? '<span class="frame-lock-tag" style="background:#dbeafe;color:#1d4ed8;">Dùng ngay</span>'
-              : (isSvipItem ? `<span class="frame-lock-tag excl">👑 SVIP ${f.minSvip}</span>` : (f.exclusive ? '<span class="frame-lock-tag excl">Admin cấp</span>' : `<span class="frame-lock-tag">VIP ${f.minVip}</span>`)));
+              : (isSvipItem ? `<span class="frame-lock-tag excl">👑 SVIP ${f.minSvip}</span>` : (isShopItem ? '<span class="frame-lock-tag excl">🛒 Shop</span>' : (f.exclusive ? '<span class="frame-lock-tag excl">Admin cấp</span>' : `<span class="frame-lock-tag">VIP ${f.minVip}</span>`))));
           const clickAttr = isUnlocked
             ? `updateUserProfile({ equippedFrame: '${f.id}' })`
-            : (isSvipItem ? `closeModal('profileModal'); openShopModal('svip');` : `showToast('🔒 Khung [${f.name}] cần ${f.exclusive ? 'Admin cấp độc quyền' : 'đạt VIP ' + f.minVip}!')`);
+            : (isSvipItem ? `closeModal('profileModal'); openShopModal('svip');` : (isShopItem ? `closeModal('profileModal'); openShopModal('frames');` : `showToast('🔒 Khung [${f.name}] cần ${f.exclusive ? 'Admin cấp độc quyền' : 'đạt VIP ' + f.minVip}!')`));
           return `
             <div class="frame-tile ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}" data-rarity="${rKey}" onclick="${clickAttr}">
               ${ringHtml}
@@ -5007,15 +5021,19 @@
         skinWardEl.innerHTML = skinList.map(s => {
           const rKey = s.rarity || 'common';
           const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
+          const isShopSkin = Boolean(s.shopOnly);
           const isUnlocked = s.id === 'classic_red' || u.role === 'admin' || unlockedSkins.includes(s.id) || (!s.exclusive && vip >= (s.minVip || 0));
           const isEquipped = (u.equippedCardSkin || 'classic_red') === s.id;
           const tag = isEquipped
             ? '<span class="frame-lock-tag" style="background:#d1fae5;color:#047857;">Đang dùng</span>'
             : (isUnlocked
               ? '<span class="frame-lock-tag" style="background:#dbeafe;color:#1d4ed8;">Dùng ngay</span>'
-              : (s.exclusive ? '<span class="frame-lock-tag excl">Admin cấp</span>' : `<span class="frame-lock-tag">VIP ${s.minVip}</span>`));
+              : (isShopSkin ? '<span class="frame-lock-tag excl">🛒 Shop</span>' : (s.exclusive ? '<span class="frame-lock-tag excl">Admin cấp</span>' : `<span class="frame-lock-tag">VIP ${s.minVip}</span>`)));
+          const skinClick = isUnlocked
+            ? `updateUserProfile({ equippedCardSkin: '${s.id}' })`
+            : (isShopSkin ? `closeModal('profileModal'); openShopModal('skins');` : `showToast('🔒 Skin bài [${s.name}] cần ${s.exclusive ? 'Admin cấp độc quyền' : 'đạt VIP ' + s.minVip}!')`);
           return `
-            <div class="frame-tile ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}" data-rarity="${rKey}" onclick="${isUnlocked ? `updateUserProfile({ equippedCardSkin: '${s.id}' })` : `showToast('🔒 Skin bài [${s.name}] cần ${s.exclusive ? 'Admin cấp độc quyền' : 'đạt VIP ' + s.minVip}!')`}">
+            <div class="frame-tile ${isEquipped ? 'equipped' : ''} ${!isUnlocked ? 'locked' : ''}" data-rarity="${rKey}" onclick="${skinClick}">
               ${window.CardSkinCatalog.renderMiniPreview(s.id)}
               <div style="font-size:9.5px;line-height:1.15;margin-top:2px;">${s.name}</div>
               ${rBadge}
@@ -5027,7 +5045,10 @@
       const titleWardEl = document.getElementById('titleWardrobe');
       if (titleWardEl && window.TitleCatalog) {
         window.TitleCatalog.injectTitleStyles();
-        const tList = allTitles.filter(t => activeRarity === 'all' || (t.rarity || 'legendary') === activeRarity);
+        const tList = allTitles
+          .filter(t => activeRarity === 'all' || (t.rarity || 'legendary') === activeRarity)
+          .slice()
+          .sort((a, b) => (orderMap[a.rarity || 'legendary'] - orderMap[b.rarity || 'legendary']) || ((a.minSvip || 0) - (b.minSvip || 0)) || ((a.price || 0) - (b.price || 0)));
         const curTid = u.equippedTitle || '';
         const noneTile = `<div class="frame-tile ${!curTid ? 'equipped' : ''}" onclick="updateUserProfile({ equippedTitle: '' })">
           <div style="font-size:18px;margin:6px 0;">🚫</div>
@@ -5623,36 +5644,39 @@
           </div>
           <div style="font-size:10px;color:#e2e8f0;line-height:1.35;">
             ${nextTier
-              ? `Nâng tuần tự tiếp theo: <strong style="color:#fde047;">SVIP ${nextTier.level} • ${nextTier.shortName}</strong> (${fmtVndShort(nextTier.price)} → +${nextTier.bonusPct}% Giftcode &amp; Điểm Danh). Mua là mở &amp; đeo vĩnh viễn Khung 3D + Danh hiệu!`
+              ? `Nâng tuần tự tiếp theo: <strong style="color:#fde047;">SVIP ${nextTier.level} • ${nextTier.shortName}</strong> (${fmtVndShort(nextTier.price)} → +${nextTier.bonusPct}% Giftcode &amp; Điểm Danh). Mua là mở Khung 3D + Danh hiệu (không ghi đè danh hiệu đang đeo)!`
               : '👑 Chúc mừng bạn đã đạt SVIP 10 TỐI THƯỢNG (+60% Giftcode & Điểm Danh vĩnh viễn)!'}
           </div>
         </div>`;
 
         const cardsHtml = tiers.map(t => {
+          const rKey = t.rarity || 'svip';
+          const rBadge = window.FrameCatalog ? window.FrameCatalog.rarityBadgeHtml(rKey) : '';
           const svg = window.FrameCatalog ? window.FrameCatalog.getFrameSvg(t.frameId) : '';
           const previewHtml = `<div class="av-wrap av-md has-svg" style="margin:6px 0;transform:scale(1.12);"><div class="av-inner" style="font-size:14px;">${(u.username || 'S').charAt(0).toUpperCase()}</div><div class="av-svg-layer">${svg}</div></div>`;
           const badgeHtml = window.SvipCatalog ? window.SvipCatalog.renderSvipBadgeHtml(t.level, 'svip-sm') : `SVIP ${t.level}`;
           const titleHtml = window.TitleCatalog ? window.TitleCatalog.renderTitleHtml(t.titleId, 'ut-sm') : t.name;
           const isUnlocked = curSvip >= t.level;
           const isNext = t.level === curSvip + 1;
-          const isBothEquipped = u.equippedFrame === t.frameId && u.equippedTitle === t.titleId;
+          const isFrameEquipped = u.equippedFrame === t.frameId;
           const cardCls = isUnlocked ? 'svip-current' : (isNext ? 'svip-next' : '');
           const wingTag = t.winged ? '<span class="shop-svip-wing-pill">🪽 Cánh Vỗ 3D</span>' : '<span class="shop-svip-bonus-pill" style="font-size:8.5px;padding:1.5px 6px;">💎 Huy Hiệu 3D</span>';
 
           let btnHtml = '';
-          if (isUnlocked && isBothEquipped) {
-            btnHtml = `<button type="button" class="shop-buy-btn equipped" disabled>✅ Đang Dùng Bộ</button>`;
+          if (isUnlocked && isFrameEquipped) {
+            btnHtml = `<button type="button" class="shop-buy-btn equipped" disabled>✅ Đang Đeo Khung</button>`;
           } else if (isUnlocked) {
-            btnHtml = `<button type="button" class="shop-buy-btn owned" onclick="equipSvipBundle('${t.frameId}','${t.titleId}')">⚡ Đeo Bộ SVIP ${t.level}</button>`;
+            btnHtml = `<button type="button" class="shop-buy-btn owned" onclick="equipSvipFrame('${t.frameId}')">⚡ Đeo Khung SVIP ${t.level}</button>`;
           } else if (isNext) {
             btnHtml = `<button type="button" class="shop-buy-btn" onclick="buyShopItem('svip','${t.id}','SVIP ${t.level} • ${t.shortName}',${t.price})">👑 Lên SVIP ${t.level}</button>`;
           } else {
             btnHtml = `<button type="button" class="shop-buy-btn locked" disabled>🔒 Cần SVIP ${t.level - 1}</button>`;
           }
 
-          return `<div class="shop-card mythic svip-card ${cardCls}">
+          return `<div class="shop-card ${rKey === 'supreme' ? 'supreme' : 'mythic'} svip-card ${cardCls}">
             <div class="shop-preview-box">${previewHtml}</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;">${badgeHtml}${wingTag}</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;">${rBadge}</div>
             <div>${titleHtml}</div>
             <span class="shop-svip-bonus-pill">🎁 +${t.bonusPct}% Code &amp; Điểm Danh</span>
             <div class="shop-price-box">🪙 ${formatToken(t.price)}<div class="shop-price-vnd">≈ ${fmtVndShort(t.price)}</div></div>
@@ -5701,7 +5725,7 @@
             ? `<button type="button" class="shop-buy-btn owned" onclick="equipShopItem('${typeKey}','${item.id}')">⚡ Đeo Ngay</button>`
             : `<button type="button" class="shop-buy-btn" onclick="buyShopItem('${typeKey}','${item.id}','${item.name.replace(/'/g, '')}',${item.price})">🛒 Mua Ngay</button>`);
 
-        return `<div class="shop-card ${rKey === 'mythic' ? 'mythic' : ''}">
+        return `<div class="shop-card ${rKey === 'supreme' ? 'supreme' : (rKey === 'mythic' ? 'mythic' : '')}">
           <div class="shop-preview-box">${previewHtml}</div>
           <div class="shop-item-name">${item.name}</div>
           ${rBadge}
@@ -5711,9 +5735,9 @@
       }).join('');
     }
 
-    async function equipSvipBundle(frameId, titleId) {
+    async function equipSvipFrame(frameId) {
       if (!currentUserSession) { openAuthModal('login'); return; }
-      await updateUserProfile({ equippedFrame: frameId, equippedTitle: titleId });
+      await updateUserProfile({ equippedFrame: frameId });
       renderShopGrid();
     }
 
@@ -5797,9 +5821,11 @@
 
         if (window.SvipCatalog) window.SvipCatalog.injectSvipStyles();
         const fmtBal = (u) => (u && u.balance != null) ? formatToken(u.balance) : (u ? u.balanceVND : '0');
-        const svipB = (u) => (window.SvipCatalog && u && u.svipLevel > 0) ? window.SvipCatalog.renderSvipBadgeHtml(u.svipLevel, 'svip-sm') : '';
+        const rankTierBadge = (u) => (window.SvipCatalog && u && u.svipLevel > 0)
+          ? window.SvipCatalog.renderSvipBadgeHtml(u.svipLevel, 'svip-sm')
+          : `<span class="vip-badge v${u.vipLevel || 0}">VIP ${u.vipLevel || 0}</span>`;
         const titleB = (u) => (window.TitleCatalog && u && u.equippedTitle) ? window.TitleCatalog.renderTitleHtml(u.equippedTitle, 'ut-sm') : '';
-        const podiumBadges = (u) => `<div style="display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;">${svipB(u)}<span class="vip-badge v${u.vipLevel||0}">VIP ${u.vipLevel||0}</span></div>`;
+        const podiumBadges = (u) => `<div style="display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;">${rankTierBadge(u)}</div>`;
         let podiumHtml = '';
         if (top2) podiumHtml += `<div class="podium-slot rank-2"><div style="position:relative;display:flex;flex-direction:column;align-items:center;">${renderLbAvatar(top2, 'av-md')}<div class="podium-badge" style="position:static;margin-top:11px;">🥈 #2</div></div><div class="podium-user">${top2.username}</div>${titleB(top2)}${podiumBadges(top2)}<div class="podium-bal">${fmtBal(top2)}</div></div>`;
         if (top1) podiumHtml += `<div class="podium-slot rank-1"><div style="font-size:18px;margin-bottom:4px;">👑</div><div style="position:relative;display:flex;flex-direction:column;align-items:center;">${renderLbAvatar(top1, 'av-md')}<div class="podium-badge" style="position:static;margin-top:11px;">🥇 #1</div></div><div class="podium-user">${top1.username}</div>${titleB(top1)}${podiumBadges(top1)}<div class="podium-bal">${fmtBal(top1)}</div></div>`;
@@ -5813,7 +5839,7 @@
               <div class="lb-item-left" style="gap:8px;">
                 <div class="lb-item-rank">#${u.rank}</div>
                 ${renderLbAvatar(u, 'av-sm')}
-                <div class="lb-item-name" style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${u.username}${curUser === u.username ? ' (Bạn)' : ''} ${svipB(u)} <span class="vip-badge v${u.vipLevel||0}">VIP ${u.vipLevel||0}</span> ${titleB(u)}</div>
+                <div class="lb-item-name" style="display:flex;align-items:center;gap:3px;flex-wrap:wrap;">${u.username}${curUser === u.username ? ' (Bạn)' : ''} ${rankTierBadge(u)} ${titleB(u)}</div>
               </div>
               <div class="lb-item-bal">${fmtBal(u)}</div>
             </div>

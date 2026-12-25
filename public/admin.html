@@ -7,10 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script src="/frames-catalog.js?v=svip1"></script>
-  <script src="/card-skins-catalog.js?v=anim4"></script>
-  <script src="/titles-catalog.js?v=svip2"></script>
-  <script src="/svip-catalog.js?v=2"></script>
+  <script src="/frames-catalog.js?v=svip2"></script>
+  <script src="/card-skins-catalog.js?v=svip2"></script>
+  <script src="/titles-catalog.js?v=svip3"></script>
+  <script src="/svip-catalog.js?v=3"></script>
   <style>
     :root {
       --bg-primary: #0a0e1a;
@@ -565,7 +565,9 @@
     .rarity-tag.r-epic { background: rgba(139,92,246,0.22); color: #d8b4fe; border: 1px solid rgba(167,139,250,0.55); }
     .rarity-tag.r-legendary { background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid rgba(251,191,36,0.55); }
     .rarity-tag.r-special { background: linear-gradient(135deg,rgba(250,204,21,0.3),rgba(244,63,94,0.32)); color: #fecdd3; border: 1px solid #f43f5e; }
+    .rarity-tag.r-svip { background: linear-gradient(135deg,#0284c7,#7c3aed,#d97706); color: #f0f9ff; border: 1px solid #7dd3fc; }
     .rarity-tag.r-mythic { background: linear-gradient(135deg,#dc2626,#9333ea,#f59e0b); color: #fef08a; border: 1px solid #fde047; }
+    .rarity-tag.r-supreme { background: linear-gradient(110deg,#b91c1c,#d97706,#0891b2,#7c3aed,#db2777,#ca8a04); color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.9); border: 1px solid #fef08a; }
     .container { max-width: 1120px; }
     .stats-grid { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .stat-card { padding: 14px 16px; position: relative; overflow: hidden; }
@@ -957,6 +959,9 @@
               <option value="epic">Sử Thi</option>
               <option value="legendary">Huyền Thoại</option>
               <option value="special" selected>Đặc Biệt</option>
+              <option value="svip">SVIP</option>
+              <option value="mythic">Siêu Cấp</option>
+              <option value="supreme">👑 Tối Thượng</option>
             </select>
           </div>
           <div class="form-group-admin">
@@ -1014,7 +1019,9 @@
           <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('epic', this)">Sử Thi</button>
           <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('legendary', this)">Huyền Thoại</button>
           <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('special', this)">Đặc Biệt</button>
-          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('mythic', this)">Siêu Cấp &amp; SVIP</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('svip', this)">SVIP</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('mythic', this)">Siêu Cấp</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('supreme', this)">👑 Tối Thượng</button>
         </div>
         <div class="frames-gallery" id="framesGallery"></div>
       </div>
@@ -1271,6 +1278,10 @@
       if (window.SvipCatalog) window.SvipCatalog.injectSvipStyles();
       const svipBadge = (lvl) => (window.SvipCatalog && lvl > 0) ? window.SvipCatalog.renderSvipBadgeHtml(lvl, 'svip-sm') : '';
 
+      const tierBadge = (svipLvl, vipLvl) => (svipLvl > 0 && window.SvipCatalog)
+        ? window.SvipCatalog.renderSvipBadgeHtml(svipLvl, 'svip-sm')
+        : `<span class="vip-pill-adm ${vipLvl === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${vipLvl}</span>`;
+
       if (tb) {
         const q = (document.getElementById('onlineSearchInput')?.value || '').trim().toLowerCase();
         const rows = (liveStatsData.onlineUsers || []).filter(u =>
@@ -1284,8 +1295,7 @@
               <td>
                 <div style="font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
                   <span class="live-dot"></span>${escapeHtml(u.username)}
-                  ${svipBadge(u.svipLevel)}
-                  <span class="vip-pill-adm ${u.vipLevel === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${u.vipLevel}</span>
+                  ${tierBadge(u.svipLevel, u.vipLevel)}
                 </div>
                 <div style="font-size:10.5px;color:#64748b;">Ping cách đây ${u.lastSeenSecAgo}s</div>
               </td>
@@ -1336,7 +1346,7 @@
         } else {
           topBox.innerHTML = tops.map(t => `<div class="bar-row">
             <div class="bar-top">
-              <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"><strong>#${t.rank} ${escapeHtml(t.username)}</strong> ${svipBadge(t.svipLevel)} <span class="vip-pill-adm ${t.vipLevel === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${t.vipLevel}</span></span>
+              <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"><strong>#${t.rank} ${escapeHtml(t.username)}</strong> ${tierBadge(t.svipLevel, t.vipLevel)}</span>
               <span style="color:#facc15;font-weight:800;">${formatCompactVND(t.balance)} (${t.sharePct}%)</span>
             </div>
             <div class="bar-track"><div class="bar-fill gold" style="width:${Math.min(100, t.sharePct)}%"></div></div>
@@ -1378,7 +1388,9 @@
           const pct = window.SvipCatalog ? window.SvipCatalog.getBonusPct(i) : 0;
           return `<option value="${i}" ${svip === i ? 'selected' : ''}>SVIP ${i}${i > 0 ? ` (+${pct}%)` : ''}</option>`;
         }).join('');
-        const svipBadgeHtml = (svip > 0 && window.SvipCatalog) ? window.SvipCatalog.renderSvipBadgeHtml(svip, 'svip-sm') : '';
+        const tierBadgeHtml = (svip > 0 && window.SvipCatalog)
+          ? window.SvipCatalog.renderSvipBadgeHtml(svip, 'svip-sm')
+          : `<span class="vip-pill-adm ${vip === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${vip}</span>`;
         const avHtml = u.avatar && u.avatar.startsWith('data:image/')
           ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
           : (({ 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎','preset:rocket':'🚀' })[u.avatar] || u.username.charAt(0).toUpperCase());
@@ -1388,7 +1400,7 @@
               <div class="user-cell">
                 <div class="user-avatar" style="overflow:hidden;${isBanned ? 'background: linear-gradient(135deg, #ef4444, #991b1b);' : ''}">${avHtml}</div>
                 <div>
-                  <div style="font-weight:700;display:flex;align-items:center;gap:4px;flex-wrap:wrap; ${isBanned ? 'color:#f87171;' : ''}">${u.username} ${svipBadgeHtml} <span class="vip-pill-adm ${vip === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${vip}</span></div>
+                  <div style="font-weight:700;display:flex;align-items:center;gap:4px;flex-wrap:wrap; ${isBanned ? 'color:#f87171;' : ''}">${u.username} ${tierBadgeHtml}</div>
                   ${onInfo ? `<div class="online-inline"><span class="live-dot" style="width:6px;height:6px;margin-right:2px;"></span>Online: ${escapeHtml(onInfo.gameName)}</div>` : `<div style="font-size:11px; color:#64748b;">Role: ${u.role}</div>`}
                   ${frameTags ? `<div style="margin-top:2px;">${frameTags}</div>` : ''}
                 </div>
@@ -1795,8 +1807,8 @@
     function renderFramesAdmin() {
       const sel = document.getElementById('grantFrameId');
       const gal = document.getElementById('framesGallery');
-      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5, mythic: 6 };
-      const labelMap = { common: 'Bình Thường', rare: 'Hiếm', epic: 'Sử Thi', legendary: 'Huyền Thoại', special: 'Đặc Biệt', mythic: 'Siêu Cấp' };
+      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5, svip: 6, mythic: 7, supreme: 8 };
+      const labelMap = { common: 'Bình Thường', rare: 'Hiếm', epic: 'Sử Thi', legendary: 'Huyền Thoại', special: 'Đặc Biệt', svip: 'SVIP', mythic: 'Siêu Cấp', supreme: '👑 Tối Thượng' };
       const frames = (adminPortalData.allFrames || [])
         .filter(f => f.id !== 'none')
         .slice()
@@ -1823,11 +1835,12 @@
           const preview = svg
             ? `<div class="frame-ring-preview"><span>${f.icon||'A'}</span><div class="av-svg-layer">${svg}</div></div>`
             : `<div class="frame-ring-preview" style="background:${bg};"><span>${f.icon||'✨'}</span></div>`;
+          const srcLabel = f.svipOnly ? `👑 SVIP ${f.minSvip}` : (f.shopOnly ? '🛒 Shop' : (f.exclusive ? 'Admin cấp' : `VIP ${f.minVip}`));
           return `<div class="frame-card-adm" data-rarity="${rKey}">
             ${preview}
             <div style="font-size:12px;font-weight:700;">${f.name}</div>
             ${rBadge}
-            <div style="font-size:10px;color:${f.exclusive?'#fde047':'#94a3b8'};">${f.exclusive?'Admin cấp':'VIP ' + f.minVip}</div>
+            <div style="font-size:10px;color:${f.exclusive?'#fde047':'#94a3b8'};">${srcLabel}</div>
             ${f.custom ? `<button class="btn-act" style="color:#ef4444;font-size:10px;padding:3px 8px;" onclick="deleteCustomFrame('${f.id}')">Xóa</button>` : ''}
           </div>`;
         }).join('');

@@ -179,11 +179,30 @@
         transform-origin: var(--fc-hrx, 73%) var(--fc-hy, 50%);
         animation: fcWingBeatR var(--fc-dur, 2.2s) ease-in-out infinite;
       }
+      .rarity-tag.r-svip {
+        background: linear-gradient(135deg, #0284c7, #7c3aed, #d97706) !important;
+        color: #f0f9ff !important;
+        border: 1px solid #7dd3fc !important;
+        box-shadow: 0 0 6px rgba(56, 189, 248, 0.35);
+      }
       .rarity-tag.r-mythic {
         background: linear-gradient(135deg, #dc2626, #9333ea, #f59e0b) !important;
         color: #fef08a !important;
         border: 1px solid #fde047 !important;
         box-shadow: 0 0 6px rgba(250, 204, 21, 0.35);
+      }
+      @keyframes fcSupremeTagFlow {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+      }
+      .rarity-tag.r-supreme {
+        background: linear-gradient(110deg, #b91c1c, #d97706, #0891b2, #7c3aed, #db2777, #ca8a04) !important;
+        background-size: 240% 240% !important;
+        animation: fcSupremeTagFlow 2.6s linear infinite;
+        color: #ffffff !important;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+        border: 1px solid #fef08a !important;
+        box-shadow: 0 0 8px rgba(250, 204, 21, 0.5), 0 0 4px rgba(236, 72, 153, 0.45);
       }
     `;
     (document.head || document.documentElement).appendChild(st);
@@ -191,12 +210,14 @@
   injectFrameAnimStyles();
 
   const RARITY_META = {
-    common: { key: 'common', label: 'Bình Thường', order: 1, color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
-    rare: { key: 'rare', label: 'Hiếm', order: 2, color: '#1d4ed8', bg: '#dbeafe', border: '#60a5fa' },
-    epic: { key: 'epic', label: 'Sử Thi', order: 3, color: '#6d28d9', bg: '#ede9fe', border: '#a78bfa' },
+    common:    { key: 'common',    label: 'Bình Thường', order: 1, color: '#475569', bg: '#f1f5f9', border: '#cbd5e1' },
+    rare:      { key: 'rare',      label: 'Hiếm',        order: 2, color: '#1d4ed8', bg: '#dbeafe', border: '#60a5fa' },
+    epic:      { key: 'epic',      label: 'Sử Thi',      order: 3, color: '#6d28d9', bg: '#ede9fe', border: '#a78bfa' },
     legendary: { key: 'legendary', label: 'Huyền Thoại', order: 4, color: '#b45309', bg: '#fef3c7', border: '#f59e0b' },
-    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c', bg: 'linear-gradient(135deg,#fef08a,#fecdd3)', border: '#f43f5e' },
-    mythic: { key: 'mythic', label: 'Siêu Cấp', order: 6, color: '#fef08a', bg: 'linear-gradient(135deg,#dc2626,#9333ea,#f59e0b)', border: '#fde047' }
+    special:   { key: 'special',   label: 'Đặc Biệt',    order: 5, color: '#be123c', bg: 'linear-gradient(135deg,#fef08a,#fecdd3)', border: '#f43f5e' },
+    svip:      { key: 'svip',      label: 'SVIP',        order: 6, color: '#f0f9ff', bg: 'linear-gradient(135deg,#0284c7,#7c3aed,#d97706)', border: '#7dd3fc' },
+    mythic:    { key: 'mythic',    label: 'Siêu Cấp',    order: 7, color: '#fef08a', bg: 'linear-gradient(135deg,#dc2626,#9333ea,#f59e0b)', border: '#fde047' },
+    supreme:   { key: 'supreme',   label: '👑 Tối Thượng', order: 8, color: '#ffffff', bg: 'linear-gradient(110deg,#b91c1c,#d97706,#0891b2,#7c3aed,#db2777)', border: '#fef08a' }
   };
 
   function wingPair(fill, stroke, yOffset) {
@@ -245,23 +266,21 @@
   }
 
   const TIER_CLASS_MAP = {
-    super_pastel_heart: 'fc-tier-rare',
-    vip_silver: 'fc-tier-rare',
     super_galaxy: 'fc-tier-rare',
     super_angel_wings: 'fc-tier-rare',
-    vip_gold: 'fc-tier-epic',
+    vip_gold: 'fc-tier-rare',
+    vip_emerald: 'fc-tier-rare',
+    super_frost_crystal: 'fc-tier-rare',
     super_sun_wings: 'fc-tier-epic',
     super_valkyrie_blue: 'fc-tier-epic',
-    vip_emerald: 'fc-tier-epic',
-    super_frost_crystal: 'fc-tier-epic',
-    super_amethyst_wing: 'fc-tier-legendary',
-    vip_diamond: 'fc-tier-legendary',
+    super_amethyst_wing: 'fc-tier-epic',
+    vip_diamond: 'fc-tier-epic',
     super_royal_wing_crown: 'fc-tier-legendary',
     super_golden_dragon: 'fc-tier-legendary',
-    excl_dragon: 'fc-tier-special',
-    excl_phoenix: 'fc-tier-special',
+    excl_crown: 'fc-tier-legendary',
+    excl_phoenix: 'fc-tier-legendary',
     excl_cyber: 'fc-holo',
-    excl_crown: 'fc-tier-special',
+    excl_dragon: 'fc-tier-special',
     super_crimson_emperor: 'fc-tier-special',
     super_celestial_crown: 'fc-holo',
     shop_seraphim_wings: 'fc-mythic-holy',
@@ -619,7 +638,7 @@
 
   window.FrameCatalog = {
     RARITY_META: RARITY_META,
-    RARITY_ORDER: ['common', 'rare', 'epic', 'legendary', 'special', 'mythic'],
+    RARITY_ORDER: ['common', 'rare', 'epic', 'legendary', 'special', 'svip', 'mythic', 'supreme'],
     getFrameSvg: getFrameSvg,
     rarityBadgeHtml: rarityBadgeHtml
   };

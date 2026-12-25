@@ -72,12 +72,14 @@ const VIP_THRESHOLDS = [0, 500, 1500, 3000, 6000, 12000, 25000, 50000, 100000, 2
 const MAX_BALANCE = 100000000; // Giới hạn tối đa: 100 Tỷ VND (100.000.000 Token)
 
 const RARITY_META = {
-    common: { key: 'common', label: 'Bình Thường', order: 1, color: '#475569' },
-    rare: { key: 'rare', label: 'Hiếm', order: 2, color: '#1d4ed8' },
-    epic: { key: 'epic', label: 'Sử Thi', order: 3, color: '#6d28d9' },
-    legendary: { key: 'legendary', label: 'Huyền Thoại', order: 4, color: '#b45309' },
-    special: { key: 'special', label: 'Đặc Biệt', order: 5, color: '#be123c' },
-    mythic: { key: 'mythic', label: 'Siêu Cấp', order: 6, color: '#fde047' }
+    common:    { key: 'common',    label: 'Bình Thường',   order: 1, color: '#475569' },
+    rare:      { key: 'rare',      label: 'Hiếm',          order: 2, color: '#1d4ed8' },
+    epic:      { key: 'epic',      label: 'Sử Thi',        order: 3, color: '#6d28d9' },
+    legendary: { key: 'legendary', label: 'Huyền Thoại',   order: 4, color: '#b45309' },
+    special:   { key: 'special',   label: 'Đặc Biệt',      order: 5, color: '#be123c' },
+    svip:      { key: 'svip',      label: 'SVIP',          order: 6, color: '#38bdf8' },
+    mythic:    { key: 'mythic',    label: 'Siêu Cấp',      order: 7, color: '#fde047' },
+    supreme:   { key: 'supreme',   label: '👑 Tối Thượng', order: 8, color: '#ffffff' }
 };
 
 const CardSkinCatalog = require('./public/card-skins-catalog');
@@ -85,47 +87,48 @@ const TitleCatalog = require('./public/titles-catalog');
 const SvipCatalog = require('./public/svip-catalog');
 const { registerLiveTables } = require('./live-tables');
 const DEFAULT_FRAMES = [
-    // BÌNH THƯỜNG (common)
+    // BÌNH THƯỜNG (common - vòng tĩnh / sticker đơn giản)
     { id: 'none', name: 'Mặc Định', icon: '', rarity: 'common', minVip: 0, exclusive: false, colors: ['#94a3b8', '#64748b'] },
     { id: 'super_corgi', name: 'Corgi Vàng', icon: '🐶', rarity: 'common', minVip: 0, exclusive: false, colors: ['#f59e0b', '#fb923c'] },
     { id: 'super_sakura', name: 'Hoa Anh Đào', icon: '🌸', rarity: 'common', minVip: 0, exclusive: false, colors: ['#f9a8d4', '#fbcfe8'] },
     { id: 'vip_bronze', name: 'Đồng VIP 1', icon: '🥉', rarity: 'common', minVip: 1, exclusive: false, colors: ['#cd7f32', '#92400e'] },
     { id: 'super_sky_ribbon', name: 'Dải Băng Xanh', icon: '🎀', rarity: 'common', minVip: 1, exclusive: false, colors: ['#38bdf8', '#fde68a'] },
     { id: 'super_party', name: 'Tiệc Sinh Nhật', icon: '🎉', rarity: 'common', minVip: 1, exclusive: false, colors: ['#f43f5e', '#facc15'] },
-    // HIẾM (rare)
-    { id: 'super_pastel_heart', name: 'Trái Tim Mộng Mơ', icon: '💖', rarity: 'rare', minVip: 2, exclusive: false, colors: ['#f472b6', '#c084fc'] },
-    { id: 'vip_silver', name: 'Bạc VIP 3', icon: '🥈', rarity: 'rare', minVip: 3, exclusive: false, colors: ['#e2e8f0', '#64748b'] },
+    { id: 'super_pastel_heart', name: 'Trái Tim Mộng Mơ', icon: '💖', rarity: 'common', minVip: 2, exclusive: false, colors: ['#f472b6', '#c084fc'] },
+    { id: 'vip_silver', name: 'Bạc VIP 3', icon: '🥈', rarity: 'common', minVip: 3, exclusive: false, colors: ['#e2e8f0', '#64748b'] },
+    // HIẾM (rare - SVG có cánh nhỏ / sao / vương miện đơn)
     { id: 'super_galaxy', name: 'Thiên Hà Hành Tinh', icon: '🪐', rarity: 'rare', minVip: 3, exclusive: false, colors: ['#38bdf8', '#a855f7'] },
     { id: 'super_angel_wings', name: 'Cánh Thiên Thần', icon: '🪽', rarity: 'rare', minVip: 4, exclusive: false, colors: ['#f8fafc', '#facc15'] },
-    // SỬ THI (epic)
-    { id: 'vip_gold', name: 'Vàng VIP 5', icon: '🥇', rarity: 'epic', minVip: 5, exclusive: false, colors: ['#fde047', '#d97706'] },
+    { id: 'vip_gold', name: 'Vàng VIP 5', icon: '🥇', rarity: 'rare', minVip: 5, exclusive: false, colors: ['#fde047', '#d97706'] },
+    { id: 'vip_emerald', name: 'Lục Bảo VIP 7', icon: '💎', rarity: 'rare', minVip: 7, exclusive: false, colors: ['#34d399', '#047857'] },
+    { id: 'super_frost_crystal', name: 'Băng Tinh Thạch', icon: '❄️', rarity: 'rare', minVip: 7, exclusive: false, colors: ['#38bdf8', '#c084fc'] },
+    // SỬ THI (epic - SVG cánh đôi / PNG 3D tĩnh cơ bản)
     { id: 'super_sun_wings', name: 'Cánh Vàng Mặt Trời', icon: '☀️', rarity: 'epic', minVip: 5, exclusive: false, colors: ['#fef08a', '#d97706'] },
     { id: 'super_valkyrie_blue', name: 'Thánh Kiếm Hoàng Kim', icon: '⚔️', rarity: 'epic', minVip: 6, exclusive: false, colors: ['#2563eb', '#facc15'] },
-    { id: 'vip_emerald', name: 'Lục Bảo VIP 7', icon: '💎', rarity: 'epic', minVip: 7, exclusive: false, colors: ['#34d399', '#047857'] },
-    { id: 'super_frost_crystal', name: 'Băng Tinh Thạch', icon: '❄️', rarity: 'epic', minVip: 7, exclusive: false, colors: ['#38bdf8', '#c084fc'] },
-    // HUYỀN THOẠI (legendary)
-    { id: 'super_amethyst_wing', name: 'Chiến Thần Tím', icon: '🔮', rarity: 'legendary', minVip: 8, exclusive: false, colors: ['#facc15', '#9333ea'] },
-    { id: 'vip_diamond', name: 'Kim Cương VIP 9', icon: '👑', rarity: 'legendary', minVip: 9, exclusive: false, colors: ['#38bdf8', '#a855f7'] },
+    { id: 'super_amethyst_wing', name: 'Chiến Thần Tím', icon: '🔮', rarity: 'epic', minVip: 8, exclusive: false, colors: ['#facc15', '#9333ea'] },
+    { id: 'vip_diamond', name: 'Kim Cương VIP 9', icon: '👑', rarity: 'epic', minVip: 9, exclusive: false, colors: ['#38bdf8', '#a855f7'] },
+    // HUYỀN THOẠI (legendary - PNG 3D tĩnh cao cấp)
     { id: 'super_royal_wing_crown', name: 'Đế Vương Cánh Trắng', icon: '👑', rarity: 'legendary', minVip: 9, exclusive: false, colors: ['#fde047', '#7c3aed'] },
     { id: 'super_golden_dragon', name: 'Rồng Vàng Cửu Thiên', icon: '🐉', rarity: 'legendary', minVip: 10, exclusive: false, colors: ['#fef08a', '#dc2626'] },
-    // ĐẶC BIỆT (special - Admin cấp độc quyền)
+    { id: 'excl_cyber', name: 'Cyber Neon', icon: '⚡', rarity: 'legendary', minVip: 99, exclusive: true, colors: ['#06b6d4', '#ec4899'] },
+    { id: 'excl_crown', name: 'Hoàng Gia', icon: '♛', rarity: 'legendary', minVip: 99, exclusive: true, colors: ['#fbbf24', '#7c3aed'] },
+    { id: 'excl_phoenix', name: 'Phượng Hoàng', icon: '🔥', rarity: 'legendary', minVip: 99, exclusive: true, colors: ['#fb923c', '#e11d48'] },
+    // ĐẶC BIỆT (special - Admin cấp độc quyền cao cấp)
     { id: 'excl_dragon', name: 'Hỏa Long', icon: '🐉', rarity: 'special', minVip: 99, exclusive: true, colors: ['#ef4444', '#facc15'] },
-    { id: 'excl_cyber', name: 'Cyber Neon', icon: '⚡', rarity: 'special', minVip: 99, exclusive: true, colors: ['#06b6d4', '#ec4899'] },
-    { id: 'excl_crown', name: 'Hoàng Gia', icon: '♛', rarity: 'special', minVip: 99, exclusive: true, colors: ['#fbbf24', '#7c3aed'] },
-    { id: 'excl_phoenix', name: 'Phượng Hoàng', icon: '🔥', rarity: 'special', minVip: 99, exclusive: true, colors: ['#fb923c', '#e11d48'] },
     { id: 'super_crimson_emperor', name: 'Vương Miện Huyết Ngọc', icon: '👑', rarity: 'special', minVip: 99, exclusive: true, colors: ['#ef4444', '#facc15'] },
     { id: 'super_celestial_crown', name: 'Bạch Kim Hoàng Đế', icon: '✨', rarity: 'special', minVip: 99, exclusive: true, colors: ['#e0f2fe', '#facc15'] },
-    // SIÊU CẤP VÔ ĐỊCH (mythic - Chỉ bán trong Shop, từ 1 Tỷ VND = 1.000.000 Token)
+    // SIÊU CẤP (mythic - Khung cánh vỗ 3D 60fps tầm trung)
     { id: 'shop_seraphim_wings', name: 'Thiên Sứ Thánh Dực', icon: '🪽', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 1000000, colors: ['#fef08a', '#f59e0b'] },
     { id: 'shop_phoenix_inferno', name: 'Phượng Hoàng Niết Bàn', icon: '🔥', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 3000000, colors: ['#f97316', '#dc2626'] },
-    { id: 'shop_cosmic_emperor', name: 'Chí Tôn Ngân Hà', icon: '🌌', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 8000000, colors: ['#38bdf8', '#c084fc'] },
-    { id: 'shop_supreme_overlord', name: 'Đế Vương Vô Địch', icon: '👑', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 20000000, colors: ['#fde047', '#dc2626'] },
-    // SVIP 1–10 (Mở khóa tuần tự khi mua gói SVIP trong Shop)
+    // TỐI THƯỢNG (supreme - Khung cánh vỗ 3D 60fps đỉnh cao)
+    { id: 'shop_cosmic_emperor', name: 'Chí Tôn Ngân Hà', icon: '🌌', rarity: 'supreme', minVip: 99, exclusive: true, shopOnly: true, price: 8000000, colors: ['#38bdf8', '#c084fc'] },
+    { id: 'shop_supreme_overlord', name: 'Đế Vương Vô Địch', icon: '👑', rarity: 'supreme', minVip: 99, exclusive: true, shopOnly: true, price: 20000000, colors: ['#fde047', '#dc2626'] },
+    // SVIP 1–10 (1–4: svip, 5–7: mythic, 8–10: supreme)
     ...SvipCatalog.TIERS.map(t => ({
         id: t.frameId,
         name: `SVIP ${t.level} • ${t.shortName}`,
         icon: t.icon,
-        rarity: 'mythic',
+        rarity: t.rarity || 'svip',
         minVip: 99,
         exclusive: true,
         svipOnly: true,
@@ -1732,8 +1735,7 @@ app.post('/api/shop/buy', express.json(), async (req, res) => {
                         {
                             $set: {
                                 svipLevel: targetLevel,
-                                equippedFrame: tier.frameId,
-                                equippedTitle: tier.titleId
+                                equippedFrame: tier.frameId
                             },
                             $addToSet: {
                                 unlockedFrames: { $each: unlockFrameIds },
@@ -1757,7 +1759,6 @@ app.post('/api/shop/buy', express.json(), async (req, res) => {
                 unlockTitleIds.forEach(id => tSet.add(id));
                 target.unlockedTitles = Array.from(tSet);
                 target.equippedFrame = tier.frameId;
-                target.equippedTitle = tier.titleId;
                 saveLocalData(data);
             }
 
@@ -1765,7 +1766,7 @@ app.post('/api/shop/buy', express.json(), async (req, res) => {
             console.log(`[Shop SVIP] 👑 [${username}] nâng SVIP ${curSvip} -> SVIP ${targetLevel} giá ${price} => Số dư mới: ${newBal}`);
             return res.json({
                 ok: true,
-                msg: `👑 Chúc mừng thăng hạng SVIP ${targetLevel} • ${tier.shortName}! (+${tier.bonusPct}% Giftcode & Điểm Danh, đã tự động đeo Khung & Danh hiệu!)`,
+                msg: `👑 Chúc mừng thăng hạng SVIP ${targetLevel} • ${tier.shortName}! (+${tier.bonusPct}% Giftcode & Điểm Danh, đã tự động đeo Khung 3D — danh hiệu hiện tại được giữ nguyên!)`,
                 user: formatPublicUser(updated)
             });
         }
