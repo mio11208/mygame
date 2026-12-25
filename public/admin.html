@@ -7,9 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-  <script src="/frames-catalog.js?v=anim8"></script>
+  <script src="/frames-catalog.js?v=svip1"></script>
   <script src="/card-skins-catalog.js?v=anim4"></script>
-  <script src="/titles-catalog.js?v=1"></script>
+  <script src="/titles-catalog.js?v=svip2"></script>
+  <script src="/svip-catalog.js?v=2"></script>
   <style>
     :root {
       --bg-primary: #0a0e1a;
@@ -564,6 +565,57 @@
     .rarity-tag.r-epic { background: rgba(139,92,246,0.22); color: #d8b4fe; border: 1px solid rgba(167,139,250,0.55); }
     .rarity-tag.r-legendary { background: rgba(245,158,11,0.22); color: #fde68a; border: 1px solid rgba(251,191,36,0.55); }
     .rarity-tag.r-special { background: linear-gradient(135deg,rgba(250,204,21,0.3),rgba(244,63,94,0.32)); color: #fecdd3; border: 1px solid #f43f5e; }
+    .rarity-tag.r-mythic { background: linear-gradient(135deg,#dc2626,#9333ea,#f59e0b); color: #fef08a; border: 1px solid #fde047; }
+    .container { max-width: 1120px; }
+    .stats-grid { grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat-card { padding: 14px 16px; position: relative; overflow: hidden; }
+    .stat-value { font-size: 20px; }
+    .stat-sub { font-size: 11px; color: var(--text-secondary); margin-top: 3px; font-weight: 600; }
+    @keyframes livePulseDot { 0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.7); } 50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); } }
+    .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; animation: livePulseDot 1.8s ease infinite; margin-right: 5px; vertical-align: middle; }
+    .qb-bar {
+      background: linear-gradient(135deg, rgba(120, 53, 15, 0.38), rgba(18, 26, 46, 0.96));
+      border: 1.5px solid rgba(250, 204, 21, 0.48);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.42);
+    }
+    .qb-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .qb-title { font-size: 14px; font-weight: 800; color: #fde047; display: flex; align-items: center; gap: 6px; }
+    .qb-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .qb-chip {
+      border: 1px solid rgba(253, 224, 71, 0.35); background: rgba(250, 204, 21, 0.12);
+      color: #fef08a; font-size: 11px; font-weight: 700; border-radius: 999px;
+      padding: 4px 10px; cursor: pointer;
+    }
+    .qb-chip:hover { background: rgba(250, 204, 21, 0.25); }
+    .qb-form { display: grid; grid-template-columns: 180px 1fr 145px auto auto; gap: 8px; align-items: center; }
+    #qbLevel { min-width: 145px; }
+    @media (max-width: 900px) { .qb-form { grid-template-columns: 1fr 1fr; } .qb-form .qb-msg-inp { grid-column: 1 / -1; } }
+    @media (max-width: 520px) { .qb-form { grid-template-columns: 1fr; } }
+    .qb-active-bar {
+      display: none; margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.42);
+      align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 12px; color: #d1fae5;
+    }
+    .analytics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    @media (max-width: 820px) { .analytics-grid { grid-template-columns: 1fr; } }
+    .bar-row { display: flex; flex-direction: column; gap: 4px; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .bar-row:last-child { border-bottom: none; }
+    .bar-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; }
+    .bar-track { height: 7px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #10b981); transition: width 0.35s ease; }
+    .bar-fill.gold { background: linear-gradient(90deg, #f59e0b, #fde047); }
+    .game-pill {
+      display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; white-space: nowrap;
+      background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.38);
+    }
+    .game-pill.in-game { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }
+    .cat-tag { font-size: 10px; color: #94a3b8; margin-left: 4px; font-weight: 600; }
+    .online-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; color: #34d399; margin-top: 2px; }
   </style>
 </head>
 <body>
@@ -595,8 +647,8 @@
   <div id="dashboardSection" class="container" style="display:none;">
     <div class="admin-header">
       <div class="admin-title-box">
-        <h1>⚙️ Bảng Điều Khiển Số Dư Admin</h1>
-        <p>Quản lý và cấp số dư thời gian thực cho từng người chơi</p>
+        <h1>⚙️ Trung Tâm Quản Trị TAMBU999</h1>
+        <p>Phát thông báo realtime, theo dõi user online đang chơi game gì &amp; quản lý kinh tế toàn server</p>
       </div>
       <div class="header-actions">
         <a href="/" target="_blank" class="btn-header">
@@ -608,29 +660,73 @@
       </div>
     </div>
 
-    <!-- Thẻ thống kê -->
+    <!-- THANH PHÁT THÔNG BÁO NHANH TOÀN SERVER (HIỂN THỊ MỌI TAB) -->
+    <div class="qb-bar">
+      <div class="qb-head">
+        <div class="qb-title">🚀 Phát Thông Báo Nhanh Toàn Server (Hiện Ngay Trên Sảnh &amp; Trong Game)</div>
+        <div class="qb-presets">
+          <button type="button" class="qb-chip" onclick="fillQuickBc('promo','🎁 Vừa phát Giftcode mới!','Admin vừa phát Giftcode siêu hot! Mau về Sảnh nhập ngay kẻo hết lượt!')">🎁 Vừa phát Giftcode</button>
+          <button type="button" class="qb-chip" onclick="fillQuickBc('promo','🏆 Sự Kiện Đua Top','Sự kiện đua Top đại gia đang diễn ra, nâng SVIP nhận +60% quà tặng!')">🏆 Sự kiện mới</button>
+          <button type="button" class="qb-chip" onclick="fillQuickBc('urgent','🛠️ Bảo Trì Nhanh','Hệ thống sẽ bảo trì nâng cấp nhanh sau 5 phút. Vui lòng lưu ván chơi!')">🛠️ Bảo trì nhanh</button>
+        </div>
+      </div>
+      <form class="qb-form" onsubmit="handleQuickBroadcast(event)">
+        <input type="text" id="qbTitle" class="input-admin-code" value="Thông Báo Từ Admin" placeholder="Tiêu đề ngắn...">
+        <input type="text" id="qbContent" class="input-admin-code qb-msg-inp" placeholder="Gõ nội dung phát ngay tới tất cả người chơi đang online..." required>
+        <select id="qbLevel" class="input-admin-code">
+          <option value="promo">🎁 Quà / Hot</option>
+          <option value="info">📢 Thông báo</option>
+          <option value="urgent">🚨 Khẩn cấp</option>
+        </select>
+        <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:#e2e8f0;cursor:pointer;white-space:nowrap;">
+          <input type="checkbox" id="qbPopup" style="width:15px;height:15px;"> Popup sảnh
+        </label>
+        <button type="submit" id="qbSendBtn" class="btn-create-code" style="height:38px;">📢 Phát Ngay</button>
+      </form>
+      <div class="qb-active-bar" id="qbActiveBar">
+        <div id="qbActiveText"></div>
+        <button type="button" class="btn-act" style="background:rgba(239,68,68,0.22);color:#fecaca;border:1px solid rgba(248,113,113,0.45);" onclick="clearQuickBroadcast()">✕ Tắt Banner Live</button>
+      </div>
+    </div>
+
+    <!-- 6 Thẻ thống kê Realtime -->
     <div class="stats-grid">
       <div class="stat-card">
         <div class="stat-label">Tổng người chơi</div>
         <div class="stat-value" id="statTotalUsers" style="color:#38bdf8;">0</div>
+        <div class="stat-sub" id="statActiveUsersSub">Đang hoạt động: 0</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(16,185,129,0.4);">
+        <div class="stat-label"><span class="live-dot"></span>Đang Online</div>
+        <div class="stat-value" id="statOnlineUsers" style="color:#34d399;">0</div>
+        <div class="stat-sub" id="statLobbyUsersSub">Ở Sảnh: 0</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(56,189,248,0.4);">
+        <div class="stat-label">Đang chơi game</div>
+        <div class="stat-value" id="statInGameUsers" style="color:#38bdf8;">0</div>
+        <div class="stat-sub" id="statGameCountSub">0 trò chơi active</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(250,204,21,0.4);">
+        <div class="stat-label">Tổng tiền lưu hành</div>
+        <div class="stat-value" id="statTotalBalance" style="color:#facc15;">0 đ</div>
+        <div class="stat-sub" id="statTotalBalanceSub">Chưa tính ví Admin</div>
+      </div>
+      <div class="stat-card" style="border-color:rgba(192,132,252,0.4);">
+        <div class="stat-label">Thành viên SVIP</div>
+        <div class="stat-value" id="statSvipUsers" style="color:#c084fc;">0</div>
+        <div class="stat-sub">SVIP 1 → 10</div>
       </div>
       <div class="stat-card">
-        <div class="stat-label">Tổng số dư lưu hành</div>
-        <div class="stat-value" id="statTotalBalance" style="color:#10b981;">0 đ</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Tài khoản bị khóa</div>
-        <div class="stat-value" id="statBannedUsers" style="color:#ef4444;">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Mã Giftcode đang mở</div>
-        <div class="stat-value" id="statTotalGiftcodes" style="color:#f59e0b;">0</div>
+        <div class="stat-label">Giftcode / Acc khóa</div>
+        <div class="stat-value" style="color:#f59e0b;"><span id="statTotalGiftcodes">0</span> <span style="font-size:14px;color:#64748b;">/</span> <span id="statBannedUsers" style="color:#ef4444;font-size:18px;">0</span></div>
+        <div class="stat-sub">Mã đang mở / Đã khóa</div>
       </div>
     </div>
 
     <!-- Thanh Tab Quản Trị Chuyên Nghiệp -->
     <div class="admin-tabs">
-      <button type="button" class="admin-tab-btn active" data-tab="users" onclick="switchAdminTab('users', this)">👥 Thành Viên & VIP</button>
+      <button type="button" class="admin-tab-btn active" data-tab="live" onclick="switchAdminTab('live', this)">📊 Trực Tuyến &amp; Thống Kê</button>
+      <button type="button" class="admin-tab-btn" data-tab="users" onclick="switchAdminTab('users', this)">👥 Thành Viên &amp; SVIP</button>
       <button type="button" class="admin-tab-btn" data-tab="giftcodes" onclick="switchAdminTab('giftcodes', this)">🎁 Gift Code</button>
       <button type="button" class="admin-tab-btn" data-tab="events" onclick="switchAdminTab('events', this)">🎉 Sự Kiện</button>
       <button type="button" class="admin-tab-btn" data-tab="tournaments" onclick="switchAdminTab('tournaments', this)">🏆 Giải Đấu</button>
@@ -638,11 +734,48 @@
       <button type="button" class="admin-tab-btn" data-tab="announcements" onclick="switchAdminTab('announcements', this)">📢 Thông Báo Server</button>
     </div>
 
-    <!-- TAB 1: Thành Viên & VIP -->
-    <div id="tab-users" class="tab-panel active">
+    <!-- TAB 0 (DEFAULT): Trực Tuyến & Thống Kê Toàn Server -->
+    <div id="tab-live" class="tab-panel active">
       <div class="table-card">
         <div class="table-header-bar">
-          <div class="table-title">Danh Sách Thành Viên, Số Dư, VIP (1–10) & Khung</div>
+          <div class="table-title"><span class="live-dot"></span>Người Chơi Đang Online &amp; Game Đang Chơi <span style="font-size:12px;color:#94a3b8;font-weight:500;">(tự cập nhật mỗi 3s)</span></div>
+          <input type="text" id="onlineSearchInput" class="search-box" placeholder="Lọc tên user hoặc game..." oninput="renderLiveDashboard()">
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="user-table">
+            <thead>
+              <tr>
+                <th>Tài Khoản (VIP / SVIP)</th>
+                <th>Đang Chơi Game Gì</th>
+                <th>Số Dư Ví</th>
+                <th>Thời Gian</th>
+                <th>Thao Tác Nhanh</th>
+              </tr>
+            </thead>
+            <tbody id="onlineUsersTableBody">
+              <tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Đang tải trạng thái trực tuyến...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="table-card" style="padding:16px 18px;">
+          <div class="table-title" style="margin-bottom:10px;">🎮 Phân Bố Người Chơi Theo Game</div>
+          <div id="gameBreakdownBox"><div style="color:#64748b;font-size:12px;">Chưa có người chơi online.</div></div>
+        </div>
+        <div class="table-card" style="padding:16px 18px;">
+          <div class="table-title" style="margin-bottom:10px;">💰 Top 5 Đại Gia &amp; Tỷ Trọng Tiền Lưu Hành</div>
+          <div id="topRichestBox"><div style="color:#64748b;font-size:12px;">Đang tính toán...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: Thành Viên & VIP/SVIP -->
+    <div id="tab-users" class="tab-panel">
+      <div class="table-card">
+        <div class="table-header-bar">
+          <div class="table-title">Danh Sách Thành Viên, Số Dư, VIP (1–10), SVIP (1–10) &amp; Khung</div>
           <input type="text" id="searchInput" class="search-box" placeholder="Tìm theo tên tài khoản..." oninput="renderTable()">
         </div>
 
@@ -881,6 +1014,7 @@
           <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('epic', this)">Sử Thi</button>
           <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('legendary', this)">Huyền Thoại</button>
           <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('special', this)">Đặc Biệt</button>
+          <button type="button" class="rarity-pill" onclick="setAdminFrameRarity('mythic', this)">Siêu Cấp &amp; SVIP</button>
         </div>
         <div class="frames-gallery" id="framesGallery"></div>
       </div>
@@ -983,6 +1117,7 @@
           updateStats();
           loadGiftCodes();
           loadAdminPortal();
+          loadAdminStats();
         } else {
           handleAdminLogout();
         }
@@ -991,24 +1126,234 @@
       }
     }
 
+    let liveStatsData = null;
+
     function formatVND(num) {
-      return (Number(num) * 1000).toLocaleString('vi-VN') + ' đ';
+      return Math.round(Number(num) * 1000).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function formatCompactVND(credits) {
+      const vnd = Math.round(Math.max(0, Number(credits) || 0) * 1000);
+      if (vnd >= 1e9) return (vnd / 1e9).toFixed(2).replace(/\.00$/, '') + ' Tỷ đ';
+      if (vnd >= 1e6) return (vnd / 1e6).toFixed(1).replace(/\.0$/, '') + ' Tr đ';
+      return vnd.toLocaleString('vi-VN') + ' đ';
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      if (s < 60) return s + 's';
+      const m = Math.floor(s / 60);
+      if (m < 60) return m + 'p ' + (s % 60) + 's';
+      const h = Math.floor(m / 60);
+      return h + 'g ' + (m % 60) + 'p';
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
     function updateStats() {
-      document.getElementById('statTotalUsers').textContent = allUsers.length;
-      const totalCredits = allUsers.reduce((sum, u) => sum + (u.balance || 0), 0);
-      document.getElementById('statTotalBalance').textContent = formatVND(totalCredits);
-      const bannedCount = allUsers.filter(u => u.isBanned).length;
+      const st = liveStatsData && liveStatsData.stats;
+      document.getElementById('statTotalUsers').textContent = st ? st.totalUsers : allUsers.length;
+      const activeCnt = st ? st.activeUsers : allUsers.filter(u => !u.isBanned).length;
+      const subAct = document.getElementById('statActiveUsersSub');
+      if (subAct) subAct.textContent = `Đang hoạt động: ${activeCnt}`;
+
+      const totalCredits = st ? st.totalBalance : allUsers.reduce((sum, u) => sum + (u.balance || 0), 0);
+      document.getElementById('statTotalBalance').textContent = formatCompactVND(totalCredits);
+      const balSub = document.getElementById('statTotalBalanceSub');
+      if (balSub) balSub.textContent = `${formatVND(totalCredits)} (không tính Admin)`;
+
+      const bannedCount = st ? st.bannedUsers : allUsers.filter(u => u.isBanned).length;
       document.getElementById('statBannedUsers').textContent = bannedCount;
       if (document.getElementById('statTotalGiftcodes')) {
-        document.getElementById('statTotalGiftcodes').textContent = allGiftCodes.filter(c => c.isActive !== false).length;
+        document.getElementById('statTotalGiftcodes').textContent = st ? st.activeGiftcodes : allGiftCodes.filter(c => c.isActive !== false).length;
+      }
+      const svEl = document.getElementById('statSvipUsers');
+      if (svEl) svEl.textContent = st ? st.svipUsersCount : allUsers.filter(u => (Number(u.svipLevel) || 0) >= 1).length;
+      const onEl = document.getElementById('statOnlineUsers');
+      if (onEl) onEl.textContent = st ? st.onlineCount : 0;
+      const lobSub = document.getElementById('statLobbyUsersSub');
+      if (lobSub) lobSub.textContent = `Ở Sảnh: ${st ? st.lobbyCount : 0}`;
+      const igEl = document.getElementById('statInGameUsers');
+      if (igEl) igEl.textContent = st ? st.inGameCount : 0;
+      const gcSub = document.getElementById('statGameCountSub');
+      if (gcSub) {
+        const gCnt = liveStatsData && liveStatsData.gameBreakdown ? liveStatsData.gameBreakdown.filter(g => g.gameId !== 'lobby').length : 0;
+        gcSub.textContent = `${gCnt} trò chơi đang có khách`;
+      }
+    }
+
+    async function loadAdminStats() {
+      const token = localStorage.getItem('admin_token');
+      if (!token) return;
+      try {
+        const res = await fetch('/api/admin/stats', { headers: { 'Authorization': 'Bearer ' + token } });
+        const d = await res.json();
+        if (!d.ok) return;
+        liveStatsData = d;
+        updateStats();
+        renderLiveDashboard();
+        renderActiveBroadcastBar(d.activeBroadcast);
+      } catch (e) {}
+    }
+
+    function renderActiveBroadcastBar(bc) {
+      const bar = document.getElementById('qbActiveBar');
+      const txt = document.getElementById('qbActiveText');
+      if (!bar || !txt) return;
+      if (bc && bc.content) {
+        bar.style.display = 'flex';
+        txt.innerHTML = `<span class="live-dot"></span><strong>Đang phát live:</strong> ${escapeHtml(bc.title)} — ${escapeHtml(bc.content)}`;
+      } else {
+        bar.style.display = 'none';
+      }
+    }
+
+    function fillQuickBc(level, title, content) {
+      const lv = document.getElementById('qbLevel');
+      const t = document.getElementById('qbTitle');
+      const c = document.getElementById('qbContent');
+      if (lv) lv.value = level;
+      if (t) t.value = title;
+      if (c) { c.value = content; c.focus(); }
+    }
+
+    async function handleQuickBroadcast(e) {
+      e.preventDefault();
+      const title = document.getElementById('qbTitle').value.trim();
+      const content = document.getElementById('qbContent').value.trim();
+      const level = document.getElementById('qbLevel').value;
+      const isPopup = document.getElementById('qbPopup').checked;
+      if (!content) return showToast('Vui lòng nhập nội dung thông báo!', false);
+      const btn = document.getElementById('qbSendBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang phát...';
+      try {
+        const res = await fetch('/api/admin/broadcast/quick', {
+          method: 'POST', headers: adminHeaders(),
+          body: JSON.stringify({ title, content, level, isPopup, persistToAnnouncements: true })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          showToast('🚀 Đã phát thông báo toàn server ngay lập tức!');
+          document.getElementById('qbContent').value = '';
+          renderActiveBroadcastBar(d.broadcast);
+          loadAdminPortal();
+        } else {
+          showToast(d.msg || 'Phát thông báo thất bại!', false);
+        }
+      } catch (err) {
+        showToast('Lỗi kết nối máy chủ!', false);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📢 Phát Ngay';
+      }
+    }
+
+    async function clearQuickBroadcast() {
+      try {
+        const res = await fetch('/api/admin/broadcast/clear', { method: 'POST', headers: adminHeaders() });
+        const d = await res.json();
+        if (d.ok) {
+          showToast('Đã tắt banner thông báo live!');
+          renderActiveBroadcastBar(null);
+        }
+      } catch (e) {}
+    }
+
+    function renderLiveDashboard() {
+      const tb = document.getElementById('onlineUsersTableBody');
+      const gbBox = document.getElementById('gameBreakdownBox');
+      const topBox = document.getElementById('topRichestBox');
+      if (!liveStatsData) return;
+
+      if (window.SvipCatalog) window.SvipCatalog.injectSvipStyles();
+      const svipBadge = (lvl) => (window.SvipCatalog && lvl > 0) ? window.SvipCatalog.renderSvipBadgeHtml(lvl, 'svip-sm') : '';
+
+      if (tb) {
+        const q = (document.getElementById('onlineSearchInput')?.value || '').trim().toLowerCase();
+        const rows = (liveStatsData.onlineUsers || []).filter(u =>
+          !q || u.username.toLowerCase().includes(q) || (u.gameName || '').toLowerCase().includes(q) || (u.category || '').toLowerCase().includes(q)
+        );
+        if (!rows.length) {
+          tb.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:24px;">Hiện chưa có người chơi nào online${q ? ' khớp bộ lọc' : ''}.</td></tr>`;
+        } else {
+          tb.innerHTML = rows.map(u => `
+            <tr>
+              <td>
+                <div style="font-weight:700;display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span class="live-dot"></span>${escapeHtml(u.username)}
+                  ${svipBadge(u.svipLevel)}
+                  <span class="vip-pill-adm ${u.vipLevel === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${u.vipLevel}</span>
+                </div>
+                <div style="font-size:10.5px;color:#64748b;">Ping cách đây ${u.lastSeenSecAgo}s</div>
+              </td>
+              <td>
+                <span class="game-pill ${u.isPlayingGame ? 'in-game' : ''}">${escapeHtml(u.gameName)}</span>
+                <span class="cat-tag">${escapeHtml(u.category)}</span>
+              </td>
+              <td>
+                <div class="balance-pill" style="font-size:13px;">${Number(u.balance).toFixed(2)}</div>
+                <div class="balance-vnd">${formatCompactVND(u.balance)}</div>
+              </td>
+              <td style="font-size:12px;color:#cbd5e1;font-family:'JetBrains Mono',monospace;">${formatDuration(u.activeForSec)}</td>
+              <td>
+                <div class="quick-actions-cell">
+                  <button class="btn-act add-500k" onclick="modifyBalance('${escapeHtml(u.username)}', 500, true)">+500k</button>
+                  <button class="btn-act add-5m" onclick="modifyBalance('${escapeHtml(u.username)}', 5000, true)">+5M</button>
+                  ${u.username !== 'admin' ? `<button class="btn-act reset-50k" onclick="toggleBanUser('${escapeHtml(u.username)}', ${!u.isBanned})">${u.isBanned ? '🔓 Mở' : '🔒 Khóa'}</button>` : ''}
+                </div>
+              </td>
+            </tr>`).join('');
+        }
+      }
+
+      if (gbBox) {
+        const list = liveStatsData.gameBreakdown || [];
+        const totalOn = Math.max(1, (liveStatsData.stats && liveStatsData.stats.onlineCount) || 1);
+        if (!list.length) {
+          gbBox.innerHTML = '<div style="color:#64748b;font-size:12px;padding:8px 0;">Chưa có người chơi online trong sảnh hoặc game.</div>';
+        } else {
+          gbBox.innerHTML = list.map(g => {
+            const pct = Math.min(100, Math.round((g.count / totalOn) * 100));
+            return `<div class="bar-row">
+              <div class="bar-top">
+                <span><strong>${escapeHtml(g.gameName)}</strong> <span class="cat-tag">${escapeHtml(g.category)}</span></span>
+                <span style="color:#34d399;font-weight:800;">${g.count} người (${pct}%)</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+              <div style="font-size:10.5px;color:#94a3b8;">${g.users.map(escapeHtml).join(', ')}</div>
+            </div>`;
+          }).join('');
+        }
+      }
+
+      if (topBox) {
+        const tops = liveStatsData.topRichest || [];
+        if (!tops.length) {
+          topBox.innerHTML = '<div style="color:#64748b;font-size:12px;padding:8px 0;">Chưa có dữ liệu tài sản.</div>';
+        } else {
+          topBox.innerHTML = tops.map(t => `<div class="bar-row">
+            <div class="bar-top">
+              <span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"><strong>#${t.rank} ${escapeHtml(t.username)}</strong> ${svipBadge(t.svipLevel)} <span class="vip-pill-adm ${t.vipLevel === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${t.vipLevel}</span></span>
+              <span style="color:#facc15;font-weight:800;">${formatCompactVND(t.balance)} (${t.sharePct}%)</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill gold" style="width:${Math.min(100, t.sharePct)}%"></div></div>
+          </div>`).join('');
+        }
       }
     }
 
     function renderTable() {
       const tbody = document.getElementById('userTableBody');
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      if (window.SvipCatalog) window.SvipCatalog.injectSvipStyles();
+
+      const onlineMap = {};
+      if (liveStatsData && Array.isArray(liveStatsData.onlineUsers)) {
+        liveStatsData.onlineUsers.forEach(o => { onlineMap[o.username] = o; });
+      }
 
       const filtered = allUsers.filter(u => u.username.toLowerCase().includes(query));
 
@@ -1021,12 +1366,19 @@
         const regDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString('vi-VN') : 'Mới';
         const isBanned = Boolean(u.isBanned);
         const vip = Number(u.vipLevel) || 0;
+        const svip = Number(u.svipLevel) || 0;
+        const onInfo = onlineMap[u.username];
         const unlocked = Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [];
         const frameTags = unlocked.map(fid => {
           const fm = adminPortalData.allFrames.find(f => f.id === fid) || { name: fid, icon: '✨' };
           return `<span class="frame-chip">${fm.icon || ''} ${fm.name}<button type="button" onclick="updateUserFrame('${u.username}','${fid}','revoke')" title="Thu hồi">×</button></span>`;
         }).join('');
         const vipOptions = Array.from({ length: 11 }, (_, i) => `<option value="${i}" ${vip === i ? 'selected' : ''}>VIP ${i} (+${i}%)</option>`).join('');
+        const svipOptions = Array.from({ length: 11 }, (_, i) => {
+          const pct = window.SvipCatalog ? window.SvipCatalog.getBonusPct(i) : 0;
+          return `<option value="${i}" ${svip === i ? 'selected' : ''}>SVIP ${i}${i > 0 ? ` (+${pct}%)` : ''}</option>`;
+        }).join('');
+        const svipBadgeHtml = (svip > 0 && window.SvipCatalog) ? window.SvipCatalog.renderSvipBadgeHtml(svip, 'svip-sm') : '';
         const avHtml = u.avatar && u.avatar.startsWith('data:image/')
           ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`
           : (({ 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎','preset:rocket':'🚀' })[u.avatar] || u.username.charAt(0).toUpperCase());
@@ -1036,8 +1388,8 @@
               <div class="user-cell">
                 <div class="user-avatar" style="overflow:hidden;${isBanned ? 'background: linear-gradient(135deg, #ef4444, #991b1b);' : ''}">${avHtml}</div>
                 <div>
-                  <div style="font-weight:700; ${isBanned ? 'color:#f87171;' : ''}">${u.username}<span class="vip-pill-adm ${vip === 0 ? 'zero' : ''}">VIP ${vip}</span></div>
-                  <div style="font-size:11px; color:#64748b;">Role: ${u.role}</div>
+                  <div style="font-weight:700;display:flex;align-items:center;gap:4px;flex-wrap:wrap; ${isBanned ? 'color:#f87171;' : ''}">${u.username} ${svipBadgeHtml} <span class="vip-pill-adm ${vip === 0 ? 'zero' : ''}" style="margin-left:0;">VIP ${vip}</span></div>
+                  ${onInfo ? `<div class="online-inline"><span class="live-dot" style="width:6px;height:6px;margin-right:2px;"></span>Online: ${escapeHtml(onInfo.gameName)}</div>` : `<div style="font-size:11px; color:#64748b;">Role: ${u.role}</div>`}
                   ${frameTags ? `<div style="margin-top:2px;">${frameTags}</div>` : ''}
                 </div>
               </div>
@@ -1066,7 +1418,8 @@
                   <button class="btn-apply-custom" onclick="applyCustomBalance('${u.username}')">Lưu</button>
                 </div>
 
-                <select class="input-custom-bal" style="width:104px;margin-left:4px;" onchange="setUserVip('${u.username}', this.value)">${vipOptions}</select>
+                <select class="input-custom-bal" style="width:100px;margin-left:4px;" onchange="setUserVip('${u.username}', this.value)">${vipOptions}</select>
+                <select class="input-custom-bal" style="width:112px;margin-left:4px;border-color:rgba(250,204,21,0.45);color:#fde047;" onchange="setUserSvip('${u.username}', this.value)">${svipOptions}</select>
 
                 ${isBanned
                   ? `<button class="btn-act" style="background:rgba(16,185,129,0.2); color:#10b981; border:1px solid rgba(16,185,129,0.5); font-weight:800; margin-left:4px;" onclick="toggleBanUser('${u.username}', false)">🔓 Mở Khóa</button>`
@@ -1077,6 +1430,27 @@
           </tr>
         `;
       }).join('');
+    }
+
+    async function setUserSvip(username, svipLevel) {
+      try {
+        const res = await fetch('/api/admin/user/svip', {
+          method: 'POST', headers: adminHeaders(),
+          body: JSON.stringify({ username, svipLevel: Number(svipLevel) })
+        });
+        const d = await res.json();
+        if (d.ok) {
+          showToast(`👑 Đã cập nhật [${username}] thành SVIP ${d.svipLevel} (+${d.svipBonusPct}%)`);
+          const u = allUsers.find(x => x.username === username);
+          if (u) {
+            u.svipLevel = d.svipLevel;
+            u.unlockedFrames = d.unlockedFrames;
+            u.unlockedTitles = d.unlockedTitles;
+          }
+          renderTable();
+          loadAdminStats();
+        } else showToast(d.msg || 'Lỗi cập nhật SVIP', false);
+      } catch (e) { showToast('Lỗi kết nối!', false); }
     }
 
     async function toggleBanUser(targetUsername, shouldBan) {
@@ -1421,8 +1795,8 @@
     function renderFramesAdmin() {
       const sel = document.getElementById('grantFrameId');
       const gal = document.getElementById('framesGallery');
-      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5 };
-      const labelMap = { common: 'Bình Thường', rare: 'Hiếm', epic: 'Sử Thi', legendary: 'Huyền Thoại', special: 'Đặc Biệt' };
+      const orderMap = { common: 1, rare: 2, epic: 3, legendary: 4, special: 5, mythic: 6 };
+      const labelMap = { common: 'Bình Thường', rare: 'Hiếm', epic: 'Sử Thi', legendary: 'Huyền Thoại', special: 'Đặc Biệt', mythic: 'Siêu Cấp' };
       const frames = (adminPortalData.allFrames || [])
         .filter(f => f.id !== 'none')
         .slice()
@@ -1555,6 +1929,7 @@
             updateStats();
           }
         } catch(e) {}
+        loadAdminStats();
       }
     }, 3000);
 

@@ -22,6 +22,7 @@ const userSchema = new mongoose.Schema({
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     vipLevel: { type: Number, default: 0 },
     maxVipLevel: { type: Number, default: 0 },
+    svipLevel: { type: Number, default: 0 },
     avatar: { type: String, default: '' },
     equippedFrame: { type: String, default: 'none' },
     unlockedFrames: [{ type: String }],
@@ -81,6 +82,7 @@ const RARITY_META = {
 
 const CardSkinCatalog = require('./public/card-skins-catalog');
 const TitleCatalog = require('./public/titles-catalog');
+const SvipCatalog = require('./public/svip-catalog');
 const { registerLiveTables } = require('./live-tables');
 const DEFAULT_FRAMES = [
     // BÌNH THƯỜNG (common)
@@ -117,7 +119,19 @@ const DEFAULT_FRAMES = [
     { id: 'shop_seraphim_wings', name: 'Thiên Sứ Thánh Dực', icon: '🪽', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 1000000, colors: ['#fef08a', '#f59e0b'] },
     { id: 'shop_phoenix_inferno', name: 'Phượng Hoàng Niết Bàn', icon: '🔥', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 3000000, colors: ['#f97316', '#dc2626'] },
     { id: 'shop_cosmic_emperor', name: 'Chí Tôn Ngân Hà', icon: '🌌', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 8000000, colors: ['#38bdf8', '#c084fc'] },
-    { id: 'shop_supreme_overlord', name: 'Đế Vương Vô Địch', icon: '👑', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 20000000, colors: ['#fde047', '#dc2626'] }
+    { id: 'shop_supreme_overlord', name: 'Đế Vương Vô Địch', icon: '👑', rarity: 'mythic', minVip: 99, exclusive: true, shopOnly: true, price: 20000000, colors: ['#fde047', '#dc2626'] },
+    // SVIP 1–10 (Mở khóa tuần tự khi mua gói SVIP trong Shop)
+    ...SvipCatalog.TIERS.map(t => ({
+        id: t.frameId,
+        name: `SVIP ${t.level} • ${t.shortName}`,
+        icon: t.icon,
+        rarity: 'mythic',
+        minVip: 99,
+        exclusive: true,
+        svipOnly: true,
+        minSvip: t.level,
+        colors: t.colors
+    }))
 ];
 
 function vipFromBalance(balance) {
@@ -191,7 +205,8 @@ function loadPortalData() {
             events: Array.isArray(parsed.events) ? parsed.events : [],
             tournaments: Array.isArray(parsed.tournaments) ? parsed.tournaments : [],
             customFrames: Array.isArray(parsed.customFrames) ? parsed.customFrames : [],
-            transfers: Array.isArray(parsed.transfers) ? parsed.transfers : []
+            transfers: Array.isArray(parsed.transfers) ? parsed.transfers : [],
+            liveBroadcast: parsed.liveBroadcast || null
         };
     } catch (e) {
         return defaultPortalData();
@@ -217,6 +232,7 @@ function userOwnsFrame(user, frameId) {
     if (!frame) return false;
     const unlocked = Array.isArray(user.unlockedFrames) ? user.unlockedFrames : [];
     if (unlocked.includes(frameId)) return true;
+    if (frame.minSvip && SvipCatalog.clampLevel(user.svipLevel) >= frame.minSvip) return true;
     if (!frame.exclusive && computeEffectiveVip(user) >= (frame.minVip || 0)) return true;
     if (user.role === 'admin') return true;
     return false;
@@ -239,11 +255,13 @@ function userOwnsTitle(user, titleId) {
     if (!t) return false;
     const unlocked = Array.isArray(user.unlockedTitles) ? user.unlockedTitles : [];
     if (unlocked.includes(titleId)) return true;
+    if (t.minSvip && SvipCatalog.clampLevel(user.svipLevel) >= t.minSvip) return true;
     if (user.role === 'admin') return true;
     return false;
 }
 
 function formatPublicUser(u) {
+    const svipLevel = SvipCatalog.clampLevel(u.svipLevel);
     return {
         username: u.username,
         balance: Number((u.balance || 0).toFixed(2)),
@@ -251,6 +269,8 @@ function formatPublicUser(u) {
         vipLevel: computeEffectiveVip(u),
         maxVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.maxVipLevel) || 0))),
         manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.vipLevel) || 0))),
+        svipLevel,
+        svipBonusPct: SvipCatalog.getBonusPct(svipLevel),
         avatar: u.avatar || '',
         equippedFrame: u.equippedFrame || 'none',
         unlockedFrames: Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [],
@@ -395,6 +415,7 @@ async function syncLocalToMongo() {
                         role: uData.role || 'user',
                         vipLevel: Math.min(10, Math.max(0, Math.floor(Number(uData.vipLevel) || 0))),
                         maxVipLevel: localPeak,
+                        svipLevel: SvipCatalog.clampLevel(uData.svipLevel),
                         avatar: uData.avatar || '',
                         equippedFrame: uData.equippedFrame || 'none',
                         unlockedFrames: Array.isArray(uData.unlockedFrames) ? uData.unlockedFrames : [],
@@ -701,6 +722,8 @@ async function dbGetAllUsers() {
                 vipLevel: computeEffectiveVip(d),
                 maxVipLevel: Math.min(10, Math.max(0, Math.floor(Number(d.maxVipLevel) || 0))),
                 manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(d.vipLevel) || 0))),
+                svipLevel: SvipCatalog.clampLevel(d.svipLevel),
+                svipBonusPct: SvipCatalog.getBonusPct(d.svipLevel),
                 avatar: d.avatar || '',
                 equippedFrame: d.equippedFrame || 'none',
                 unlockedFrames: Array.isArray(d.unlockedFrames) ? d.unlockedFrames : [],
@@ -727,6 +750,8 @@ async function dbGetAllUsers() {
         vipLevel: computeEffectiveVip(u),
         maxVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.maxVipLevel) || 0))),
         manualVipLevel: Math.min(10, Math.max(0, Math.floor(Number(u.vipLevel) || 0))),
+        svipLevel: SvipCatalog.clampLevel(u.svipLevel),
+        svipBonusPct: SvipCatalog.getBonusPct(u.svipLevel),
         avatar: u.avatar || '',
         equippedFrame: u.equippedFrame || 'none',
         unlockedFrames: Array.isArray(u.unlockedFrames) ? u.unlockedFrames : [],
@@ -834,6 +859,54 @@ async function dbSetUserVip(username, vipLevel) {
 
     const updated = await dbFindUser(cleanUser);
     return { ok: true, username: cleanUser, vipLevel: computeEffectiveVip(updated), manualVipLevel: lvl, maxVipLevel: updated ? (updated.maxVipLevel || lvl) : lvl };
+}
+
+async function dbSetUserSvip(username, svipLevel) {
+    const cleanUser = String(username || '').trim().toLowerCase();
+    if (!cleanUser) return { ok: false, msg: 'Thiếu tên tài khoản!' };
+    const existing = await dbFindUser(cleanUser);
+    if (!existing) return { ok: false, msg: 'Không tìm thấy tài khoản!' };
+    const lvl = SvipCatalog.clampLevel(svipLevel);
+    const frameIds = SvipCatalog.getUnlockedFrameIds(lvl);
+    const titleIds = SvipCatalog.getUnlockedTitleIds(lvl);
+
+    if (isMongoConnected) {
+        try {
+            const upd = { $set: { svipLevel: lvl } };
+            if (frameIds.length || titleIds.length) {
+                upd.$addToSet = {};
+                if (frameIds.length) upd.$addToSet.unlockedFrames = { $each: frameIds };
+                if (titleIds.length) upd.$addToSet.unlockedTitles = { $each: titleIds };
+            }
+            await User.findOneAndUpdate({ username: cleanUser }, upd);
+        } catch (e) {
+            console.error('[MongoDB SetSvip Error]', e.message);
+        }
+    }
+
+    const data = loadLocalData();
+    const target = (cleanUser === 'admin' && data.admin) ? data.admin : (data.users && data.users[cleanUser]);
+    if (target) {
+        target.svipLevel = lvl;
+        const fSet = new Set(Array.isArray(target.unlockedFrames) ? target.unlockedFrames : []);
+        frameIds.forEach(id => fSet.add(id));
+        target.unlockedFrames = Array.from(fSet);
+        const tSet = new Set(Array.isArray(target.unlockedTitles) ? target.unlockedTitles : []);
+        titleIds.forEach(id => tSet.add(id));
+        target.unlockedTitles = Array.from(tSet);
+        saveLocalData(data);
+    }
+
+    const updated = await dbFindUser(cleanUser);
+    const finalLvl = updated ? SvipCatalog.clampLevel(updated.svipLevel) : lvl;
+    return {
+        ok: true,
+        username: cleanUser,
+        svipLevel: finalLvl,
+        svipBonusPct: SvipCatalog.getBonusPct(finalLvl),
+        unlockedFrames: (updated && Array.isArray(updated.unlockedFrames)) ? updated.unlockedFrames : [],
+        unlockedTitles: (updated && Array.isArray(updated.unlockedTitles)) ? updated.unlockedTitles : []
+    };
 }
 
 async function dbUpdateUserFrames(username, frameId, action = 'grant') {
@@ -1002,6 +1075,7 @@ async function dbGetLeaderboard(limit = 20) {
         balance: Number((u.balance || 0).toFixed(2)),
         balanceVND: (Math.max(0, u.balance || 0) * 1000).toLocaleString('vi-VN') + ' đ',
         vipLevel: computeEffectiveVip(u),
+        svipLevel: SvipCatalog.clampLevel(u.svipLevel),
         avatar: u.avatar || '',
         equippedFrame: u.equippedFrame || 'none',
         equippedTitle: u.equippedTitle || ''
@@ -1162,10 +1236,14 @@ async function dbRedeemGiftCode(codeStr, username) {
         return { ok: false, msg: '⚠️ Bạn đã từng nhập mã Giftcode này rồi! Mỗi tài khoản chỉ được nhập 1 lần.' };
     }
 
-    // Cộng thưởng vào tài khoản (áp dụng thưởng thêm VIP 1-10: +1% đến +10%)
+    // Cộng thưởng vào tài khoản (SVIP 1-10: +15% đến +60%, VIP 1-10: +1% đến +10%, lấy mức cao nhất)
     const baseReward = Number(codeDoc.reward) || 0;
     const vipLevel = computeEffectiveVip(user);
-    const bonusPct = vipLevel; // VIP 1 -> +1% ... VIP 10 -> +10%
+    const svipLevel = SvipCatalog.clampLevel(user.svipLevel);
+    const svipPct = SvipCatalog.getBonusPct(svipLevel);
+    const useSvip = svipLevel > 0 && svipPct >= vipLevel;
+    const bonusPct = useSvip ? svipPct : vipLevel;
+    const bonusLabel = useSvip ? `SVIP ${svipLevel} +${bonusPct}%` : `VIP ${vipLevel} +${bonusPct}%`;
     const vipBonus = Number((baseReward * (bonusPct / 100)).toFixed(2));
     const reward = Number((baseReward + vipBonus).toFixed(2));
     const rewardVND = (reward * 1000).toLocaleString('vi-VN') + ' đ';
@@ -1198,17 +1276,19 @@ async function dbRedeemGiftCode(codeStr, username) {
         saveLocalGiftCodes(local);
     }
 
-    const msg = vipLevel > 0
-        ? `🎉 Nhập mã [${cleanCode}] thành công! Nhận ${baseVND} + ${bonusVND} (thưởng VIP ${vipLevel} +${bonusPct}%) = +${rewardVND}!`
+    const msg = bonusPct > 0
+        ? `🎉 Nhập mã [${cleanCode}] thành công! Nhận ${baseVND} + ${bonusVND} (thưởng ${bonusLabel}) = +${rewardVND}!`
         : `🎉 Nhập mã [${cleanCode}] thành công! Bạn nhận được +${rewardVND} vào ví!`;
 
-    console.log(`[GiftCode Redeemed] [${cleanUser}] (VIP ${vipLevel}) nhập [${cleanCode}] | Gốc: ${baseReward} + VIP: ${vipBonus} = ${reward} | Số dư mới: ${newBalance}`);
+    console.log(`[GiftCode Redeemed] [${cleanUser}] (${bonusLabel}) nhập [${cleanCode}] | Gốc: ${baseReward} + Bonus: ${vipBonus} = ${reward} | Số dư mới: ${newBalance}`);
     return {
         ok: true,
         code: cleanCode,
         baseReward,
         vipLevel,
+        svipLevel,
         bonusPct,
+        bonusLabel,
         vipBonus,
         reward,
         rewardVND,
@@ -1594,7 +1674,7 @@ function getShopCatalog() {
     const titles = TitleCatalog.TITLES.filter(t => t.shopOnly && Number(t.price) >= 1000000).map(t => ({
         id: t.id, type: 'title', name: t.name, icon: t.icon, rarity: t.rarity, price: t.price, cls: t.cls
     }));
-    return { frames, cardSkins, titles };
+    return { frames, cardSkins, titles, svipTiers: SvipCatalog.TIERS };
 }
 
 app.get('/api/shop/catalog', (req, res) => {
@@ -1609,6 +1689,87 @@ app.post('/api/shop/buy', express.json(), async (req, res) => {
         const cleanType = String(type || '').trim();
         const cleanId = String(itemId || '').trim();
         const catalog = getShopCatalog();
+
+        // Sequential SVIP 1–10 bundle upgrade
+        if (cleanType === 'svip') {
+            const targetLevel = Number(cleanId.replace(/^svip_/, ''));
+            const tier = SvipCatalog.getTier(targetLevel);
+            if (!tier || targetLevel !== tier.level) {
+                return res.status(404).json({ ok: false, msg: 'Cấp SVIP không hợp lệ!' });
+            }
+            const username = session.username;
+            const user = await dbFindUser(username);
+            if (!user) return res.status(404).json({ ok: false, msg: 'Không tìm thấy tài khoản!' });
+
+            const curSvip = SvipCatalog.clampLevel(user.svipLevel);
+            if (targetLevel <= curSvip) {
+                return res.status(400).json({ ok: false, alreadyOwned: true, msg: `Bạn đã đạt SVIP ${curSvip} rồi!` });
+            }
+            if (targetLevel !== curSvip + 1) {
+                return res.status(400).json({ ok: false, msg: `Vui lòng nâng cấp tuần tự lên SVIP ${curSvip + 1} trước!` });
+            }
+
+            const curBal = await dbGetUserBalance(username);
+            const price = Number(tier.price) || 0;
+            if (curBal < price) {
+                const needMore = Number((price - curBal).toFixed(2)).toLocaleString('vi-VN');
+                return res.status(400).json({
+                    ok: false,
+                    msg: `Số dư không đủ để lên SVIP ${targetLevel}! Cần ${price.toLocaleString('vi-VN')} (thiếu ${needMore}).`
+                });
+            }
+
+            const newBal = Number((curBal - price).toFixed(2));
+            await dbSetUserBalance(username, newBal);
+
+            const unlockFrameIds = SvipCatalog.getUnlockedFrameIds(targetLevel);
+            const unlockTitleIds = SvipCatalog.getUnlockedTitleIds(targetLevel);
+
+            if (isMongoConnected) {
+                try {
+                    await User.findOneAndUpdate(
+                        { username },
+                        {
+                            $set: {
+                                svipLevel: targetLevel,
+                                equippedFrame: tier.frameId,
+                                equippedTitle: tier.titleId
+                            },
+                            $addToSet: {
+                                unlockedFrames: { $each: unlockFrameIds },
+                                unlockedTitles: { $each: unlockTitleIds }
+                            }
+                        }
+                    );
+                } catch (e) {
+                    console.error('[MongoDB SvipBuy Error]', e.message);
+                }
+            }
+
+            const data = loadLocalData();
+            const target = (username === 'admin' && data.admin) ? data.admin : (data.users && data.users[username]);
+            if (target) {
+                target.svipLevel = targetLevel;
+                const fSet = new Set(Array.isArray(target.unlockedFrames) ? target.unlockedFrames : []);
+                unlockFrameIds.forEach(id => fSet.add(id));
+                target.unlockedFrames = Array.from(fSet);
+                const tSet = new Set(Array.isArray(target.unlockedTitles) ? target.unlockedTitles : []);
+                unlockTitleIds.forEach(id => tSet.add(id));
+                target.unlockedTitles = Array.from(tSet);
+                target.equippedFrame = tier.frameId;
+                target.equippedTitle = tier.titleId;
+                saveLocalData(data);
+            }
+
+            const updated = await dbFindUser(username);
+            console.log(`[Shop SVIP] 👑 [${username}] nâng SVIP ${curSvip} -> SVIP ${targetLevel} giá ${price} => Số dư mới: ${newBal}`);
+            return res.json({
+                ok: true,
+                msg: `👑 Chúc mừng thăng hạng SVIP ${targetLevel} • ${tier.shortName}! (+${tier.bonusPct}% Giftcode & Điểm Danh, đã tự động đeo Khung & Danh hiệu!)`,
+                user: formatPublicUser(updated)
+            });
+        }
+
         let item = null;
         let unlockField = '';
         let equipField = '';
@@ -1727,6 +1888,242 @@ app.post('/api/admin/user/vip', express.json(), async (req, res) => {
     const r = await dbSetUserVip(username, vipLevel);
     if (!r.ok) return res.status(400).json(r);
     res.json(r);
+});
+
+app.post('/api/admin/user/svip', express.json(), async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { username, svipLevel } = req.body || {};
+    const r = await dbSetUserSvip(username, svipLevel);
+    if (!r.ok) return res.status(400).json(r);
+    res.json(r);
+});
+
+// -------------------------------------------------------------
+// REAL-TIME ONLINE PRESENCE & QUICK SERVER-WIDE BROADCAST
+// -------------------------------------------------------------
+const ONLINE_TTL_MS = 45000;
+const onlinePresence = new Map();
+let liveBroadcast = (function () {
+    try {
+        const p = loadPortalData();
+        if (p.liveBroadcast && p.liveBroadcast.expiresAt > Date.now()) return p.liveBroadcast;
+    } catch (e) {}
+    return null;
+})();
+
+function pruneOnlinePresence(now = Date.now()) {
+    for (const [k, v] of onlinePresence.entries()) {
+        if (!v || now - (v.updatedAt || 0) > ONLINE_TTL_MS) {
+            onlinePresence.delete(k);
+        }
+    }
+}
+
+app.post('/api/presence', express.json(), express.text({ type: 'text/plain' }), (req, res) => {
+    try {
+        let body = req.body;
+        if (typeof body === 'string') {
+            try { body = JSON.parse(body); } catch (e) { body = {}; }
+        }
+        body = body || {};
+        const session = getSessionUser(req);
+        const rawUser = (session && session.username) ? session.username : body.username;
+        const username = String(rawUser || '').trim().toLowerCase();
+        if (!username || username === 'guest') {
+            return res.json({ ok: true, broadcast: (liveBroadcast && liveBroadcast.expiresAt > Date.now()) ? liveBroadcast : null });
+        }
+
+        if (body.offline === true) {
+            onlinePresence.delete(username);
+            return res.json({ ok: true });
+        }
+
+        const now = Date.now();
+        const gameId = String(body.gameId || 'lobby').trim().slice(0, 64) || 'lobby';
+        const gameName = String(body.gameName || '🏠 Sảnh Chính').trim().slice(0, 100) || '🏠 Sảnh Chính';
+        const category = String(body.category || (gameId === 'lobby' ? 'Sảnh' : 'Game')).trim().slice(0, 40) || 'Game';
+        const prev = onlinePresence.get(username);
+        const startedAt = (prev && prev.gameId === gameId) ? prev.startedAt : now;
+
+        onlinePresence.set(username, {
+            username,
+            gameId,
+            gameName,
+            category,
+            startedAt,
+            updatedAt: now
+        });
+
+        if (onlinePresence.size > 40) pruneOnlinePresence(now);
+        const activeBc = (liveBroadcast && liveBroadcast.expiresAt > now) ? liveBroadcast : null;
+        res.json({ ok: true, broadcast: activeBc });
+    } catch (e) {
+        res.json({ ok: true, broadcast: null });
+    }
+});
+
+app.get('/api/admin/stats', async (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    try {
+        const now = Date.now();
+        pruneOnlinePresence(now);
+        const allUsers = await dbGetAllUsers();
+        const allGiftCodes = await dbGetAllGiftCodes();
+
+        const userMap = {};
+        let totalBalance = 0;
+        let activeBalance = 0;
+        let bannedUsers = 0;
+        let svipUsersCount = 0;
+        const svipBreakdown = {};
+        for (let i = 1; i <= 10; i++) svipBreakdown[i] = 0;
+
+        for (const u of allUsers) {
+            userMap[u.username] = u;
+            const bal = Math.max(0, Number(u.balance) || 0);
+            totalBalance += bal;
+            if (u.isBanned) bannedUsers++;
+            else activeBalance += bal;
+            const sv = SvipCatalog.clampLevel(u.svipLevel);
+            if (sv >= 1) {
+                svipUsersCount++;
+                svipBreakdown[sv] = (svipBreakdown[sv] || 0) + 1;
+            }
+        }
+        totalBalance = Number(totalBalance.toFixed(2));
+        activeBalance = Number(activeBalance.toFixed(2));
+
+        const topRichest = allUsers
+            .filter(u => !u.isBanned)
+            .slice()
+            .sort((a, b) => (b.balance || 0) - (a.balance || 0))
+            .slice(0, 5)
+            .map((u, idx) => {
+                const bal = Math.max(0, Number(u.balance) || 0);
+                return {
+                    rank: idx + 1,
+                    username: u.username,
+                    balance: Number(bal.toFixed(2)),
+                    balanceVND: (bal * 1000).toLocaleString('vi-VN') + ' đ',
+                    sharePct: activeBalance > 0 ? Number(((bal / activeBalance) * 100).toFixed(1)) : 0,
+                    vipLevel: u.vipLevel || 0,
+                    svipLevel: SvipCatalog.clampLevel(u.svipLevel)
+                };
+            });
+
+        const onlineUsers = [];
+        const breakdownMap = new Map();
+        let inGameCount = 0;
+
+        for (const entry of onlinePresence.values()) {
+            const u = userMap[entry.username];
+            const isAdminEntry = entry.username === 'admin';
+            if (isAdminEntry && !u) continue; // Keep player telemetry focused; skip admin unless tracked
+            const isPlayingGame = entry.gameId && entry.gameId !== 'lobby';
+            if (isPlayingGame) inGameCount++;
+            onlineUsers.push({
+                username: entry.username,
+                gameId: entry.gameId,
+                gameName: entry.gameName,
+                category: entry.category,
+                isPlayingGame,
+                activeForSec: Math.max(0, Math.floor((now - entry.startedAt) / 1000)),
+                lastSeenSecAgo: Math.max(0, Math.floor((now - entry.updatedAt) / 1000)),
+                balance: u ? Number((u.balance || 0).toFixed(2)) : 0,
+                vipLevel: u ? (u.vipLevel || 0) : 0,
+                svipLevel: u ? SvipCatalog.clampLevel(u.svipLevel) : 0,
+                isBanned: u ? Boolean(u.isBanned) : false
+            });
+
+            const key = entry.gameId || 'lobby';
+            if (!breakdownMap.has(key)) {
+                breakdownMap.set(key, {
+                    gameId: key,
+                    gameName: entry.gameName,
+                    category: entry.category,
+                    count: 0,
+                    users: []
+                });
+            }
+            const g = breakdownMap.get(key);
+            g.count++;
+            g.users.push(entry.username);
+        }
+
+        onlineUsers.sort((a, b) => (b.isPlayingGame - a.isPlayingGame) || (a.lastSeenSecAgo - b.lastSeenSecAgo));
+        const gameBreakdown = Array.from(breakdownMap.values()).sort((a, b) => b.count - a.count);
+        const activeBroadcast = (liveBroadcast && liveBroadcast.expiresAt > now) ? liveBroadcast : null;
+
+        res.json({
+            ok: true,
+            serverNow: now,
+            stats: {
+                totalUsers: allUsers.length,
+                activeUsers: allUsers.length - bannedUsers,
+                bannedUsers,
+                totalBalance,
+                activeBalance,
+                activeGiftcodes: allGiftCodes.filter(c => c.isActive !== false).length,
+                svipUsersCount,
+                svipBreakdown,
+                onlineCount: onlineUsers.length,
+                inGameCount,
+                lobbyCount: onlineUsers.length - inGameCount
+            },
+            onlineUsers,
+            gameBreakdown,
+            topRichest,
+            activeBroadcast
+        });
+    } catch (err) {
+        res.status(500).json({ ok: false, msg: 'Lỗi thống kê: ' + err.message });
+    }
+});
+
+app.post('/api/admin/broadcast/quick', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    const { title, content, level, isPopup, persistToAnnouncements } = req.body || {};
+    const cleanContent = String(content || '').trim();
+    if (!cleanContent) {
+        return res.status(400).json({ ok: false, msg: 'Vui lòng nhập nội dung thông báo!' });
+    }
+    const cleanLevel = ['info', 'promo', 'urgent'].includes(level) ? level : 'promo';
+    const cleanTitle = String(title || 'Thông Báo Từ Admin').trim().slice(0, 80);
+    const now = Date.now();
+    const bc = {
+        id: 'bc_' + now,
+        title: cleanTitle,
+        content: cleanContent.slice(0, 400),
+        level: cleanLevel,
+        isPopup: Boolean(isPopup),
+        createdAt: new Date(now).toISOString(),
+        expiresAt: now + 15 * 60 * 1000
+    };
+    liveBroadcast = bc;
+    const portal = loadPortalData();
+    portal.liveBroadcast = bc;
+    if (persistToAnnouncements !== false) {
+        portal.announcements.unshift({
+            id: 'ann_' + now,
+            title: cleanTitle,
+            content: cleanContent.slice(0, 400),
+            isPopup: Boolean(isPopup),
+            isActive: true,
+            createdAt: bc.createdAt
+        });
+    }
+    savePortalData(portal);
+    console.log(`[Admin Broadcast] 📢 [${cleanLevel}] ${cleanTitle}: ${cleanContent}`);
+    res.json({ ok: true, broadcast: bc });
+});
+
+app.post('/api/admin/broadcast/clear', express.json(), (req, res) => {
+    if (!requireAdmin(req, res)) return;
+    liveBroadcast = null;
+    const portal = loadPortalData();
+    portal.liveBroadcast = null;
+    savePortalData(portal);
+    res.json({ ok: true });
 });
 
 app.post('/api/admin/user/frame', express.json(), async (req, res) => {
@@ -1948,11 +2345,19 @@ app.get('/api/checkin/status', async (req, res) => {
             streak = 0;
         }
         const nextStreak = claimedToday ? streak : streak + 1;
-        const nextReward = 20 + Math.min(Math.max(nextStreak - 1, 0), 6) * 5;
+        const baseNextReward = 20 + Math.min(Math.max(nextStreak - 1, 0), 6) * 5;
+        const svipLevel = SvipCatalog.clampLevel(user.svipLevel);
+        const svipBonusPct = SvipCatalog.getBonusPct(svipLevel);
+        const svipBonus = Number((baseNextReward * (svipBonusPct / 100)).toFixed(2));
+        const nextReward = Number((baseNextReward + svipBonus).toFixed(2));
         res.json({
             ok: true,
             claimedToday,
             streak,
+            baseNextReward,
+            svipLevel,
+            svipBonusPct,
+            svipBonus,
             nextReward,
             nextRewardVND: (nextReward * 1000).toLocaleString('vi-VN') + ' đ',
             today
@@ -1989,7 +2394,11 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         }
         const dayInCycle = ((newStreak - 1) % 7) + 1;
         const hitDay7 = (dayInCycle === 7);
-        const reward = 20 + (dayInCycle - 1) * 5;
+        const baseReward = 20 + (dayInCycle - 1) * 5;
+        const svipLevel = SvipCatalog.clampLevel(user.svipLevel);
+        const svipBonusPct = SvipCatalog.getBonusPct(svipLevel);
+        const svipBonus = Number((baseReward * (svipBonusPct / 100)).toFixed(2));
+        const reward = Number((baseReward + svipBonus).toFixed(2));
         const rewardVND = (reward * 1000).toLocaleString('vi-VN') + ' đ';
 
         const curBal = await dbGetUserBalance(targetUser);
@@ -2031,13 +2440,18 @@ app.post('/api/checkin/claim', express.json(), async (req, res) => {
         }
 
         const finalVip = Math.max(computeEffectiveVip({ ...user, vipLevel: nextVipBase, maxVipLevel: nextMaxVip, balance: newBalance }), hitDay7 ? 7 : 0);
+        const bonusTxt = svipLevel > 0 ? ` (gốc ${baseReward} + SVIP ${svipLevel} +${svipBonusPct}% = +${svipBonus})` : '';
         const msg = hitDay7
-            ? `👑 Hoàn thành Điểm Danh 7 Ngày! Nhận ngay +${reward} & TẶNG VĨNH VIỄN VIP 7!`
-            : `🎉 Điểm danh Ngày ${dayInCycle} thành công! Nhận ngay +${reward} vào ví!`;
+            ? `👑 Hoàn thành Điểm Danh 7 Ngày! Nhận ngay +${reward}${bonusTxt} & TẶNG VĨNH VIỄN VIP 7!`
+            : `🎉 Điểm danh Ngày ${dayInCycle} thành công! Nhận ngay +${reward}${bonusTxt} vào ví!`;
 
-        console.log(`[Checkin] ✅ [${targetUser}] Điểm Danh ngày ${dayInCycle} (chuỗi ${newStreak}): +${rewardVND}${hitDay7 ? ' + TẶNG VIP 7!' : ''} => Số dư: ${newBalance}`);
+        console.log(`[Checkin] ✅ [${targetUser}] Điểm Danh ngày ${dayInCycle} (chuỗi ${newStreak}): +${rewardVND}${svipLevel > 0 ? ` [SVIP ${svipLevel} +${svipBonusPct}%]` : ''}${hitDay7 ? ' + TẶNG VIP 7!' : ''} => Số dư: ${newBalance}`);
         res.json({
             ok: true,
+            baseReward,
+            svipLevel,
+            svipBonusPct,
+            svipBonus,
             reward,
             rewardVND,
             newBalance,
@@ -2062,8 +2476,8 @@ registerLiveTables(app, {
     dbSetUserBalance,
     getUserPublicInfo: async (username) => {
         const u = await dbFindUser(username);
-        if (!u) return { vipLevel: 0, equippedTitle: '' };
-        return { vipLevel: computeEffectiveVip(u), equippedTitle: u.equippedTitle || '' };
+        if (!u) return { vipLevel: 0, svipLevel: 0, equippedTitle: '' };
+        return { vipLevel: computeEffectiveVip(u), svipLevel: SvipCatalog.clampLevel(u.svipLevel), equippedTitle: u.equippedTitle || '' };
     }
 });
 
@@ -2728,9 +3142,19 @@ app.get('/game/pragmatic/:symbol', async (req, res) => {
     </div>
   </div>
   <iframe id="ppFrame" src="${openUrl}" allow="autoplay; fullscreen; screen-wake-lock" allowfullscreen referrerpolicy="no-referrer"></iframe>
+  <script src="/presence-client.js?v=1"></script>
   <script>
     (function () {
       var u = ${JSON.stringify(username)};
+      if (window.GamePresence) {
+        window.GamePresence.start({
+          origin: window.location.origin,
+          username: u,
+          gameId: ${JSON.stringify('pp_' + symbol)},
+          gameName: ${JSON.stringify(info.name)},
+          category: 'Pragmatic'
+        });
+      }
       setInterval(async function () {
         try {
           var r = await fetch('/api/state?user=' + encodeURIComponent(u));

@@ -396,7 +396,10 @@ function registerCardRoomRoutes(app, deps) {
     const botTimers = new Map();
     const turnTimers = new Map();
     const nextRoundTimers = new Map();
+    const xidachTurnTimers = new Map();
     const TURN_MS = 15000;
+    const XIDACH_PLAYER_TURN_MS = 25000;
+    const XIDACH_DEALER_TURN_MS = 30000;
     const NEXT_ROUND_MS = 8000;
     const BOT_NAMES = ['Bot Hùng', 'Bot Linh', 'Bot Minh', 'Bot Thảo', 'Bot Khoa', 'Bot Vy', 'Bot Tuấn', 'Bot Ngọc', 'Bot Bảo'];
 
@@ -412,10 +415,69 @@ function registerCardRoomRoutes(app, deps) {
         const t = nextRoundTimers.get(code);
         if (t) { clearTimeout(t); nextRoundTimers.delete(code); }
     }
+    function clearXiDachTurnTimer(code) {
+        const t = xidachTurnTimers.get(code);
+        if (t) { clearTimeout(t); xidachTurnTimers.delete(code); }
+    }
     function clearAllRoomTimers(code) {
         clearBotTimer(code);
         clearTurnTimer(code);
         clearNextRoundTimer(code);
+        clearXiDachTurnTimer(code);
+    }
+
+    function scheduleXiDachTurnTimer(room) {
+        clearXiDachTurnTimer(room.code);
+        if (room.gameType !== 'xidach' || room.status !== 'playing') {
+            room.turnDeadline = null;
+            return;
+        }
+        const cur = room.players[room.turnIdx];
+        if (!cur || cur.isBot) {
+            room.turnDeadline = null;
+            return;
+        }
+        const expectedTurn = room.turnIdx;
+        const expectedPhase = room.phase;
+        const expectedRound = room.roundId || 0;
+        const ms = expectedPhase === 'dealer_turn' ? XIDACH_DEALER_TURN_MS : XIDACH_PLAYER_TURN_MS;
+        room.turnDeadline = Date.now() + ms;
+        const t = setTimeout(async () => {
+            try {
+                if (!rooms.has(room.code) || room.status !== 'playing') return;
+                if (room.phase !== expectedPhase || room.turnIdx !== expectedTurn || (room.roundId || 0) !== expectedRound) return;
+                const pl = room.players[expectedTurn];
+                if (!pl) return;
+                if (expectedPhase === 'players_turn') {
+                    let guard = 0;
+                    while (evaluateXiDach(pl.hand, false).cat === 'non' && pl.hand.length < 5 && guard < 3) {
+                        pl.hand.push(room.deck.pop());
+                        guard++;
+                    }
+                    const ev = evaluateXiDach(pl.hand, false);
+                    pl.status = ev.cat === 'quac' ? 'Quắc!' : (pl.hand.length === 5 ? 'Đủ 5 lá' : 'Đã dằn');
+                    pl.eval = ev;
+                    room.moveSeq = (room.moveSeq || 0) + 1;
+                    room.lastMove = { seq: room.moveSeq, kind: 'stand', playerIdx: expectedTurn, at: Date.now() };
+                    room.log = `⏱ Hết giờ! ${pl.displayName} tự động hoàn tất lượt.`;
+                    advanceXiDachTurn(room);
+                } else if (expectedPhase === 'dealer_turn') {
+                    let guard = 0;
+                    while (evaluateXiDach(pl.hand, true).cat === 'non' && pl.hand.length < 5 && guard < 3) {
+                        pl.hand.push(room.deck.pop());
+                        guard++;
+                    }
+                    for (let i = 0; i < room.players.length; i++) {
+                        if (i !== room.dealerIdx && !room.players[i].checked) {
+                            await settleXiDachPair(room, i);
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error('[XiDach TurnTimeout Error]', e.message);
+            }
+        }, ms);
+        xidachTurnTimers.set(room.code, t);
     }
 
     function scheduleTurnTimer(room) {
@@ -535,6 +597,7 @@ function registerCardRoomRoutes(app, deps) {
                 isBot: true,
                 balance: 99999,
                 vipLevel: (botIdx % 5) + 1,
+                svipLevel: 0,
                 avatar: ['preset:tiger', 'preset:cat', 'preset:dragon', 'preset:rocket', 'preset:diamond'][botIdx % 5],
                 equippedFrame: ['vip_bronze', 'vip_silver', 'vip_gold', 'super_corgi', 'super_sakura'][botIdx % 5],
                 equippedCardSkin: 'classic_red',
@@ -555,6 +618,7 @@ function registerCardRoomRoutes(app, deps) {
             isBot: false,
             balance: bal,
             vipLevel: u ? computeEffectiveVip(u) : 0,
+            svipLevel: u ? Math.min(10, Math.max(0, Math.floor(Number(u.svipLevel) || 0))) : 0,
             avatar: (u && u.avatar) || '',
             equippedFrame: (u && u.equippedFrame) || 'none',
             equippedCardSkin: (u && u.equippedCardSkin) || 'classic_red',
@@ -891,8 +955,12 @@ function registerCardRoomRoutes(app, deps) {
             dealer.eval = evaluateXiDach(dealer.hand, true);
             room.phase = 'ended';
             room.status = 'ended';
+            room.turnDeadline = null;
+            room.moveSeq = (room.moveSeq || 0) + 1;
+            room.lastMove = { seq: room.moveSeq, kind: 'end', playerIdx: room.dealerIdx, at: Date.now() };
             room.log = `✅ Kết thúc ván! Nhà Cái ${dealer.displayName}: ${dealer.eval.label}`;
             clearBotTimer(room.code);
+            clearXiDachTurnTimer(room.code);
         }
         room.updatedAt = Date.now();
     }
@@ -905,6 +973,7 @@ function registerCardRoomRoutes(app, deps) {
             if (p.status === 'playing' && !p.checked) {
                 room.turnIdx = idx;
                 scheduleBotIfNeeded(room);
+                scheduleXiDachTurnTimer(room);
                 return;
             }
         }
@@ -913,6 +982,7 @@ function registerCardRoomRoutes(app, deps) {
         room.turnIdx = room.dealerIdx;
         room.log = `Đến lượt Nhà Cái (${room.players[room.dealerIdx].displayName}) rút & xét bài!`;
         scheduleBotIfNeeded(room);
+        scheduleXiDachTurnTimer(room);
     }
 
     function scheduleBotIfNeeded(room) {
@@ -936,6 +1006,8 @@ function registerCardRoomRoutes(app, deps) {
                         const ev = evaluateXiDach(cur.hand, false);
                         if (ev.cat === 'non' || (ev.cat === 'normal' && ev.score < 17 && cur.hand.length < 5)) {
                             cur.hand.push(room.deck.pop());
+                            room.moveSeq = (room.moveSeq || 0) + 1;
+                            room.lastMove = { seq: room.moveSeq, kind: 'hit', playerIdx: room.turnIdx, at: Date.now() };
                             const after = evaluateXiDach(cur.hand, false);
                             if (after.cat === 'quac' || cur.hand.length === 5) {
                                 cur.status = after.cat === 'quac' ? 'Quắc!' : 'Đủ 5 lá';
@@ -947,12 +1019,16 @@ function registerCardRoomRoutes(app, deps) {
                         } else {
                             cur.status = 'Đã dằn';
                             cur.eval = ev;
+                            room.moveSeq = (room.moveSeq || 0) + 1;
+                            room.lastMove = { seq: room.moveSeq, kind: 'stand', playerIdx: room.turnIdx, at: Date.now() };
                             advanceXiDachTurn(room);
                         }
                     } else if (room.phase === 'dealer_turn') {
                         const ev = evaluateXiDach(cur.hand, true);
                         if (ev.cat === 'non' || (ev.cat === 'normal' && ev.score < 17 && cur.hand.length < 5)) {
                             cur.hand.push(room.deck.pop());
+                            room.moveSeq = (room.moveSeq || 0) + 1;
+                            room.lastMove = { seq: room.moveSeq, kind: 'hit', playerIdx: room.dealerIdx, at: Date.now() };
                             room.updatedAt = Date.now();
                             scheduleBotIfNeeded(room);
                         } else {
@@ -990,6 +1066,7 @@ function registerCardRoomRoutes(app, deps) {
                 isDealer: room.gameType === 'xidach' && idx === room.dealerIdx,
                 balance: p.balance,
                 vipLevel: p.vipLevel,
+                svipLevel: p.svipLevel || 0,
                 avatar: p.avatar,
                 equippedFrame: p.equippedFrame,
                 equippedCardSkin: p.equippedCardSkin || 'classic_red',
@@ -1361,7 +1438,11 @@ function registerCardRoomRoutes(app, deps) {
         for (const p of room.players) p.hand = [room.deck.pop(), room.deck.pop()];
         room.status = 'playing';
         room.phase = 'players_turn';
+        room.roundId = (room.roundId || 0) + 1;
         room.settlement = null;
+        room.moveSeq = (room.moveSeq || 0) + 1;
+        room.lastMove = { seq: room.moveSeq, kind: 'deal', playerIdx: room.dealerIdx, at: Date.now() };
+        clearXiDachTurnTimer(room.code);
 
         // Immediate Xì Bàn / Xì Dách check on Dealer
         const dEval = evaluateXiDach(room.players[room.dealerIdx].hand, true);
@@ -1415,11 +1496,15 @@ function registerCardRoomRoutes(app, deps) {
             if (action === 'hit') {
                 if (p.hand.length >= 5) return res.status(400).json({ ok: false, msg: 'Đã đủ 5 lá!' });
                 p.hand.push(room.deck.pop());
+                room.moveSeq = (room.moveSeq || 0) + 1;
+                room.lastMove = { seq: room.moveSeq, kind: 'hit', playerIdx: pIdx, at: Date.now() };
                 const ev = evaluateXiDach(p.hand, false);
                 if (ev.cat === 'quac' || p.hand.length === 5) {
                     p.status = ev.cat === 'quac' ? 'Quắc!' : 'Đủ 5 lá';
                     p.eval = ev;
                     advanceXiDachTurn(room);
+                } else {
+                    scheduleXiDachTurnTimer(room);
                 }
                 room.updatedAt = Date.now();
                 return res.json({ ok: true, room: sanitizeRoom(room, username) });
@@ -1431,6 +1516,8 @@ function registerCardRoomRoutes(app, deps) {
                 }
                 p.status = 'Đã dằn';
                 p.eval = ev;
+                room.moveSeq = (room.moveSeq || 0) + 1;
+                room.lastMove = { seq: room.moveSeq, kind: 'stand', playerIdx: pIdx, at: Date.now() };
                 advanceXiDachTurn(room);
                 return res.json({ ok: true, room: sanitizeRoom(room, username) });
             }
@@ -1439,11 +1526,15 @@ function registerCardRoomRoutes(app, deps) {
             if (action === 'dealer_hit') {
                 if (p.hand.length >= 5) return res.status(400).json({ ok: false, msg: 'Đã đủ 5 lá!' });
                 p.hand.push(room.deck.pop());
+                room.moveSeq = (room.moveSeq || 0) + 1;
+                room.lastMove = { seq: room.moveSeq, kind: 'hit', playerIdx: pIdx, at: Date.now() };
                 const ev = evaluateXiDach(p.hand, true);
                 if (ev.cat === 'quac' || p.hand.length === 5) {
                     for (let i = 0; i < room.players.length; i++) {
                         if (i !== room.dealerIdx && !room.players[i].checked) await settleXiDachPair(room, i);
                     }
+                } else {
+                    scheduleXiDachTurnTimer(room);
                 }
                 room.updatedAt = Date.now();
                 return res.json({ ok: true, room: sanitizeRoom(room, username) });
@@ -1456,8 +1547,12 @@ function registerCardRoomRoutes(app, deps) {
                 if (action === 'dealer_check') {
                     const tIdx = room.players.findIndex(pl => pl.username === targetUsername);
                     if (tIdx === -1 || tIdx === room.dealerIdx) return res.status(400).json({ ok: false, msg: 'Nhà con không hợp lệ!' });
+                    room.moveSeq = (room.moveSeq || 0) + 1;
+                    room.lastMove = { seq: room.moveSeq, kind: 'check', playerIdx: tIdx, at: Date.now() };
                     await settleXiDachPair(room, tIdx);
                 } else {
+                    room.moveSeq = (room.moveSeq || 0) + 1;
+                    room.lastMove = { seq: room.moveSeq, kind: 'check', playerIdx: room.dealerIdx, at: Date.now() };
                     for (let i = 0; i < room.players.length; i++) {
                         if (i !== room.dealerIdx && !room.players[i].checked) await settleXiDachPair(room, i);
                     }

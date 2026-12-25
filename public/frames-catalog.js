@@ -120,6 +120,26 @@
       .av-png-frame.fc-mythic-fire { animation: fcMythicFire 4.8s ease-in-out infinite; }
       .av-png-frame.fc-mythic-cosmic { animation: fcMythicCosmic 5.2s ease-in-out infinite; }
       .av-png-frame.fc-mythic-overlord { animation: fcMythicOverlord 4.8s ease-in-out infinite; }
+      @keyframes fcSvipBlue { 0%,100% { filter: drop-shadow(0 0 3px rgba(56,189,248,0.34)); } 50% { filter: drop-shadow(0 0 6px rgba(29,78,216,0.58)); } }
+      @keyframes fcSvipEmerald { 0%,100% { filter: drop-shadow(0 0 3px rgba(52,211,153,0.34)); } 50% { filter: drop-shadow(0 0 6px rgba(16,185,129,0.58)); } }
+      @keyframes fcSvipPurple { 0%,100% { filter: drop-shadow(0 0 3px rgba(192,132,252,0.36)); } 50% { filter: drop-shadow(0 0 6px rgba(147,51,234,0.60)); } }
+      @keyframes fcSvipCrimson { 0%,100% { filter: drop-shadow(0 0 3px rgba(244,63,94,0.36)); } 50% { filter: drop-shadow(0 0 6px rgba(220,38,38,0.60)); } }
+      @keyframes fcSvipGold { 0%,100% { filter: drop-shadow(0 0 3px rgba(250,204,21,0.38)); } 50% { filter: drop-shadow(0 0 6px rgba(217,119,6,0.62)); } }
+      @keyframes fcSvipIce { 0%,100% { filter: drop-shadow(0 0 3px rgba(125,211,252,0.38)); } 50% { filter: drop-shadow(0 0 7px rgba(14,165,233,0.62)); } }
+      @keyframes fcSvipPhoenix { 0%,100% { filter: drop-shadow(0 0 3px rgba(249,115,22,0.38)); } 50% { filter: drop-shadow(0 0 7px rgba(220,38,38,0.62)); } }
+      @keyframes fcSvipNebula { 0%,100% { filter: drop-shadow(0 0 3px rgba(56,189,248,0.38)); } 50% { filter: drop-shadow(0 0 7px rgba(168,85,247,0.64)); } }
+      @keyframes fcSvipObsidian { 0%,100% { filter: drop-shadow(0 0 3px rgba(250,204,21,0.38)); } 50% { filter: drop-shadow(0 0 7px rgba(245,158,11,0.64)); } }
+      @keyframes fcSvipSupreme { 0%,100% { filter: drop-shadow(0 0 4px rgba(250,204,21,0.42)); } 50% { filter: drop-shadow(0 0 8px rgba(236,72,153,0.62)); } }
+      .av-png-frame.fc-svip-1 { animation: fcSvipBlue 4.8s ease-in-out infinite; }
+      .av-png-frame.fc-svip-2 { animation: fcSvipEmerald 4.8s ease-in-out infinite; }
+      .av-png-frame.fc-svip-3 { animation: fcSvipPurple 4.8s ease-in-out infinite; }
+      .av-png-frame.fc-svip-4 { animation: fcSvipCrimson 4.6s ease-in-out infinite; }
+      .av-png-frame.fc-svip-5 { animation: fcSvipGold 4.6s ease-in-out infinite; }
+      .av-png-frame.fc-svip-6 { animation: fcSvipIce 4.6s ease-in-out infinite; }
+      .av-png-frame.fc-svip-7 { animation: fcSvipPhoenix 4.4s ease-in-out infinite; }
+      .av-png-frame.fc-svip-8 { animation: fcSvipNebula 4.6s ease-in-out infinite; }
+      .av-png-frame.fc-svip-9 { animation: fcSvipObsidian 4.4s ease-in-out infinite; }
+      .av-png-frame.fc-svip-10 { animation: fcSvipSupreme 4.2s ease-in-out infinite; }
       @keyframes fcWingBeatL {
         0%, 100% { transform: rotate(0deg) scaleX(1) translateY(0px); }
         38%      { transform: rotate(-11deg) scaleX(0.86) translateY(-1.5px); }
@@ -247,7 +267,17 @@
     shop_seraphim_wings: 'fc-mythic-holy',
     shop_phoenix_inferno: 'fc-mythic-fire',
     shop_cosmic_emperor: 'fc-mythic-cosmic',
-    shop_supreme_overlord: 'fc-mythic-overlord'
+    shop_supreme_overlord: 'fc-mythic-overlord',
+    svip_1: 'fc-svip-1',
+    svip_2: 'fc-svip-2',
+    svip_3: 'fc-svip-3',
+    svip_4: 'fc-svip-4',
+    svip_5: 'fc-svip-5',
+    svip_6: 'fc-svip-6',
+    svip_7: 'fc-svip-7',
+    svip_8: 'fc-svip-8',
+    svip_9: 'fc-svip-9',
+    svip_10: 'fc-svip-10'
   };
 
   function auraRings(id) {
@@ -282,7 +312,19 @@
     shop_seraphim_wings:    { src: '/images/frames/shop_seraphim.png?v=5', ring: '/images/frames/shop_seraphim_ring.png?v=1', wingL: '/images/frames/shop_seraphim_wing_l.png?v=1', wingR: '/images/frames/shop_seraphim_wing_r.png?v=1', s: 1.28, mythic: 'holy', dur: '2.4s', hlx: '27%', hrx: '73%', hy: '50%' },
     shop_phoenix_inferno:   { src: '/images/frames/shop_phoenix.png?v=5',  ring: '/images/frames/shop_phoenix_ring.png?v=1',  wingL: '/images/frames/shop_phoenix_wing_l.png?v=1',  wingR: '/images/frames/shop_phoenix_wing_r.png?v=1',  s: 1.32, mythic: 'fire', dur: '1.9s', hlx: '27%', hrx: '73%', hy: '50%' },
     shop_cosmic_emperor:    { src: '/images/frames/shop_cosmic.png?v=5',   ring: '/images/frames/shop_cosmic_ring.png?v=1',   wingL: '/images/frames/shop_cosmic_wing_l.png?v=1',   wingR: '/images/frames/shop_cosmic_wing_r.png?v=1',   s: 1.32, mythic: 'cosmic', dur: '2.1s', hlx: '28%', hrx: '72%', hy: '50%' },
-    shop_supreme_overlord:  { src: '/images/frames/shop_overlord.png?v=5', ring: '/images/frames/shop_overlord_ring.png?v=1', wingL: '/images/frames/shop_overlord_wing_l.png?v=1', wingR: '/images/frames/shop_overlord_wing_r.png?v=1', s: 1.34, mythic: 'overlord', dur: '2.2s', hlx: '27%', hrx: '73%', hy: '50%' }
+    shop_supreme_overlord:  { src: '/images/frames/shop_overlord.png?v=5', ring: '/images/frames/shop_overlord_ring.png?v=1', wingL: '/images/frames/shop_overlord_wing_l.png?v=1', wingR: '/images/frames/shop_overlord_wing_r.png?v=1', s: 1.34, mythic: 'overlord', dur: '2.2s', hlx: '27%', hrx: '73%', hy: '50%' },
+    // SVIP 1–4 (Royal 3D Sculpted Gemstone Emblem Frames)
+    svip_1: { src: '/images/frames/svip/svip_1.png?v=1', s: 1.08 },
+    svip_2: { src: '/images/frames/svip/svip_2.png?v=1', s: 1.18 },
+    svip_3: { src: '/images/frames/svip/svip_3.png?v=1', s: 1.24 },
+    svip_4: { src: '/images/frames/svip/svip_4.png?v=1', s: 1.19 },
+    // SVIP 5–10 (Mythic 3-Layer Articulated Flapping Winged Frames)
+    svip_5:  { src: '/images/frames/svip/svip_5.png?v=1',  ring: '/images/frames/svip/svip_5_ring.png?v=1',  wingL: '/images/frames/svip/svip_5_wing_l.png?v=1',  wingR: '/images/frames/svip/svip_5_wing_r.png?v=1',  s: 1.38, dur: '2.35s', hlx: '27%', hrx: '73%', hy: '50%' },
+    svip_6:  { src: '/images/frames/svip/svip_6.png?v=1',  ring: '/images/frames/svip/svip_6_ring.png?v=1',  wingL: '/images/frames/svip/svip_6_wing_l.png?v=1',  wingR: '/images/frames/svip/svip_6_wing_r.png?v=1',  s: 1.38, dur: '2.2s',  hlx: '27%', hrx: '73%', hy: '50%' },
+    svip_7:  { src: '/images/frames/svip/svip_7.png?v=1',  ring: '/images/frames/svip/svip_7_ring.png?v=1',  wingL: '/images/frames/svip/svip_7_wing_l.png?v=1',  wingR: '/images/frames/svip/svip_7_wing_r.png?v=1',  s: 1.38, dur: '1.95s', hlx: '27%', hrx: '73%', hy: '50%' },
+    svip_8:  { src: '/images/frames/svip/svip_8.png?v=1',  ring: '/images/frames/svip/svip_8_ring.png?v=1',  wingL: '/images/frames/svip/svip_8_wing_l.png?v=1',  wingR: '/images/frames/svip/svip_8_wing_r.png?v=1',  s: 1.38, dur: '2.15s', hlx: '27%', hrx: '73%', hy: '50%' },
+    svip_9:  { src: '/images/frames/svip/svip_9.png?v=1',  ring: '/images/frames/svip/svip_9_ring.png?v=1',  wingL: '/images/frames/svip/svip_9_wing_l.png?v=1',  wingR: '/images/frames/svip/svip_9_wing_r.png?v=1',  s: 1.38, dur: '2.05s', hlx: '27%', hrx: '73%', hy: '50%' },
+    svip_10: { src: '/images/frames/svip/svip_10.png?v=1', ring: '/images/frames/svip/svip_10_ring.png?v=1', wingL: '/images/frames/svip/svip_10_wing_l.png?v=1', wingR: '/images/frames/svip/svip_10_wing_r.png?v=1', s: 1.40, dur: '2.0s',  hlx: '27%', hrx: '73%', hy: '50%' }
   };
 
   function pngSparkOverlay() {

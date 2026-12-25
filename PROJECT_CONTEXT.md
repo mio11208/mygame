@@ -21,9 +21,11 @@
 3. **Bảo mật thông tin:** Không commit, không ghi ra tài liệu/chat các giá trị bí mật (`MONGO_URI`, `GH_TOKEN`, mật khẩu admin/user, API keys).
 4. **Không sao chép mã nguồn thương mại / vượt chống debug từ web thứ ba:** Không rip HTML/JS game có bản quyền hoặc vượt `debugger;`. Với tính năng riêng như Mua Bonus/slot tuỳ chỉnh, luôn tự dựng sạch hoặc dùng game demo công khai chính chủ.
 5. **Tôn trọng cache-busting:** Khi sửa các catalog JS, luôn tăng query version `?v=...` ở các file HTML (`index.html`, `admin.html`, `tien-len.html`, `xi-dach.html`). Hiện tại:
-   - `/frames-catalog.js?v=anim8`
+   - `/frames-catalog.js?v=svip1`
    - `/card-skins-catalog.js?v=anim4`
-   - `/titles-catalog.js?v=1`
+   - `/titles-catalog.js?v=svip2`
+   - `/svip-catalog.js?v=2`
+   - `/presence-client.js?v=1`
 6. **Link quay về sảnh trong helper game nhúng:** Các game có thẻ `<base href="...">` trỏ ra domain ngoài (PG Soft, BGaming, Pixmove...), nên **tuyệt đối không dùng `href="/"`** — luôn dùng `${REAL_ORIGIN}/` hoặc `${window.location.origin}/`.
 
 ---
@@ -31,29 +33,31 @@
 ## 3. Cấu trúc thư mục chính
 ```text
 d:\QuayHu\
-├── server.js                  # Express backend, MongoDB/JSON fallback, API auth/VIP/shop/transfer/rescue, proxy PG/BGaming/Pragmatic
+├── server.js                  # Express backend, MongoDB/JSON fallback, API auth/VIP/SVIP/shop/presence/broadcast/transfer/rescue, proxy PG/BGaming/Pragmatic
 ├── live-tables.js             # Engine Live Multiplayer toàn server cho Tài Xỉu & Xóc Đĩa (Dealer, Soi Cầu, Chat)
-├── card-rooms.js              # Engine phòng chơi multiplayer Tiến Lên Miền Nam (4 người) & Xì Dách (tối đa 10 người)
+├── card-rooms.js              # Engine phòng chơi multiplayer Tiến Lên Miền Nam (4 người) & Xì Dách Pro (tối đa 10 người, turn timer 25s/30s, moveSeq)
 ├── package.json               # Node dependencies: express, axios, cors, mongoose
 ├── users.json / state.json / giftcodes.json / portal_data.json  # Fallback JSON cục bộ
 ├── PROJECT_CONTEXT.md         # File ngữ cảnh này
 └── public/
-    ├── index.html             # Sảnh chính TAMBU999 (Dark-Obsidian & Amber-Gold, 62 thẻ game, Shop, Hồ Sơ/Kho Đồ/VIP, Điểm Danh, BXH, Chuyển Tiền & Cứu Trợ)
-    ├── admin.html             # Trang quản trị (/admin): user, giftcode, sự kiện, giải đấu, thông báo, khung độc quyền, nút +1 Tỷ
-    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo độ hiếm (mask cắt rỗng tâm, hào quang dịu, 4 khung Siêu Cấp tách 3 lớp cánh vỗ mượt 60fps)
+    ├── index.html             # Sảnh chính TAMBU999 (Dark-Obsidian & Amber-Gold, 62 thẻ game, Shop 4 tab gồm SVIP 1–10, Hồ Sơ/Kho Đồ/VIP, Điểm Danh, BXH, Chuyển Tiền & Cứu Trợ)
+    ├── admin.html             # Trang quản trị (/admin): Thanh phát thông báo nhanh toàn server, tab Trực Tuyến & Thống Kê (tổng tiền trừ Admin, user online + game đang chơi), tab Thành Viên & SVIP, giftcode, sự kiện, giải đấu, khung độc quyền
+    ├── svip-catalog.js        # Catalog SVIP 1–10 mua tuần tự (100M → 10 Tỷ VNĐ, +15% → +60% Giftcode & Điểm Danh, badge động .svip-b1..10)
+    ├── presence-client.js     # Heartbeat 15s + sendBeacon offline + banner thông báo nhanh toàn server trên Sảnh & 62 game
+    ├── frames-catalog.js      # Catalog khung avatar 3D/SVG theo độ hiếm (mask cắt rỗng tâm, hào quang dịu, 4 khung Siêu Cấp + 10 khung SVIP 1–10 trong đó SVIP 5–10 tách 3 lớp cánh vỗ 60fps)
     ├── card-skins-catalog.js  # Catalog skin bộ bài (kèm 3 skin Shop siêu cấp & animation shimmer/glow)
-    ├── titles-catalog.js      # Catalog danh hiệu động (6 danh hiệu Shop 1B–15B VNĐ)
-    ├── test-helper.js         # Helper PG Soft (Cocos wallet sync, giữ nút ⬅ Sảnh gọn trái, đã bỏ pill số tiền góc phải)
-    ├── bgaming-helper.js      # Helper BGaming (đồng bộ ví MongoDB, link ⬅ Sảnh tuyệt đối)
-    ├── pp-helper.js           # Helper cũ cho Pragmatic Play (hiện Pragmatic dùng iframe shell sạch trong server.js)
-    ├── avia-helper.js         # Helper Avia Masters
-    ├── pickaxe-helper.js      # Helper Falling Pickaxe
+    ├── titles-catalog.js      # Catalog danh hiệu động (6 danh hiệu Shop 1B–15B VNĐ + 10 danh hiệu SVIP 1–10 .ut-svip-1..10)
+    ├── test-helper.js         # Helper PG Soft (Cocos wallet sync, giữ nút ⬅ Sảnh gọn trái, đã bỏ pill số tiền góc phải, tích hợp presence)
+    ├── bgaming-helper.js      # Helper BGaming (đồng bộ ví MongoDB, link ⬅ Sảnh tuyệt đối, tích hợp presence)
+    ├── pp-helper.js           # Helper cũ cho Pragmatic Play (hiện Pragmatic dùng iframe shell sạch kèm presence trong server.js)
+    ├── avia-helper.js         # Helper Avia Masters (kèm presence)
+    ├── pickaxe-helper.js      # Helper Falling Pickaxe (kèm presence)
     ├── games/
-    │   ├── wallet-bridge.js   # Cầu nối ví + HUD + âm thanh WebAudio dùng chung cho game tự host
+    │   ├── wallet-bridge.js   # Cầu nối ví + HUD + âm thanh WebAudio + presence dùng chung cho game tự host
     │   ├── tai-xiu.html       # Tài Xỉu Live chung bàn toàn server (Dealer Ngọc Anh)
     │   ├── xoc-dia.html       # Xóc Đĩa Live chung bàn toàn server (Dealer Bảo Trâm)
-    │   ├── tien-len.html      # Tiến Lên Miền Nam Pro phòng riêng (bàn nỉ gỗ gụ, vòng đếm ngược SVG, bài bay & hiệu ứng Chặt Heo, vuốt chọn bài, Chat gáy)
-    │   ├── xi-dach.html       # Xì Dách phòng riêng (tối đa 10 người, cược riêng cần nhà cái duyệt)
+    │   ├── tien-len.html      # Tiến Lên Miền Nam Pro phòng riêng (bàn nỉ gỗ gụ, vòng đếm ngược SVG, bài bay & hiệu ứng Chặt Heo, vuốt chọn bài, Chat gáy, badge SVIP)
+    │   ├── xi-dach.html       # Xì Dách Pro phòng riêng (tối đa 10 người, bàn nỉ gỗ gụ + ngai Nhà Cái, vòng đếm ngược SVG, bài bay, VFX Xì Bàn/Xì Dách/Ngũ Linh/Quắc, Chat gáy, badge SVIP)
     │   ├── ban-ca.html        # Bắn cá tự host
     │   ├── blackjack.html     # Blackjack solo
     │   └── rong-ho.html       # Rồng Hổ solo
@@ -61,7 +65,7 @@ d:\QuayHu\
         ├── dealer_taixiu.jpg  # Chân dung Dealer Ngọc Anh (480x480)
         ├── dealer_xocdia.jpg  # Chân dung Dealer Bảo Trâm (480x480)
         ├── hero_banner_1.jpg / hero_banner_2.jpg
-        └── frames/            # 10 PNG gốc 256x256 + 12 PNG tách 3 lớp (ring/wing_l/wing_r) cho 4 khung Siêu Cấp
+        └── frames/            # PNG gốc 256x256 + PNG tách 3 lớp (ring/wing_l/wing_r) cho 4 khung Siêu Cấp & svip/ (SVIP 1–10, SVIP 5–10 tách 3 lớp cánh)
 ```
 
 ---

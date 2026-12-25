@@ -346,4 +346,40 @@
     } else {
         injectTopBar();
     }
+
+    (function startAviaPresence() {
+        const origin = window.location.origin;
+        let seenId = '';
+        function showBc(bc) {
+            if (!bc || !bc.id || !bc.content || seenId === bc.id) return;
+            try { if (sessionStorage.getItem('tambu_seen_bc_' + bc.id) === '1') return; sessionStorage.setItem('tambu_seen_bc_' + bc.id, '1'); } catch (e) {}
+            seenId = bc.id;
+            const old = document.getElementById('tambu-live-broadcast');
+            if (old) old.remove();
+            const el = document.createElement('div');
+            el.id = 'tambu-live-broadcast';
+            const bg = bc.level === 'urgent' ? 'rgba(153,27,27,0.96)' : (bc.level === 'info' ? 'rgba(15,23,42,0.96)' : 'rgba(146,64,14,0.96)');
+            const bd = bc.level === 'urgent' ? '#fca5a5' : (bc.level === 'info' ? '#38bdf8' : '#fde047');
+            el.style.cssText = 'position:fixed;top:48px;left:50%;transform:translateX(-50%);width:min(92vw,420px);z-index:2147483640;background:' + bg + ';border:1.5px solid ' + bd + ';border-radius:12px;padding:9px 12px;color:#fff;font-family:-apple-system,Segoe UI,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,0.6);';
+            el.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:10px;font-weight:900;color:#fde047;margin-bottom:2px;"><span></span><button type="button" style="border:0;background:rgba(0,0,0,0.3);color:#fff;border-radius:50%;width:20px;height:20px;cursor:pointer;">✕</button></div><div style="font-size:12px;font-weight:700;line-height:1.35;"></div>';
+            el.querySelector('span').textContent = '📢 ' + (bc.title || 'Thông Báo Server');
+            el.querySelectorAll('div')[1].textContent = bc.content;
+            el.querySelector('button').onclick = () => el.remove();
+            (document.body || document.documentElement).appendChild(el);
+            setTimeout(() => { if (el.parentNode) el.remove(); }, 14000);
+        }
+        function ping(offline) {
+            const url = origin + '/api/presence';
+            const body = JSON.stringify(offline ? { username: currentUser, offline: true } : { username: currentUser, gameId: 'aviamasters2', gameName: '✈️ Aviamasters 2', category: 'Crash' });
+            if (offline && navigator.sendBeacon) {
+                try { navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' })); return; } catch (e) {}
+            }
+            rawFetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then(r => r.json()).then(d => {
+                if (d && d.broadcast) showBc(d.broadcast);
+            }).catch(() => {});
+        }
+        ping(false);
+        setInterval(() => ping(false), 15000);
+        window.addEventListener('pagehide', () => ping(true));
+    })();
 })();

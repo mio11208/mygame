@@ -590,6 +590,32 @@
     initialized = true;
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(fetchBalance, 4000);
+    // Start real-time presence heartbeat & live admin broadcast banner
+    try {
+      const m = (window.location.pathname || '').match(/\/games\/([^/.]+)\.html/i);
+      const gid = m ? m[1].toLowerCase() : 'game';
+      const gname = opts.gameName || gid;
+      const startPres = function () {
+        if (window.GamePresence) {
+          window.GamePresence.start({
+            origin: window.location.origin,
+            username: username,
+            token: token,
+            gameId: gid,
+            gameName: gname,
+            category: (gid === 'tien-len' || gid === 'xi-dach' || gid === 'blackjack' || gid === 'rong-ho') ? 'Game Bài' : (gid === 'ban-ca' ? 'Bắn Cá' : 'Casino')
+          });
+        }
+      };
+      if (window.GamePresence) {
+        startPres();
+      } else {
+        const ps = document.createElement('script');
+        ps.src = window.location.origin + '/presence-client.js?v=1';
+        ps.onload = startPres;
+        (document.head || document.documentElement).appendChild(ps);
+      }
+    } catch (e) {}
     return currentBalance;
   }
 
