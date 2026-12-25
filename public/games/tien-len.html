@@ -338,11 +338,23 @@
     .hand-card .mid { font-size: 25px; text-align: center; line-height: 1; margin: -2px 0; }
     .hand-card .c-bot { align-self: flex-end; transform: rotate(180deg); font-size: 9.5px; line-height: 1; opacity: 0.65; }
 
-    @keyframes handDealIn {
-      0% { opacity: 0; transform: translateY(-34px) scale(0.7) rotate(-10deg); }
-      100% { opacity: 1; }
+    .hand-card.deal-hidden { opacity: 0 !important; pointer-events: none; }
+    @keyframes handCardFlipIn {
+      0% { opacity: 0; transform: perspective(600px) translateY(-28px) rotateY(86deg) scale(0.82); }
+      65% { opacity: 1; transform: perspective(600px) translateY(-4px) rotateY(-8deg) scale(1.03); }
+      100% { opacity: 1; transform: rotate(var(--fan-rot, 0deg)) translateY(var(--fan-drop, 0px)); }
     }
-    .hand-card.dealing { animation: handDealIn 0.28s cubic-bezier(0.2, 0.85, 0.35, 1) backwards; }
+    .hand-card.deal-flip-in { animation: handCardFlipIn 0.26s cubic-bezier(0.2, 0.88, 0.32, 1) forwards; }
+    @keyframes dealGlintSweep {
+      0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+      25% { opacity: 0.95; }
+      100% { transform: translateX(220%) skewX(-22deg); opacity: 0; }
+    }
+    .hand-card.deal-glint::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
+      background: linear-gradient(100deg, transparent 20%, rgba(254, 240, 138, 0.85) 50%, transparent 80%);
+      animation: dealGlintSweep 0.65s ease-out 0.16s forwards;
+    }
 
     /* VFX Stage Overlay */
     #vfxLayer { position: absolute; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
@@ -451,25 +463,81 @@
     }
     .emote-opt:active { transform: scale(0.94); background: rgba(250,204,21,0.22); }
 
-    /* Dealing Animation */
-    .deal-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 28; display: flex; align-items: center; justify-content: center; }
-    .deal-deck {
-      position: absolute; top: 41%; left: 50%; width: 42px; height: 58px; margin: -29px 0 0 -21px; border-radius: 6px;
-      background: repeating-linear-gradient(45deg,#b91c1c,#b91c1c 4px,#7f1d1d 4px,#7f1d1d 8px);
-      border: 2px solid #fde047; box-shadow: 0 4px 0 #450a0a, 0 8px 18px rgba(0,0,0,0.55);
-      animation: dealDeckFade 0.78s ease-out forwards;
+    /* Dealing Animation — 3-Stage Pro Casino Cinematic */
+    .table-wrap .center-pile { transition: opacity 0.25s ease; }
+    .table-wrap.is-dealing .center-pile { opacity: 0.16; }
+    .deal-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 34; overflow: visible; }
+    .deal-banner {
+      position: absolute; top: calc(41% - 62px); left: 50%; transform: translate(-50%, 0);
+      z-index: 4;
+      padding: 4px 12px; border-radius: 999px; white-space: nowrap;
+      font-size: 11px; font-weight: 900; letter-spacing: 0.5px; color: #fef08a;
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(15, 23, 42, 0.97));
+      border: 1.5px solid #facc15;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 12px rgba(250, 204, 21, 0.35);
+      animation: dealBannerPop 0.28s cubic-bezier(0.2, 1.25, 0.3, 1) forwards;
     }
-    @keyframes dealDeckFade { 0% { transform: scale(1); opacity: 1; } 72% { transform: scale(0.95); opacity: 1; } 100% { transform: scale(0.6); opacity: 0; } }
+    .deal-banner.out { animation: dealBannerOut 0.24s ease-in forwards; }
+    @keyframes dealBannerPop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.75); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    @keyframes dealBannerOut { 0% { opacity: 1; transform: translate(-50%, 0) scale(1); } 100% { opacity: 0; transform: translate(-50%, -12px) scale(0.85); } }
+    .deal-deck-stage {
+      position: absolute; top: 41%; left: 50%; width: 46px; height: 64px;
+      z-index: 2;
+      transform: translate(-50%, -50%);
+      --stack-pct: 1;
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+    .deal-deck-stage.fade-out { opacity: 0; transform: translate(-50%, -50%) scale(0.68); }
+    .deal-deck-glow {
+      position: absolute; inset: -18px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.42), rgba(16, 185, 129, 0.14) 55%, transparent 74%);
+      animation: dealGlowPulse 0.9s ease-in-out infinite;
+    }
+    @keyframes dealGlowPulse { 0%, 100% { transform: scale(0.92); opacity: 0.72; } 50% { transform: scale(1.12); opacity: 1; } }
+    .deal-deck-base {
+      position: absolute; inset: 0; border-radius: 6px;
+      border: 2px solid #fde047;
+      box-shadow:
+        0 calc(2px * var(--stack-pct)) 0 #e2e8f0,
+        0 calc(4px * var(--stack-pct)) 0 #450a0a,
+        0 calc(6px * var(--stack-pct)) 0 #cbd5e1,
+        0 calc(8px * var(--stack-pct)) 0 #2b0707,
+        0 14px 26px rgba(0, 0, 0, 0.65);
+    }
+    .deal-half {
+      position: absolute; inset: 0; border-radius: 6px;
+      border: 2px solid #fde047;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.52);
+      transform-origin: center bottom;
+    }
+    .deal-half.l { animation: dealRiffleL 0.34s cubic-bezier(0.25, 0.9, 0.35, 1) forwards; }
+    .deal-half.r { animation: dealRiffleR 0.34s cubic-bezier(0.25, 0.9, 0.35, 1) forwards; }
+    @keyframes dealRiffleL {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      35%  { transform: translate(-24px, -6px) rotate(-8deg); }
+      72%  { transform: translate(-6px, -11px) rotate(-3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+    @keyframes dealRiffleR {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      35%  { transform: translate(24px, -6px) rotate(8deg); }
+      72%  { transform: translate(6px, -11px) rotate(3deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
     .deal-fly-card {
-      position: absolute; top: 41%; left: 50%; width: 34px; height: 48px; margin: -24px 0 0 -17px; border-radius: 5px;
+      position: absolute; left: var(--sx, 50%); top: var(--sy, 41%);
+      z-index: 3;
+      width: 38px; height: 54px; margin: -27px 0 0 -19px; border-radius: 5px;
       background: repeating-linear-gradient(45deg,#b91c1c,#b91c1c 4px,#7f1d1d 4px,#7f1d1d 8px);
-      border: 1.5px solid #fde047; box-shadow: 0 4px 10px rgba(0,0,0,0.5); opacity: 0;
-      animation: dealFly 0.42s cubic-bezier(0.22, 0.9, 0.32, 1) forwards;
+      border: 1.5px solid #fde047;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.52);
+      will-change: transform, opacity; opacity: 0;
+      animation: dealArcFly 0.23s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
     }
-    @keyframes dealFly {
-      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
-      75% { opacity: 1; }
-      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, 0px)) rotate(var(--rot, 18deg)) scale(0.72); }
+    @keyframes dealArcFly {
+      0%   { opacity: 1; transform: translate(0, 0) scale(0.95) rotate(0deg); }
+      52%  { opacity: 1; transform: translate(var(--mx, 0px), var(--my, -24px)) scale(1.06) rotate(var(--mrot, 8deg)); }
+      100% { opacity: 0.92; transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(var(--esc, 0.85)) rotate(var(--rot, 16deg)); }
     }
 
     /* Settlement Modal */
@@ -659,10 +727,10 @@
   <script src="/card-skins-catalog.js?v=svip2"></script>
   <script src="/titles-catalog.js?v=svip3"></script>
   <script src="/svip-catalog.js?v=3"></script>
-  <script src="/games/wallet-bridge.js?v=svip1"></script>
+  <script src="/games/wallet-bridge.js?v=svip2"></script>
   <script>
     (function () {
-      const PRESETS = { 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎','preset:rocket':'🚀' };
+      const PRESETS = { 'preset:crown':'👑','preset:dragon':'🐉','preset:tiger':'🐯','preset:cat':'🐱','preset:diamond':'💎', 'preset:rocket':'🚀' };
       const RANK_LABELS = ['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
       let room = null;
       let pollTimer = null;
@@ -673,6 +741,9 @@
       let lastMoveSeq = 0;
       let lastAnimatedRoundId = 0;
       let dealAnimUntil = 0;
+      let dealAnimActive = false;
+      let dealTimers = [];
+      let dealOppCounts = {};
       let serverOffset = 0;
       let countdownTimer = null;
       let lastEmoteIds = new Set();
@@ -942,40 +1013,205 @@
         }
       }
 
-      function triggerDealAnimation() {
-        const table = document.getElementById('tablePanel');
-        if (!table) return;
-        const old = table.querySelector('.deal-overlay');
-        if (old) old.remove();
-        const ov = document.createElement('div');
-        ov.className = 'deal-overlay';
-        const mySkin = getMySkin();
-        const deck = document.createElement('div');
-        deck.className = `deal-deck cskin-back-${mySkin}`;
-        ov.appendChild(deck);
-        const targets = [
-          { tx: '0px', ty: '-160px', rot: '-8deg' },
-          { tx: '132px', ty: '0px', rot: '14deg' },
-          { tx: '0px', ty: '165px', rot: '6deg' },
-          { tx: '-132px', ty: '0px', rot: '-14deg' }
-        ];
-        let k = 0;
-        for (let wave = 0; wave < 3; wave++) {
-          for (let d = 0; d < 4; d++) {
-            const c = document.createElement('div');
-            c.className = `deal-fly-card cskin-back-${mySkin}`;
-            c.style.setProperty('--tx', targets[d].tx);
-            c.style.setProperty('--ty', targets[d].ty);
-            c.style.setProperty('--rot', targets[d].rot);
-            c.style.animationDelay = `${k * 34}ms`;
-            ov.appendChild(c);
-            k++;
-          }
+      function cancelDealAnimation(restoreRender) {
+        while (dealTimers.length) {
+          clearTimeout(dealTimers.pop());
         }
-        table.appendChild(ov);
-        dealAnimUntil = Date.now() + 780;
-        GameWallet.playTone('card_deal');
-        setTimeout(() => { ov.remove(); }, 820);
+        const table = document.getElementById('tablePanel');
+        if (table) {
+          const old = table.querySelector('.deal-overlay');
+          if (old) old.remove();
+          table.classList.remove('is-dealing');
+        }
+        dealAnimActive = false;
+        dealAnimUntil = 0;
+        dealOppCounts = {};
+        if (restoreRender && room) renderRoom(true);
+      }
+
+      function updateOpponentStackInPlace(seatIdx, count) {
+        if (!room || !room.players) return;
+        const p = room.players[seatIdx];
+        if (!p) return;
+        const rel = getRelPos(seatIdx);
+        const containerId = rel === 'top' ? 'seatTop' : (rel === 'right' ? 'seatRight' : (rel === 'left' ? 'seatLeft' : ''));
+        if (!containerId) return;
+        const wrap = document.querySelector(`#${containerId} .opp-wrap`);
+        if (!wrap) return;
+        const orientation = rel === 'top' ? 'horiz' : 'vert';
+        const oldStack = wrap.querySelector('.opp-stack');
+        const nextHtml = renderCardStack(p, orientation, count);
+        if (oldStack) {
+          if (!nextHtml) oldStack.remove();
+          else oldStack.outerHTML = nextHtml;
+        } else if (nextHtml) {
+          if (rel === 'right') wrap.insertAdjacentHTML('afterbegin', nextHtml);
+          else wrap.insertAdjacentHTML('beforeend', nextHtml);
+        }
+      }
+
+      function triggerDealAnimation() {
+        cancelDealAnimation(false);
+        const table = document.getElementById('tablePanel');
+        if (!table || !room || room.status !== 'playing') return;
+        const roundId = room.roundId || 0;
+        const myIdx = Math.max(0, room.viewerIdx);
+        const myPlayer = room.players[myIdx];
+        const myHand = myPlayer && Array.isArray(myPlayer.hand) ? myPlayer.hand : [];
+        const totalMine = myHand.length;
+        const mySkin = getMySkin();
+        const startSeat = Math.max(0, Number(room.turnIdx) || 0);
+
+        dealAnimActive = true;
+        dealAnimUntil = Date.now() + 2100;
+        dealOppCounts = {};
+        for (let i = 0; i < 4; i++) {
+          if (i !== myIdx) dealOppCounts[i] = 0;
+        }
+        table.classList.add('is-dealing');
+
+        // Defer 1 frame so #tableRail layout and card slot rects are exact
+        const rafId = requestAnimationFrame(() => {
+          if (!dealAnimActive || !room || room.roundId !== roundId) return;
+          const tr = table.getBoundingClientRect();
+          const deckX = tr.width * 0.5;
+          const deckY = tr.height * 0.41;
+
+          const seatCoords = {};
+          const seatMap = {
+            top: document.querySelector('#seatTop .seat-box'),
+            right: document.querySelector('#seatRight .seat-box'),
+            left: document.querySelector('#seatLeft .seat-box')
+          };
+          for (let i = 0; i < 4; i++) {
+            const rel = getRelPos(i);
+            if (rel !== 'me' && seatMap[rel]) {
+              const sr = seatMap[rel].getBoundingClientRect();
+              seatCoords[i] = { x: (sr.left - tr.left) + sr.width / 2, y: (sr.top - tr.top) + sr.height / 2 };
+            } else {
+              seatCoords[i] = {
+                x: rel === 'top' ? deckX : (rel === 'right' ? deckX + 128 : (rel === 'left' ? deckX - 128 : deckX)),
+                y: rel === 'top' ? Math.max(48, tr.height * 0.14) : (rel === 'me' ? tr.height - 64 : deckY)
+              };
+            }
+          }
+
+          const mySlotCoords = [];
+          const handRow = document.getElementById('handRow');
+          if (handRow) {
+            for (let i = 0; i < totalMine; i++) {
+              const el = handRow.querySelector(`.hand-card[data-slot="${i}"]`);
+              if (el) {
+                const cr = el.getBoundingClientRect();
+                mySlotCoords[i] = { x: (cr.left - tr.left) + cr.width / 2, y: (cr.top - tr.top) + cr.height / 2 };
+              }
+            }
+          }
+
+          const ov = document.createElement('div');
+          ov.className = 'deal-overlay';
+
+          const banner = document.createElement('div');
+          banner.className = 'deal-banner';
+          banner.textContent = `✨ CHIA BÀI • VÁN #${roundId}`;
+          ov.appendChild(banner);
+
+          const deckStage = document.createElement('div');
+          deckStage.className = 'deal-deck-stage';
+          deckStage.innerHTML = `<div class="deal-deck-glow"></div><div class="deal-deck-base cskin-back-${mySkin}"></div><div class="deal-half l cskin-back-${mySkin}"></div><div class="deal-half r cskin-back-${mySkin}"></div>`;
+          ov.appendChild(deckStage);
+          table.appendChild(ov);
+
+          const cntTxt = document.getElementById('myCountTxt');
+          if (cntTxt) cntTxt.textContent = `0/${totalMine} lá`;
+
+          // Stage 1: Riffle shuffle
+          GameWallet.playTone('card_shuffle');
+          const rmHalves = setTimeout(() => {
+            deckStage.querySelectorAll('.deal-half').forEach(h => h.remove());
+          }, 340);
+          dealTimers.push(rmHalves);
+
+          // Stage 2: 52-card clockwise curved arc deal
+          const orderedHand = getOrderedHand(myHand);
+          const totalDealt = 52;
+          let dealtSoFar = 0;
+          for (let wave = 0; wave < 13; wave++) {
+            for (let step = 0; step < 4; step++) {
+              const seatIdx = (startSeat + step) % 4;
+              const isMe = seatIdx === myIdx;
+              const launchAt = 340 + (wave * 4 + step) * 22;
+
+              const tid = setTimeout(() => {
+                if (!dealAnimActive || !room || room.roundId !== roundId) return;
+                dealtSoFar++;
+                deckStage.style.setProperty('--stack-pct', String(Math.max(0.08, 1 - (dealtSoFar / totalDealt))));
+
+                const target = (isMe && mySlotCoords[wave]) ? mySlotCoords[wave] : seatCoords[seatIdx];
+                const dx = target.x - deckX;
+                const dy = target.y - deckY;
+                const lift = isMe ? -36 : (getRelPos(seatIdx) === 'top' ? -18 : -28);
+                const mx = dx * 0.52;
+                const my = dy * 0.45 + lift;
+                const rot = isMe ? Number((((wave - 6) * 1.1)).toFixed(1)) : (getRelPos(seatIdx) === 'right' ? 14 : (getRelPos(seatIdx) === 'left' ? -14 : -6));
+                const fc = document.createElement('div');
+                fc.className = `deal-fly-card cskin-back-${mySkin}`;
+                fc.style.setProperty('--sx', `${deckX}px`);
+                fc.style.setProperty('--sy', `${deckY}px`);
+                fc.style.setProperty('--mx', `${mx}px`);
+                fc.style.setProperty('--my', `${my}px`);
+                fc.style.setProperty('--mrot', `${(rot * 0.6).toFixed(1)}deg`);
+                fc.style.setProperty('--tx', `${dx}px`);
+                fc.style.setProperty('--ty', `${dy}px`);
+                fc.style.setProperty('--rot', `${rot}deg`);
+                fc.style.setProperty('--esc', isMe ? '1.12' : '0.72');
+                ov.appendChild(fc);
+                dealTimers.push(setTimeout(() => fc.remove(), 245));
+
+                if (isMe) {
+                  GameWallet.playTone('card_deal_tick');
+                  const revId = setTimeout(() => {
+                    if (!dealAnimActive || !room || room.roundId !== roundId) return;
+                    const slotEl = document.querySelector(`#handRow .hand-card[data-slot="${wave}"]`);
+                    if (slotEl) {
+                      slotEl.classList.remove('deal-hidden');
+                      slotEl.classList.add('deal-flip-in');
+                      const cardObj = orderedHand[wave];
+                      if (cardObj && (cardObj.rank === 12 || (room.mustInclude3S && cardObj.id === 0))) {
+                        slotEl.classList.add('deal-glint');
+                      }
+                    }
+                    const ct = document.getElementById('myCountTxt');
+                    if (ct) ct.textContent = `${Math.min(totalMine, wave + 1)}/${totalMine} lá`;
+                  }, 195);
+                  dealTimers.push(revId);
+                } else {
+                  const oppId = setTimeout(() => {
+                    if (!dealAnimActive || !room || room.roundId !== roundId) return;
+                    dealOppCounts[seatIdx] = Math.min(13, (dealOppCounts[seatIdx] || 0) + 1);
+                    updateOpponentStackInPlace(seatIdx, dealOppCounts[seatIdx]);
+                  }, 200);
+                  dealTimers.push(oppId);
+                }
+              }, launchAt);
+              dealTimers.push(tid);
+            }
+          }
+
+          // Stage 3: Settle & Fan
+          const endStart = 340 + 51 * 22 + 210; // ~1672ms
+          dealTimers.push(setTimeout(() => {
+            if (!dealAnimActive || !room || room.roundId !== roundId) return;
+            GameWallet.playTone('card_fan');
+            banner.classList.add('out');
+            deckStage.classList.add('fade-out');
+          }, endStart));
+          dealTimers.push(setTimeout(() => {
+            if (!dealAnimActive) return;
+            cancelDealAnimation(true);
+          }, endStart + 250));
+        });
+        dealTimers.push(setTimeout(() => cancelAnimationFrame(rafId), 2000));
       }
 
       function showEmoteForSeat(playerIdx, text) {
@@ -1100,6 +1336,7 @@
       };
 
       function enterRoom(rm) {
+        cancelDealAnimation(false);
         room = rm;
         selected.clear();
         lastEndShown = null;
@@ -1134,6 +1371,7 @@
         if (nextRoom.moveSeq && nextRoom.moveSeq > lastMoveSeq) {
           lastMoveSeq = nextRoom.moveSeq;
           if (nextRoom.lastMove && nextRoom.status !== 'waiting') {
+            if (dealAnimActive) cancelDealAnimation(false);
             triggerMoveVfx(nextRoom.lastMove);
           }
         }
@@ -1191,6 +1429,7 @@
       window.addEventListener('beforeunload', sendLeaveBeacon);
 
       window.leaveRoom = async function () {
+        cancelDealAnimation(false);
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
         document.getElementById('settleModal').classList.add('hidden');
@@ -1208,6 +1447,7 @@
         loadRoomList();
       };
       function leaveRoomLocal(msg) {
+        cancelDealAnimation(false);
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
         document.getElementById('settleModal').classList.add('hidden');
@@ -1267,6 +1507,7 @@
       };
 
       window.cycleSort = function () {
+        if (dealAnimActive) cancelDealAnimation(false);
         sortMode = (sortMode + 1) % 3;
         const labels = ['⇅ Giá trị', '⇅ Gom Bộ', '⇅ Theo Chất'];
         document.getElementById('btnSort').textContent = labels[sortMode];
@@ -1309,13 +1550,15 @@
         if (rank === 4) return '<div class="rank-badge r4">💀 BÉT</div>';
         return '';
       }
-      function renderCardStack(p, orientation) {
-        if (!p || p.finishRank > 0 || p.cardCount <= 0) return '';
+      function renderCardStack(p, orientation, overrideCount) {
+        if (!p || p.finishRank > 0) return '';
+        const cnt = typeof overrideCount === 'number' ? overrideCount : p.cardCount;
+        if (cnt <= 0) return '';
         const pSkin = p.equippedCardSkin || 'classic_red';
-        const shown = Math.min(p.cardCount, orientation === 'horiz' ? 9 : 10);
+        const shown = Math.min(cnt, orientation === 'horiz' ? 9 : 10);
         const cardsHtml = Array.from({ length: shown }, () => `<div class="opp-stack-card cskin-back-${pSkin}"></div>`).join('');
-        const isDanger = p.cardCount <= 2;
-        const cntTxt = isDanger ? `⚠️ ${p.cardCount}` : String(p.cardCount);
+        const isDanger = cnt <= 2 && typeof overrideCount !== 'number';
+        const cntTxt = isDanger ? `⚠️ ${cnt}` : String(cnt);
         return `<div class="opp-stack ${orientation}">${cardsHtml}<span class="opp-stack-count ${isDanger ? 'danger' : ''}">${cntTxt}</span></div>`;
       }
       function turnRingSvg() {
@@ -1342,13 +1585,14 @@
             ${timerHtml}
             ${passStamp}
           </div>`;
-        if (pos === 'top') return `<div class="opp-wrap top">${seatCard}${renderCardStack(p, 'horiz')}</div>`;
-        if (pos === 'left') return `<div class="opp-wrap left">${seatCard}${renderCardStack(p, 'vert')}</div>`;
-        if (pos === 'right') return `<div class="opp-wrap right">${renderCardStack(p, 'vert')}${seatCard}</div>`;
+        const stackCnt = dealAnimActive && typeof dealOppCounts[idx] === 'number' ? dealOppCounts[idx] : undefined;
+        if (pos === 'top') return `<div class="opp-wrap top">${seatCard}${renderCardStack(p, 'horiz', stackCnt)}</div>`;
+        if (pos === 'left') return `<div class="opp-wrap left">${seatCard}${renderCardStack(p, 'vert', stackCnt)}</div>`;
+        if (pos === 'right') return `<div class="opp-wrap right">${renderCardStack(p, 'vert', stackCnt)}${seatCard}</div>`;
         return seatCard;
       }
 
-      function renderHand() {
+      function renderHand(hideAllForDeal) {
         if (!room || room.status === 'waiting') return;
         const myIdx = Math.max(0, room.viewerIdx);
         const me = room.players[myIdx];
@@ -1359,10 +1603,14 @@
         const handIds = new Set(hand.map(c => c.id));
         selected.forEach(id => { if (!handIds.has(id)) selected.delete(id); });
 
-        document.getElementById('myTurnTxt').textContent = me && me.finishRank > 0
-          ? `🎉 Về #${me.finishRank}`
-          : (myTurn ? '🔥 LƯỢT BẠN' : (room.players[room.turnIdx] ? `Lượt: ${room.players[room.turnIdx].displayName}` : ''));
-        document.getElementById('myCountTxt').textContent = me ? `${me.hand.length} lá` : '';
+        document.getElementById('myTurnTxt').textContent = dealAnimActive
+          ? '✨ Đang chia bài...'
+          : (me && me.finishRank > 0
+            ? `🎉 Về #${me.finishRank}`
+            : (myTurn ? '🔥 LƯỢT BẠN' : (room.players[room.turnIdx] ? `Lượt: ${room.players[room.turnIdx].displayName}` : '')));
+        if (!dealAnimActive || hideAllForDeal) {
+          document.getElementById('myCountTxt').textContent = me ? (hideAllForDeal ? `0/${me.hand.length} lá` : `${me.hand.length} lá`) : '';
+        }
 
         // Live Combo Preview Pill
         const previewEl = document.getElementById('comboPreviewPill');
@@ -1395,14 +1643,17 @@
           previewEl.classList.add('hidden');
         }
 
-        btnPlay.disabled = !myTurn || (selected.size > 0 && !validPlay);
-        btnPlay.classList.toggle('ready-glow', myTurn && validPlay);
+        btnPlay.disabled = dealAnimActive || !myTurn || (selected.size > 0 && !validPlay);
+        btnPlay.classList.toggle('ready-glow', !dealAnimActive && myTurn && validPlay);
         btnPlay.textContent = selected.size > 0 ? `Đánh (${selected.size})` : 'Đánh Bài';
-        document.getElementById('btnPass').disabled = !myTurn || !room.tableCombo;
+        document.getElementById('btnPass').disabled = dealAnimActive || !myTurn || !room.tableCombo;
 
         const mySkin = getMySkin();
         const wrap = document.getElementById('myHandWrap');
-        const isDealing = Date.now() < dealAnimUntil;
+        const existingRow = document.getElementById('handRow');
+        if (dealAnimActive && !hideAllForDeal && existingRow && existingRow.dataset.dealRound === String(room.roundId)) {
+          return;
+        }
         const cardW = window.innerWidth <= 370 ? 51 : 58;
         const availW = Math.max(290, Math.min(window.innerWidth, 480) - 26);
         const step = hand.length > 1 ? Math.min(cardW - 4, Math.floor((availW - cardW) / (hand.length - 1))) : cardW;
@@ -1416,21 +1667,22 @@
           const drop = Number((norm * norm * 6).toFixed(1));
           const styles = [];
           if (idx > 0) styles.push(`margin-left:${marginLeft}px`);
+          styles.push(`--fan-rot:${rot}deg`);
+          styles.push(`--fan-drop:${drop}px`);
           styles.push(`transform:rotate(${rot}deg) translateY(${drop}px)`);
           styles.push(`z-index:${idx + 1}`);
-          if (isDealing) styles.push(`animation-delay:${idx * 28}ms`);
           const isRoyal = ['J','Q','K','A'].includes(c.label);
           const crown = isRoyal ? (c.label === 'A' ? '★' : (c.label === 'K' ? '♛' : (c.label === 'Q' ? '♦' : '♞'))) : '';
           return `
-            <div class="hand-card cskin-front-${mySkin} ${isDealing?'dealing':''} ${c.red?'red':''} ${c.rank===12?'is-heo':''} ${isSel?'sel':''}"
-              data-cid="${c.id}" style="${styles.join(';')}">
+            <div class="hand-card cskin-front-${mySkin} ${hideAllForDeal ? 'deal-hidden' : ''} ${c.red?'red':''} ${c.rank===12?'is-heo':''} ${isSel?'sel':''}"
+              data-cid="${c.id}" data-slot="${idx}" style="${styles.join(';')}">
               ${isRoyal ? `<span class="c-crown">${crown}</span>` : ''}
               <div class="c-corner"><div class="top">${c.label}</div><div class="suit-s">${c.suitSym}</div></div>
               <div class="mid">${c.suitSym}</div>
               <div class="c-bot">${c.label}${c.suitSym}</div>
             </div>`;
         }).join('');
-        wrap.innerHTML = `<div class="hand-row" id="handRow">${html}</div>`;
+        wrap.innerHTML = `<div class="hand-row" id="handRow"${hideAllForDeal ? ` data-deal-round="${room.roundId}"` : ''}>${html}</div>`;
       }
 
       // Smooth Swipe-to-Select Pointer Handlers
@@ -1441,6 +1693,7 @@
         return card ? Number(card.getAttribute('data-cid')) : null;
       }
       handWrapEl.addEventListener('pointerdown', (e) => {
+        if (dealAnimActive) return;
         const cid = cardIdAtPoint(e.clientX, e.clientY);
         if (cid === null) return;
         e.preventDefault();
@@ -1478,6 +1731,7 @@
         const isHost = room.host === GameWallet.username;
 
         if (room.status === 'waiting') {
+          if (dealAnimActive) cancelDealAnimation(false);
           document.body.classList.remove('in-game');
           document.getElementById('waitingPanel').classList.remove('hidden');
           document.getElementById('tableRail').classList.add('hidden');
@@ -1492,6 +1746,10 @@
           return;
         }
 
+        if (room.status !== 'playing' && dealAnimActive) {
+          cancelDealAnimation(false);
+        }
+
         document.body.classList.toggle('in-game', room.status === 'playing' || room.status === 'ended');
         document.getElementById('waitingPanel').classList.add('hidden');
         document.getElementById('tableRail').classList.remove('hidden');
@@ -1500,9 +1758,14 @@
           lastEndShown = null;
         }
         const shouldDealAnim = room.status === 'playing' && room.roundId && room.roundId !== lastAnimatedRoundId;
+        const myIdx = Math.max(0, room.viewerIdx);
         if (shouldDealAnim) {
           lastAnimatedRoundId = room.roundId;
-          triggerDealAnimation();
+          dealAnimActive = true;
+          dealOppCounts = {};
+          for (let i = 0; i < 4; i++) {
+            if (i !== myIdx) dealOppCounts[i] = 0;
+          }
         }
 
         // Update Center Pile only when changed so animations stay smooth
@@ -1525,21 +1788,23 @@
             : '';
         }
 
-        // Update Opponent Seats only when changed
-        const myIdx = Math.max(0, room.viewerIdx);
+        // Update Opponent Seats only when changed (skip during active deal so progressive counts stay intact)
         const seatOrder = [(myIdx + 1) % 4, (myIdx + 2) % 4, (myIdx + 3) % 4];
         const seatSig = seatOrder.map(idx => {
           const p = room.players[idx];
           return p ? `${p.username}:${p.cardCount}:${p.passed}:${p.finishRank}:${room.turnIdx===idx}:${p.balance}` : 'empty';
         }).join('|');
-        if (forceAll || seatSig !== lastSeatSig) {
+        if (shouldDealAnim || (!dealAnimActive && (forceAll || seatSig !== lastSeatSig))) {
           lastSeatSig = seatSig;
           document.getElementById('seatRight').innerHTML = renderSeat(room.players[seatOrder[0]], seatOrder[0], 'right');
           document.getElementById('seatTop').innerHTML = renderSeat(room.players[seatOrder[1]], seatOrder[1], 'top');
           document.getElementById('seatLeft').innerHTML = renderSeat(room.players[seatOrder[2]], seatOrder[2], 'left');
         }
 
-        renderHand();
+        renderHand(shouldDealAnim);
+        if (shouldDealAnim) {
+          triggerDealAnimation();
+        }
         updateCountdowns();
 
         if (room.status === 'ended' && room.settlement && lastEndShown !== room.settlement.reason) {

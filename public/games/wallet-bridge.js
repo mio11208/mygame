@@ -459,6 +459,14 @@
         [0, 0.055, 0.11, 0.165].forEach(function (off, i) {
           playNoiseBurst(ctx, 0.036, 1750 + i * 220, 1.4, 0.15, off);
         });
+      } else if (type === 'card_shuffle') {
+        [0, 0.028, 0.056, 0.084, 0.112, 0.14, 0.17, 0.21].forEach(function (off, i) {
+          playNoiseBurst(ctx, 0.024, 1500 + i * 160, 1.6, 0.11, off);
+        });
+        playBeep(260, 130, 0.05, 0.06, 'triangle', 0.24);
+      } else if (type === 'card_deal_tick') {
+        playNoiseBurst(ctx, 0.024, 2100 + Math.random() * 500, 1.7, 0.085, 0);
+        playBeep(520, 290, 0.028, 0.03, 'sine', 0.008);
       } else if (type === 'card_fan') {
         [0, 0.045, 0.09].forEach(function (off, i) {
           playNoiseBurst(ctx, 0.03, 1900 + i * 520, 1.7, 0.12, off);

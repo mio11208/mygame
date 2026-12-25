@@ -480,7 +480,7 @@ function registerCardRoomRoutes(app, deps) {
         xidachTurnTimers.set(room.code, t);
     }
 
-    function scheduleTurnTimer(room) {
+    function scheduleTurnTimer(room, extraDelayMs = 0) {
         clearTurnTimer(room.code);
         if (room.gameType !== 'tlmn' || room.status !== 'playing') {
             room.turnDeadline = null;
@@ -488,7 +488,8 @@ function registerCardRoomRoutes(app, deps) {
         }
         const expectedTurn = room.turnIdx;
         const expectedRound = room.roundId || 0;
-        room.turnDeadline = Date.now() + TURN_MS;
+        const waitMs = TURN_MS + Math.max(0, Number(extraDelayMs) || 0);
+        room.turnDeadline = Date.now() + waitMs;
         const t = setTimeout(async () => {
             try {
                 if (!rooms.has(room.code) || room.status !== 'playing') return;
@@ -506,7 +507,7 @@ function registerCardRoomRoutes(app, deps) {
             } catch (e) {
                 console.error('[TLMN TurnTimer Error]', e.message);
             }
-        }, TURN_MS);
+        }, waitMs);
         turnTimers.set(room.code, t);
     }
 
@@ -579,8 +580,8 @@ function registerCardRoomRoutes(app, deps) {
         room.turnIdx = Math.max(0, startIdx);
         room.log = `Ván #${room.roundId}! Lượt đi đầu: ${room.players[room.turnIdx].displayName}${room.mustInclude3S ? ' (có 3♠)' : ''}`;
         room.updatedAt = Date.now();
-        scheduleTurnTimer(room);
-        scheduleBotIfNeeded(room);
+        scheduleTurnTimer(room, 1900);
+        scheduleBotIfNeeded(room, 1850);
     }
 
     function genCode() {
@@ -985,12 +986,13 @@ function registerCardRoomRoutes(app, deps) {
         scheduleXiDachTurnTimer(room);
     }
 
-    function scheduleBotIfNeeded(room) {
+    function scheduleBotIfNeeded(room, extraDelayMs = 0) {
         clearBotTimer(room.code);
         if (room.status !== 'playing') return;
         const cur = room.players[room.turnIdx];
         if (!cur || !cur.isBot || cur.finishRank > 0) return;
 
+        const botDelay = 900 + Math.max(0, Number(extraDelayMs) || 0);
         const timer = setTimeout(async () => {
             try {
                 if (room.status !== 'playing') return;
@@ -1043,7 +1045,7 @@ function registerCardRoomRoutes(app, deps) {
             } catch (e) {
                 console.error('[CardRoom Bot Error]', e.message);
             }
-        }, 900);
+        }, botDelay);
         botTimers.set(room.code, timer);
     }
 
