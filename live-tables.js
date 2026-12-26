@@ -99,7 +99,7 @@ function createTable(game) {
 
   return {
     game,
-    dealerName: game === 'taixiu' ? 'Minh Quân' : 'Gia Huy',
+    dealerName: game === 'taixiu' ? 'Tâm Bự' : 'Bách Khỉ',
     dealerAvatar: game === 'taixiu' ? '/images/dealer_taixiu_live.jpg' : '/images/dealer_xocdia_live.jpg',
     roundId: 1016,
     phase: 'betting',
@@ -118,7 +118,7 @@ function createTable(game) {
       {
         id: 'sys_welcome',
         system: true,
-        username: game === 'taixiu' ? 'Dealer Minh Quân' : 'Dealer Gia Huy',
+        username: game === 'taixiu' ? 'Dealer Tâm Bự' : 'Dealer Bách Khỉ',
         vipLevel: 10,
         text: game === 'taixiu'
           ? 'Chào mừng anh em đến bàn Tài Xỉu Live toàn server! Chúc cả bàn đại thắng!'
