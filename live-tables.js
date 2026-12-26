@@ -1,4 +1,6 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
 // Live Multiplayer Global Tables for Tài Xỉu & Xóc Đĩa (TAMBU999)
 // Synchronized rounds with animated dealer lines, live totals, Soi Cầu & table chat.
 
@@ -6,6 +8,14 @@ const MAX_BALANCE = 100000000;
 const BETTING_SECONDS = 25;
 const SHAKING_SECONDS = 4;
 const RESULT_SECONDS = 7;
+
+function hasTableVideos(game) {
+  try {
+    return fs.existsSync(path.join(__dirname, 'public', 'videos', game, 'idle.mp4'));
+  } catch (e) {
+    return false;
+  }
+}
 
 const DEALER_LINES = {
   taixiu: {
@@ -23,7 +33,7 @@ const DEALER_LINES = {
     bettingClose: 'Còn vài giây cuối, chốt cửa ngay kẻo lỡ!',
     shaking: 'Xóc đều tay nào... Chuẩn bị mở bát nhé!',
     chan: (r) => `Mở bát! ${r} Đỏ ${4 - r} Trắng — CHẴN về đẹp!`,
-    le: (r) => `Mở bát! ${r} Đỏ ${4 - r} Trắng — LẺ nổ giòn!`,
+    le: (r) => `Mở bát! ${r} Đỏ ${4 - r} Trắng — LẺ về giòn!`,
     quad: (r) => (r === 4 ? 'TỨ TỬ ĐỎ x14!! Chúc mừng đại gia húp đậm!' : 'TỨ TỬ TRẮNG x14!! Quá cháy anh em ơi!')
   }
 };
@@ -89,8 +99,8 @@ function createTable(game) {
 
   return {
     game,
-    dealerName: game === 'taixiu' ? 'Minh Quân' : 'Bảo Trâm',
-    dealerAvatar: game === 'taixiu' ? '/images/dealer_taixiu_live.jpg' : '/images/dealer_xocdia.jpg',
+    dealerName: game === 'taixiu' ? 'Minh Quân' : 'Gia Huy',
+    dealerAvatar: game === 'taixiu' ? '/images/dealer_taixiu_live.jpg' : '/images/dealer_xocdia_live.jpg',
     roundId: 1016,
     phase: 'betting',
     timeLeft: BETTING_SECONDS,
@@ -108,7 +118,7 @@ function createTable(game) {
       {
         id: 'sys_welcome',
         system: true,
-        username: game === 'taixiu' ? 'Dealer Minh Quân' : 'Dealer Bảo Trâm',
+        username: game === 'taixiu' ? 'Dealer Minh Quân' : 'Dealer Gia Huy',
         vipLevel: 10,
         text: game === 'taixiu'
           ? 'Chào mừng anh em đến bàn Tài Xỉu Live toàn server! Chúc cả bàn đại thắng!'
@@ -226,9 +236,9 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
 
       table.lastPayouts = payoutMap;
 
-      let emittedBao = false;
+      let emittedSpecial = false;
       if (table.game === 'taixiu' && result.isTriple) {
-        emittedBao = true;
+        emittedSpecial = true;
         emitVipEvent(table, {
           kind: 'bao',
           username: '',
@@ -236,6 +246,18 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
           amount: 0,
           side: 'bao',
           text: `💥 BÃO LỚN ${result.dice.join('-')} (${result.sum} điểm) x30!! Cả bàn bùng sắc vàng!`
+        });
+      } else if (table.game === 'xocdia' && (result.redCount === 0 || result.redCount === 4)) {
+        emittedSpecial = true;
+        emitVipEvent(table, {
+          kind: 'quad',
+          username: '',
+          svipLevel: 0,
+          amount: 0,
+          side: result.redCount === 4 ? '4do' : '4trang',
+          text: result.redCount === 4
+            ? '💥 TỨ TỬ ĐỎ x14!! Cả bàn bùng sắc vàng!'
+            : '💥 TỨ TỬ TRẮNG x14!! Cả bàn bùng sắc vàng!'
         });
       }
 
@@ -259,7 +281,7 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
           time: Date.now()
         });
         if (table.chat.length > 30) table.chat.shift();
-        if (!emittedBao) {
+        if (!emittedSpecial) {
           emitVipEvent(table, {
             kind: 'big_win',
             username: top.username,
@@ -389,7 +411,8 @@ function registerLiveTables(app, { dbGetUserBalance, dbSetUserBalance, getUserPu
       balance,
       myBets: username ? (table.bets[username] || {}) : {},
       myLastPayout: (username && table.phase === 'result') ? (table.lastPayouts[username] || null) : null,
-      vipEvent: getActiveVipEvent(table)
+      vipEvent: getActiveVipEvent(table),
+      videoReady: hasTableVideos(table.game)
     });
   });
 

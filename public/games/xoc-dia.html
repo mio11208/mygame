@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Xóc Đĩa Live - TAMBU999</title>
+  <link rel="icon" href="data:,">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -19,140 +20,252 @@
       width: 100%;
       max-width: 480px;
       min-height: 100vh;
-      padding: 54px 10px 20px;
-      background: radial-gradient(circle at 50% 8%, #0b5a3d 0%, #062b1e 45%, #03120d 100%);
+      padding: 52px 10px 20px;
+      background: radial-gradient(circle at 50% 6%, #0b5a3d 0%, #062b1e 45%, #03120d 100%);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 7px;
     }
 
-    /* Live Dealer Stage */
+    /* Live Dealer Video Cinema Stage */
     .dealer-stage {
       position: relative;
       border-radius: 18px;
       overflow: hidden;
-      border: 1.5px solid rgba(251, 191, 36, 0.48);
+      border: 1.5px solid rgba(251, 191, 36, 0.5);
       background: linear-gradient(180deg, #093526, #041a12);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(251, 191, 36, 0.08);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.58), inset 0 0 28px rgba(251, 191, 36, 0.08);
     }
+    .dealer-stage.vip-glow {
+      border-color: #fde047;
+      box-shadow: 0 0 26px rgba(253, 224, 71, 0.54), 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .dealer-cinema {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 222px;
+      overflow: hidden;
+      background: #1a060b;
+    }
+    .dealer-poster,
+    .dealer-vid {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .dealer-poster {
+      z-index: 1;
+      transition: transform 0.25s ease;
+    }
+    .dealer-cinema.image-mode .dealer-poster {
+      animation: dealerBreathe 3.2s ease-in-out infinite;
+    }
+    .dealer-cinema.image-mode.shaking .dealer-poster {
+      animation: dealerShake 0.16s infinite ease-in-out;
+    }
+    .dealer-vid {
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.24s ease;
+      pointer-events: none;
+      background: transparent;
+    }
+    .dealer-vid.active {
+      opacity: 1;
+      z-index: 3;
+    }
+    .dealer-cinema.image-mode .dealer-vid {
+      opacity: 0 !important;
+      visibility: hidden;
+    }
+    @keyframes dealerBreathe {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.022) translateY(-1px); }
+    }
+    @keyframes dealerShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-3px, -2px) rotate(-1.2deg); }
+      50% { transform: translate(3px, 1px) rotate(1.2deg); }
+      75% { transform: translate(-2px, 2px) rotate(-0.8deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    /* Corner Overlay Controls (center above dealer head kept clear) */
     .dealer-top-bar {
       position: absolute;
-      top: 8px;
-      left: 8px;
-      right: 8px;
+      top: 7px;
+      left: 7px;
+      right: 7px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      z-index: 4;
+      align-items: flex-start;
+      gap: 6px;
+      z-index: 5;
       pointer-events: none;
+    }
+    .top-left-group,
+    .meta-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
     }
     .live-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       background: rgba(4, 19, 14, 0.8);
-      border: 1px solid rgba(248, 113, 113, 0.65);
+      border: 1px solid rgba(248, 113, 113, 0.7);
       color: #fecaca;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 800;
-      padding: 3px 8px;
+      padding: 2.5px 7px;
       border-radius: 999px;
       backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 6.5px;
+      height: 6.5px;
       border-radius: 50%;
       background: #ef4444;
       box-shadow: 0 0 8px #ef4444;
       animation: livePulse 1.1s infinite;
     }
     @keyframes livePulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
-    .meta-pills { display: flex; gap: 5px; }
+    .state-pill {
+      background: rgba(4, 19, 14, 0.82);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 2.5px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      text-transform: uppercase;
+    }
+    .state-pill.is-shake { border-color: #fbbf24; color: #fef08a; background: rgba(120, 53, 15, 0.84); }
+    .state-pill.is-chan { border-color: #4ade80; color: #dcfce7; background: rgba(22, 101, 52, 0.86); }
+    .state-pill.is-le { border-color: #f87171; color: #fee2e2; background: rgba(153, 27, 27, 0.86); }
+    .state-pill.is-vip {
+      border-color: #fde047;
+      color: #0b0f19;
+      background: linear-gradient(120deg, #fde047, #f59e0b, #fbbf24);
+      box-shadow: 0 0 10px rgba(253, 224, 71, 0.65);
+    }
     .meta-pill {
       background: rgba(4, 19, 14, 0.8);
       border: 1px solid rgba(251, 191, 36, 0.35);
       color: #fde68a;
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 2.5px 7px;
       border-radius: 999px;
       backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
-    .dealer-hero {
-      position: relative;
-      display: flex;
+    .mode-toggle-btn {
+      pointer-events: auto;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      padding: 34px 10px 10px;
-      min-height: 158px;
+      gap: 3px;
+      background: rgba(4, 19, 14, 0.86);
+      border: 1px solid rgba(251, 191, 36, 0.6);
+      color: #fef3c7;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2.5px 7px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: transform 0.12s, background 0.2s;
     }
-    .dealer-portrait-wrap {
-      position: relative;
-      width: 112px;
-      height: 112px;
-      flex-shrink: 0;
-      border-radius: 16px;
-      overflow: hidden;
-      border: 2px solid rgba(251, 191, 36, 0.72);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65), 0 0 18px rgba(52, 211, 153, 0.25);
-      animation: dealerBreathe 3.2s ease-in-out infinite;
+    .mode-toggle-btn svg { width: 11px; height: 11px; flex-shrink: 0; }
+    .mode-toggle-btn:active { transform: scale(0.94); }
+    .mode-toggle-btn.is-image {
+      border-color: rgba(148, 163, 184, 0.65);
+      color: #e2e8f0;
     }
-    .dealer-portrait-wrap.shaking {
-      animation: dealerShake 0.16s infinite ease-in-out;
-      border-color: #fde047;
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.55);
-    }
-    .dealer-portrait-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 15%;
-      display: block;
-    }
-    @keyframes dealerBreathe {
-      0%, 100% { transform: scale(1) translateY(0); }
-      50% { transform: scale(1.025) translateY(-1.5px); }
-    }
-    @keyframes dealerShake {
-      0% { transform: translate(0, 0) rotate(0deg); }
-      25% { transform: translate(-3px, -2px) rotate(-2deg); }
-      50% { transform: translate(3px, 1px) rotate(2deg); }
-      75% { transform: translate(-2px, 2px) rotate(-1.5deg); }
-      100% { transform: translate(0, 0) rotate(0deg); }
-    }
-    .dealer-name-tag {
+
+    .dealer-cinema-foot {
       position: absolute;
-      bottom: 0;
       left: 0;
       right: 0;
-      background: linear-gradient(180deg, transparent, rgba(0,0,0,0.88));
-      text-align: center;
+      bottom: 0;
+      height: 26px;
+      padding: 0 9px 4px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      background: linear-gradient(180deg, transparent, rgba(16, 4, 8, 0.88));
+      z-index: 4;
+      pointer-events: none;
+    }
+    .dealer-name-tag {
       font-size: 10px;
       font-weight: 800;
       color: #fde68a;
-      padding: 8px 2px 3px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .dealer-right {
-      flex: 1;
-      min-width: 0;
+    .dealer-vip-float {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: linear-gradient(120deg, rgba(120, 53, 15, 0.92), rgba(15, 23, 42, 0.92));
+      border: 1px solid #fde047;
+      color: #fef9c3;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1.5px 7px;
+      border-radius: 999px;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.5);
+    }
+    .dealer-vip-float.show { display: inline-flex; }
+
+    /* Dealer Dock */
+    .dealer-dock {
+      padding: 7px 9px 8px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, rgba(9, 44, 32, 0.96), rgba(4, 22, 16, 0.98));
+      border-top: 1px solid rgba(251, 191, 36, 0.28);
     }
     .dealer-bubble {
       width: 100%;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(251, 191, 36, 0.3);
-      border-radius: 12px;
-      padding: 6px 9px;
+      border-radius: 11px;
+      padding: 5.5px 9px;
       font-size: 11px;
       line-height: 1.35;
       color: #fef3c7;
-      min-height: 38px;
+      min-height: 33px;
       display: flex;
       align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .dealer-bubble.vip-callout {
+      background: linear-gradient(110deg, rgba(180, 83, 9, 0.36), rgba(153, 27, 27, 0.32), rgba(180, 83, 9, 0.36));
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.34);
+      color: #fef9c3;
+      font-weight: 800;
     }
     .plate-row {
       width: 100%;
@@ -163,11 +276,11 @@
     }
     .plate-stage {
       flex: 1;
-      height: 64px;
+      height: 54px;
       border-radius: 999px;
       background: radial-gradient(circle at 50% 45%, #fffef9 0%, #e2e8f0 74%, #94a3b8 100%);
       border: 3px solid #d4af37;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.55), inset 0 2px 8px rgba(0,0,0,0.22);
+      box-shadow: 0 5px 16px rgba(0, 0, 0, 0.55), inset 0 2px 8px rgba(0, 0, 0, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -180,7 +293,7 @@
       border-color: #fde047;
     }
     .plate-stage.result-win {
-      box-shadow: 0 0 24px rgba(253, 224, 71, 0.72), inset 0 2px 8px rgba(0,0,0,0.22);
+      box-shadow: 0 0 22px rgba(253, 224, 71, 0.72), inset 0 2px 8px rgba(0, 0, 0, 0.22);
     }
     @keyframes plateShake {
       0% { transform: translate(0, 0) rotate(0deg); }
@@ -210,11 +323,11 @@
       pointer-events: none;
     }
     .coin {
-      width: 28px;
-      height: 28px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: 2px solid #334155;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
     }
     .coin.red {
       background: radial-gradient(circle at 35% 30%, #f87171, #dc2626 70%, #991b1b);
@@ -225,8 +338,8 @@
       border-color: #64748b;
     }
     .timer-ring {
-      width: 58px;
-      height: 58px;
+      width: 54px;
+      height: 54px;
       flex-shrink: 0;
       border-radius: 50%;
       background: radial-gradient(circle, #062b1e 58%, #0d5c40 100%);
@@ -241,20 +354,21 @@
       border-color: #ef4444;
       box-shadow: 0 0 16px rgba(239, 68, 68, 0.65);
     }
-    .timer-num { font-size: 20px; font-weight: 900; line-height: 1; color: #fde047; }
-    .timer-lbl { font-size: 8px; font-weight: 800; color: #d1fae5; margin-top: 2px; }
+    .timer-num { font-size: 19px; font-weight: 900; line-height: 1; color: #fde047; }
+    .timer-lbl { font-size: 7.5px; font-weight: 800; color: #d1fae5; margin-top: 2px; }
     .result-strip {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      padding: 6px 10px;
-      background: rgba(0, 0, 0, 0.42);
+      gap: 6px;
+      padding: 5px 10px;
+      background: rgba(0, 0, 0, 0.44);
       border-top: 1px solid rgba(251, 191, 36, 0.2);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #fde68a;
-      min-height: 30px;
+      min-height: 26px;
+      text-align: center;
     }
     .payout-pop { color: #4ade80; font-weight: 900; }
     .payout-pop.loss { color: #f87171; }
@@ -263,39 +377,40 @@
     .main-doors {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
     }
     .side-doors {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
     .door {
-      border-radius: 14px;
-      padding: 9px 6px;
+      border-radius: 13px;
+      padding: 7px 5px;
       border: 1.5px solid rgba(255, 255, 255, 0.16);
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.85), rgba(6, 20, 15, 0.94));
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 1.5px;
       cursor: pointer;
       color: #fff;
       transition: transform 0.12s, border-color 0.2s, box-shadow 0.2s;
     }
     .door:active { transform: scale(0.96); }
     .door.chan {
-      background: linear-gradient(180deg, rgba(22, 101, 52, 0.88), rgba(5, 46, 22, 0.95));
-      border-color: rgba(74, 222, 128, 0.5);
+      background: linear-gradient(180deg, rgba(22, 101, 52, 0.9), rgba(5, 46, 22, 0.95));
+      border-color: rgba(74, 222, 128, 0.52);
     }
     .door.le {
-      background: linear-gradient(180deg, rgba(153, 27, 27, 0.88), rgba(69, 10, 10, 0.95));
-      border-color: rgba(248, 113, 113, 0.5);
+      background: linear-gradient(180deg, rgba(153, 27, 27, 0.9), rgba(69, 10, 10, 0.95));
+      border-color: rgba(248, 113, 113, 0.52);
     }
     .door.side {
-      padding: 7px 4px;
+      padding: 6px 3px;
       border-radius: 11px;
       border-color: rgba(251, 191, 36, 0.35);
+      background: linear-gradient(180deg, rgba(20, 32, 28, 0.9), rgba(6, 18, 14, 0.96));
     }
     .door.win {
       border-color: #fde047 !important;
@@ -304,47 +419,174 @@
     }
     @keyframes winFlash { from { filter: brightness(1); } to { filter: brightness(1.28); } }
     .door.disabled { opacity: 0.72; cursor: not-allowed; }
-    .door-title { font-size: 18px; font-weight: 900; letter-spacing: 0.6px; }
-    .door.side .door-title { font-size: 12px; color: #fef3c7; }
-    .door-mult { font-size: 10px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,0.35); padding: 1px 6px; border-radius: 999px; }
-    .door-total { font-size: 11.5px; font-weight: 900; color: #fde047; margin-top: 2px; }
-    .door.side .door-total { font-size: 10px; }
+    .door-title { font-size: 17px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.1; }
+    .door.side .door-title { font-size: 11px; color: #fef3c7; }
+    .door-mult { font-size: 9.5px; font-weight: 800; color: #fde68a; background: rgba(0,0,0,0.36); padding: 1px 6px; border-radius: 999px; }
+    .door-total { font-size: 11px; font-weight: 900; color: #fde047; margin-top: 1px; }
+    .door.side .door-total { font-size: 9.5px; }
     .door-count { font-size: 9px; color: #cbd5e1; }
     .door-mine {
-      margin-top: 2px;
-      font-size: 9.5px;
+      margin-top: 1px;
+      font-size: 9px;
       font-weight: 800;
       background: rgba(34, 197, 94, 0.25);
       border: 1px solid rgba(74, 222, 128, 0.55);
       color: #86efac;
-      padding: 1px 6px;
+      padding: 0.5px 5.5px;
       border-radius: 999px;
       display: none;
     }
     .door-mine.show { display: inline-block; }
 
     /* Chip Row */
-    .chip-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .chip-bar { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 1px; scrollbar-width: none; }
     .chip-bar::-webkit-scrollbar { display: none; }
     .chip {
       flex: 1;
-      min-width: 52px;
-      padding: 7px 4px;
+      min-width: 48px;
+      padding: 6px 3px;
       border-radius: 10px;
       border: 1px solid rgba(251, 191, 36, 0.35);
       background: rgba(6, 20, 15, 0.9);
       color: #fef3c7;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       text-align: center;
+      transition: transform 0.1s;
     }
+    .chip:active { transform: scale(0.95); }
     .chip.active {
       background: linear-gradient(135deg, #f59e0b, #d97706);
       color: #0b0f19;
       border-color: #fde68a;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
     }
+
+    /* Custom Keyboard Bet Bar */
+    .custom-bet-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: rgba(4, 18, 13, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 12px;
+      padding: 6px 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .custom-bet-bar.is-custom {
+      border-color: rgba(253, 224, 71, 0.72);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
+    }
+    .custom-bet-bar.is-invalid {
+      border-color: rgba(248, 113, 113, 0.8);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.22);
+    }
+    .custom-bet-top {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .custom-bet-input-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+    .custom-bet-icon {
+      position: absolute;
+      left: 7px;
+      width: 15px;
+      height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fde047;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .custom-bet-icon svg { width: 14px; height: 14px; }
+    .custom-bet-input {
+      width: 100%;
+      height: 31px;
+      background: rgba(5, 24, 18, 0.96);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 8px;
+      padding: 0 26px 0 26px;
+      color: #fde047;
+      font-size: 13px;
+      font-weight: 900;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+    }
+    .custom-bet-input::placeholder {
+      color: #64748b;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .custom-bet-input:focus {
+      border-color: #fde047;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.18);
+    }
+    .custom-clear-btn {
+      position: absolute;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.18);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .custom-clear-btn:active { transform: scale(0.9); }
+    .bet-help-btns {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .bet-help-btn {
+      height: 31px;
+      min-width: 34px;
+      padding: 0 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      background: rgba(10, 38, 28, 0.94);
+      color: #fef3c7;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .bet-help-btn:active { transform: scale(0.94); }
+    .bet-help-btn.max-btn {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.92), rgba(127, 29, 29, 0.95));
+      border-color: rgba(252, 165, 165, 0.55);
+      color: #fef2f2;
+    }
+    .custom-bet-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      color: #94a3b8;
+      padding: 0 2px;
+      gap: 6px;
+    }
+    .custom-bet-vnd {
+      font-weight: 900;
+      color: #4ade80;
+      white-space: nowrap;
+    }
+    .custom-bet-vnd.warn { color: #f87171; }
+    .custom-bet-vnd.hint { color: #fbbf24; }
 
     .panel {
       background: rgba(4, 18, 13, 0.78);
@@ -379,7 +621,7 @@
     .cau-dot.le { background: #dc2626; color: #fff; }
 
     .chat-list {
-      max-height: 110px;
+      max-height: 116px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -388,9 +630,9 @@
       font-size: 11px;
     }
     .chat-item {
-      line-height: 1.35;
+      line-height: 1.4;
       background: rgba(255,255,255,0.05);
-      padding: 3px 7px;
+      padding: 3.5px 7px;
       border-radius: 8px;
       word-break: break-word;
     }
@@ -399,8 +641,8 @@
       border: 1px solid rgba(245, 158, 11, 0.3);
       color: #fde68a;
     }
-    .chat-user { font-weight: 800; color: #fbbf24; margin-right: 4px; }
-    .chat-vip { font-size: 9px; background: #7c3aed; color: #fff; padding: 0 4px; border-radius: 4px; margin-right: 4px; font-weight: 800; }
+    .chat-user { font-weight: 800; color: #fbbf24; margin: 0 4px 0 3px; }
+    .chat-vip { font-size: 9px; background: #7c3aed; color: #fff; padding: 0 4px; border-radius: 4px; margin-right: 2px; font-weight: 800; }
     .quick-emotes { display: flex; gap: 4px; margin-bottom: 6px; overflow-x: auto; scrollbar-width: none; }
     .quick-emotes::-webkit-scrollbar { display: none; }
     .emote-btn {
@@ -439,6 +681,9 @@
     .recent-row::-webkit-scrollbar { display: none; }
     .recent-pill {
       flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
       padding: 3px 8px;
       border-radius: 999px;
       background: rgba(255,255,255,0.06);
@@ -451,11 +696,11 @@
       left: 50%;
       transform: translateX(-50%);
       background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(251, 191, 36, 0.6);
+      border: 1px solid rgba(251, 191, 36, 0.65);
       color: #fef3c7;
       padding: 7px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       z-index: 10000;
       opacity: 0;
@@ -470,35 +715,44 @@
 <body>
   <div class="toast" id="toast"></div>
   <div class="app">
-    <!-- Live Dealer Stage -->
-    <section class="dealer-stage">
-      <div class="dealer-top-bar">
-        <span class="live-pill"><span class="live-dot"></span>LIVE</span>
-        <div class="meta-pills">
-          <span class="meta-pill" id="onlinePill">👥 1</span>
-          <span class="meta-pill" id="roundPill">#1016</span>
+    <!-- Live Dealer Video Stage -->
+    <section class="dealer-stage" id="dealerStage">
+      <div class="dealer-cinema image-mode" id="dealerCinema">
+        <div class="dealer-top-bar">
+          <div class="top-left-group">
+            <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+            <span class="state-pill" id="videoStatePill">MỞ CƯỢC</span>
+          </div>
+          <div class="meta-pills">
+            <button type="button" class="mode-toggle-btn is-image" id="videoModeBtn" onclick="toggleVideoMode()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>Ảnh</button>
+            <span class="meta-pill" id="onlinePill">👥 1</span>
+            <span class="meta-pill" id="roundPill">#1016</span>
+          </div>
+        </div>
+
+        <img class="dealer-poster" id="dealerPosterImg" src="/images/dealer_xocdia_live.jpg" alt="Dealer Gia Huy Xóc Đĩa Live">
+        <video class="dealer-vid" id="dealerVidA" muted playsinline webkit-playsinline autoplay preload="auto" poster="/images/dealer_xocdia_live.jpg"></video>
+        <video class="dealer-vid" id="dealerVidB" muted playsinline webkit-playsinline autoplay preload="auto" poster="/images/dealer_xocdia_live.jpg"></video>
+
+        <div class="dealer-cinema-foot">
+          <div class="dealer-name-tag" id="dealerNameTag">🎩 Dealer Gia Huy</div>
+          <div class="dealer-vip-float" id="dealerVipFloat"></div>
         </div>
       </div>
 
-      <div class="dealer-hero">
-        <div class="dealer-portrait-wrap" id="dealerWrap">
-          <img src="/images/dealer_xocdia.jpg" alt="Dealer Bảo Trâm">
-          <div class="dealer-name-tag" id="dealerNameTag">Dealer Bảo Trâm</div>
-        </div>
-        <div class="dealer-right">
-          <div class="dealer-bubble" id="dealerLine">Đang kết nối bàn Xóc Đĩa Live...</div>
-          <div class="plate-row">
-            <div class="plate-stage" id="plateStage">
-              <div class="bowl-lid" id="bowlLid">ĐẶT CƯỢC NGAY</div>
-              <div class="coin red" id="coin0"></div>
-              <div class="coin white" id="coin1"></div>
-              <div class="coin red" id="coin2"></div>
-              <div class="coin white" id="coin3"></div>
-            </div>
-            <div class="timer-ring" id="timerRing">
-              <div class="timer-num" id="timerNum">--</div>
-              <div class="timer-lbl" id="timerLbl">CHỜ</div>
-            </div>
+      <div class="dealer-dock">
+        <div class="dealer-bubble" id="dealerLine">Đang kết nối bàn Xóc Đĩa Live...</div>
+        <div class="plate-row">
+          <div class="plate-stage" id="plateStage">
+            <div class="bowl-lid" id="bowlLid">ĐẶT CƯỢC NGAY</div>
+            <div class="coin red" id="coin0"></div>
+            <div class="coin white" id="coin1"></div>
+            <div class="coin red" id="coin2"></div>
+            <div class="coin white" id="coin3"></div>
+          </div>
+          <div class="timer-ring" id="timerRing">
+            <div class="timer-num" id="timerNum">--</div>
+            <div class="timer-lbl" id="timerLbl">CHỜ</div>
           </div>
         </div>
       </div>
@@ -552,7 +806,7 @@
       </button>
     </section>
 
-    <!-- Chip Selector -->
+    <!-- Quick Chip Selector -->
     <div class="chip-bar" id="chipBar">
       <button type="button" class="chip" data-chip="10" onclick="selectChip(10, this)">10</button>
       <button type="button" class="chip active" data-chip="50" onclick="selectChip(50, this)">50</button>
@@ -561,6 +815,26 @@
       <button type="button" class="chip" data-chip="1000" onclick="selectChip(1000, this)">1K</button>
       <button type="button" class="chip" data-chip="5000" onclick="selectChip(5000, this)">5K</button>
       <button type="button" class="chip" data-chip="all" onclick="selectChip('all', this)">ALL-IN</button>
+    </div>
+
+    <!-- Custom Keyboard Bet Input -->
+    <div class="custom-bet-bar" id="customBetBar">
+      <div class="custom-bet-top">
+        <div class="custom-bet-input-wrap">
+          <span class="custom-bet-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8"/></svg></span>
+          <input type="text" id="customBetInput" class="custom-bet-input" inputmode="numeric" autocomplete="off" value="50" placeholder="Nhập số cược (1 = 1.000đ)...">
+          <button type="button" class="custom-clear-btn" id="customClearBtn" onclick="clearCustomBet()" aria-label="Xóa số tiền">✕</button>
+        </div>
+        <div class="bet-help-btns">
+          <button type="button" class="bet-help-btn" onclick="scaleCustomBet(0.5)">½</button>
+          <button type="button" class="bet-help-btn" onclick="scaleCustomBet(2)">×2</button>
+          <button type="button" class="bet-help-btn max-btn" onclick="setCustomBetMax()">MAX</button>
+        </div>
+      </div>
+      <div class="custom-bet-meta">
+        <span>Nhập trực tiếp (1 = 1.000đ)</span>
+        <span class="custom-bet-vnd" id="customBetVnd">= 50.000 đ</span>
+      </div>
     </div>
 
     <!-- Soi Cầu -->
@@ -580,13 +854,13 @@
 
     <!-- Live Chat -->
     <section class="panel">
-      <div class="panel-head"><span>💬 Chat Bàn Live</span></div>
+      <div class="panel-head"><span>💬 Chat Bàn Live (Gáy lên anh em!)</span></div>
       <div class="chat-list" id="chatList"></div>
       <div class="quick-emotes">
         <button type="button" class="emote-btn" onclick="sendChat('🔥 Tất tay Chẵn!')">🔥 Tất tay Chẵn</button>
         <button type="button" class="emote-btn" onclick="sendChat('💥 Lẻ về rồi!')">💥 Lẻ về!</button>
         <button type="button" class="emote-btn" onclick="sendChat('😭 Cháy túi rồi ai cứu với')">😭 Cháy túi</button>
-        <button type="button" class="emote-btn" onclick="sendChat('🎉 Tứ tử nổ đi!')">🎉 Tứ tử!</button>
+        <button type="button" class="emote-btn" onclick="sendChat('🎉 Tứ tử về đi!')">🎉 Tứ tử!</button>
       </div>
       <form class="chat-form" onsubmit="event.preventDefault(); submitChat();">
         <input type="text" class="chat-input" id="chatInput" maxlength="120" placeholder="Nhắn tin với cả bàn...">
@@ -595,16 +869,45 @@
     </section>
   </div>
 
-  <script src="/games/wallet-bridge.js"></script>
+  <script src="/svip-catalog.js?v=3"></script>
+  <script src="/games/wallet-bridge.js?v=svip2"></script>
   <script>
     const ALL_SIDES = ['chan', 'le', '4do', '3do', '3trang', '4trang'];
+
+    const VIDEO_CLIPS = {
+      idle: '/videos/xocdia/idle.mp4?v=1',
+      shake: '/videos/xocdia/shake.mp4?v=1',
+      win_chan: '/videos/xocdia/win_chan.mp4?v=1',
+      win_le: '/videos/xocdia/win_le.mp4?v=1',
+      vip_react: '/videos/xocdia/vip_react.mp4?v=1'
+    };
+
+    const STATE_BADGE_MAP = {
+      idle: { text: 'MỞ CƯỢC', cls: '' },
+      shake: { text: 'ĐANG XÓC', cls: 'is-shake' },
+      win_chan: { text: 'CHẴN THẮNG', cls: 'is-chan' },
+      win_le: { text: 'LẺ THẮNG', cls: 'is-le' },
+      vip_react: { text: 'CHÀO VIP', cls: 'is-vip' }
+    };
+
+    const MAX_BET_INPUT = 100000000;
+    const QUICK_CHIP_VALUES = [10, 50, 100, 500, 1000, 5000];
+
     let selectedChip = 50;
     let currentPhase = 'betting';
     let lastPhase = '';
+    let lastResultClipRound = 0;
     let lastChatSig = '';
+    let lastVipEventId = '';
     let currentBalance = 0;
+    let balanceLoaded = false;
     let username = 'demo1';
     let betBusy = false;
+    let vipCalloutText = '';
+    let vipCalloutSvip = 0;
+    let vipCalloutUntil = 0;
+    let vipCalloutTimer = null;
+    let serverDealerLine = 'Đang kết nối bàn Xóc Đĩa Live...';
 
     function fmtNum(n) {
       const v = Number(n) || 0;
@@ -612,29 +915,532 @@
       if (v >= 1000) return (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + 'K';
       return v.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
     }
+
+    function fmtVnd(units) {
+      const safe = Math.max(0, Number(units) || 0);
+      return Math.round(safe * 1000).toLocaleString('vi-VN') + ' đ';
+    }
+
     function esc(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
     }
+
+    function renderSvipPill(svipLevel, fallbackVip) {
+      if (svipLevel > 0) {
+        if (window.SvipCatalog && typeof window.SvipCatalog.renderSvipBadgeHtml === 'function') {
+          return window.SvipCatalog.renderSvipBadgeHtml(svipLevel, 'svip-sm');
+        }
+        return `<span class="chat-vip" style="background:linear-gradient(110deg,#d97706,#db2777);border:1px solid #fde047;">SVIP ${svipLevel}</span>`;
+      }
+      if (fallbackVip > 0) return `<span class="chat-vip">V${fallbackVip}</span>`;
+      return '';
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2200);
+      el._t = setTimeout(() => el.classList.remove('show'), 2300);
     }
-    function selectChip(val, btn) {
-      selectedChip = val;
-      document.querySelectorAll('#chipBar .chip').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
+
+    // -------------------------------------------------------------
+    // DUAL-VIDEO CROSSFADE DEALER ENGINE (auto-activates on videoReady)
+    // -------------------------------------------------------------
+    const DealerVideo = (function () {
+      const vidA = document.getElementById('dealerVidA');
+      const vidB = document.getElementById('dealerVidB');
+      const cinema = document.getElementById('dealerCinema');
+      const stage = document.getElementById('dealerStage');
+      const statePill = document.getElementById('videoStatePill');
+      const modeBtn = document.getElementById('videoModeBtn');
+      const vipFloat = document.getElementById('dealerVipFloat');
+
+      const ICON_VIDEO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4V8z"/></svg>';
+      const ICON_IMAGE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>';
+
+      let activeEl = vidA;
+      let standbyEl = vidB;
+      let videoAvailable = false;
+      let userMode = 'video';
+      try {
+        if (localStorage.getItem('xocdia_video_mode') === 'image') userMode = 'image';
+      } catch (e) {}
+
+      let currentClip = '';
+      let currentBadgeText = 'MỞ CƯỢC';
+      let currentBadgeCls = '';
+      let switchToken = 0;
+      let oneShotTimer = null;
+      let oneShotActive = false;
+      let previewHold = false;
+      let preloaded = false;
+      let lastFallbackClip = 'idle';
+
+      function effectiveMode() {
+        return (videoAvailable && userMode === 'video') ? 'video' : 'image';
+      }
+
+      function updateBadge(clipKey, customLabel) {
+        const meta = STATE_BADGE_MAP[clipKey] || STATE_BADGE_MAP.idle;
+        currentBadgeText = customLabel || meta.text;
+        currentBadgeCls = meta.cls;
+        statePill.textContent = currentBadgeText;
+        statePill.className = 'state-pill' + (currentBadgeCls ? ' ' + currentBadgeCls : '');
+        const isVip = clipKey === 'vip_react';
+        stage.classList.toggle('vip-glow', isVip);
+        vipFloat.classList.toggle('show', isVip && !!customLabel);
+        if (isVip && customLabel) vipFloat.textContent = customLabel;
+      }
+
+      function applyModeUi() {
+        const isImg = effectiveMode() === 'image';
+        cinema.classList.toggle('image-mode', isImg);
+        modeBtn.innerHTML = isImg ? (ICON_IMAGE + 'Ảnh') : (ICON_VIDEO + 'Live');
+        modeBtn.classList.toggle('is-image', isImg);
+        if (isImg) {
+          try { vidA.pause(); vidB.pause(); } catch (e) {}
+        } else if (lastFallbackClip) {
+          playClip(lastFallbackClip, { loop: lastFallbackClip === 'idle', force: true, badge: currentBadgeText });
+        }
+      }
+
+      function preloadAll() {
+        if (!videoAvailable || preloaded) return;
+        preloaded = true;
+        Object.entries(VIDEO_CLIPS).forEach(([k, url]) => {
+          if (k === 'idle') return;
+          try {
+            fetch(url, { cache: 'force-cache' }).catch(() => {});
+          } catch (e) {}
+        });
+      }
+
+      function clearOneShot() {
+        if (oneShotTimer) {
+          clearTimeout(oneShotTimer);
+          oneShotTimer = null;
+        }
+        oneShotActive = false;
+      }
+
+      function setVideoAvailable(flag) {
+        const next = !!flag;
+        if (next === videoAvailable) return;
+        videoAvailable = next;
+        applyModeUi();
+        if (videoAvailable && effectiveMode() === 'video') {
+          playClip(lastFallbackClip || 'idle', { loop: (lastFallbackClip || 'idle') === 'idle', force: true, badge: currentBadgeText });
+        }
+      }
+
+      function playClip(key, opts) {
+        opts = opts || {};
+        const url = VIDEO_CLIPS[key];
+        if (!url) return;
+
+        lastFallbackClip = key;
+        const loop = opts.loop !== undefined ? !!opts.loop : (key === 'idle');
+        const label = opts.badge || (STATE_BADGE_MAP[key] && STATE_BADGE_MAP[key].text) || 'LIVE';
+
+        if (opts.clearOneShot !== false) clearOneShot();
+        updateBadge(key, label);
+
+        if (effectiveMode() === 'image') {
+          currentClip = key;
+          if (!loop && typeof opts.onEnded === 'function') {
+            oneShotActive = true;
+            oneShotTimer = setTimeout(() => {
+              clearOneShot();
+              opts.onEnded();
+            }, opts.maxMs || 5200);
+          }
+          return;
+        }
+
+        if (currentClip === key && !opts.force) {
+          activeEl.loop = loop;
+          if (opts.restart) {
+            try { activeEl.currentTime = 0; } catch (e) {}
+          }
+          if (activeEl.paused) activeEl.play().catch(() => {});
+          return;
+        }
+
+        const token = ++switchToken;
+        const nextEl = standbyEl;
+        const prevEl = activeEl;
+        let swapped = false;
+
+        function finishSwap() {
+          if (swapped || token !== switchToken) return;
+          swapped = true;
+          nextEl.classList.add('active');
+          prevEl.classList.remove('active');
+          activeEl = nextEl;
+          standbyEl = prevEl;
+          currentClip = key;
+          if (key === 'idle') preloadAll();
+          setTimeout(() => {
+            if (token === switchToken && prevEl !== activeEl) {
+              try { prevEl.pause(); } catch (e) {}
+            }
+          }, 280);
+        }
+
+        nextEl.muted = true;
+        nextEl.playsInline = true;
+        nextEl.loop = loop;
+        nextEl.onended = null;
+        nextEl.onloadeddata = null;
+        nextEl.oncanplay = null;
+        nextEl.onplaying = null;
+
+        if (!loop && typeof opts.onEnded === 'function') {
+          oneShotActive = true;
+          nextEl.onended = () => {
+            if (token !== switchToken) return;
+            clearOneShot();
+            opts.onEnded();
+          };
+          oneShotTimer = setTimeout(() => {
+            if (token !== switchToken) return;
+            clearOneShot();
+            opts.onEnded();
+          }, opts.maxMs || 7200);
+        }
+
+        const alreadySameSrc = nextEl.getAttribute('data-clip') === key;
+        if (alreadySameSrc && nextEl.readyState >= 2) {
+          if (nextEl.currentTime > 0.05) {
+            try { nextEl.currentTime = 0; } catch (e) {}
+          }
+          const p = nextEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(finishSwap).catch(finishSwap);
+          } else {
+            finishSwap();
+          }
+          return;
+        }
+
+        let readyFired = false;
+        const onReady = () => {
+          if (readyFired || token !== switchToken) return;
+          readyFired = true;
+          nextEl.onloadeddata = null;
+          nextEl.oncanplay = null;
+          if (nextEl.currentTime > 0.05) {
+            try { nextEl.currentTime = 0; } catch (e) {}
+          }
+          nextEl.onplaying = () => {
+            nextEl.onplaying = null;
+            finishSwap();
+          };
+          const p = nextEl.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (nextEl.readyState >= 2) finishSwap();
+            }).catch(finishSwap);
+          } else {
+            finishSwap();
+          }
+        };
+
+        nextEl.setAttribute('data-clip', key);
+        nextEl.src = url;
+        nextEl.onloadeddata = onReady;
+        nextEl.oncanplay = onReady;
+        try { nextEl.load(); } catch (e) {}
+
+        setTimeout(() => {
+          if (!swapped && token === switchToken) {
+            const p = nextEl.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            finishSwap();
+          }
+        }, 1200);
+      }
+
+      function playVipOneShot(badgeText) {
+        if (previewHold || currentPhase !== 'betting') return;
+        playClip('vip_react', {
+          loop: false,
+          force: true,
+          badge: badgeText || 'CHÀO VIP',
+          maxMs: 6500,
+          onEnded: () => {
+            if (!previewHold && currentPhase === 'betting') {
+              playClip('idle', { loop: true, badge: 'MỞ CƯỢC' });
+            }
+          }
+        });
+      }
+
+      function syncPhase(phase, lastResult, roundId, myLastPayout, vipEvt) {
+        if (previewHold) return;
+        if (phase === 'shaking') {
+          if (currentClip !== 'shake') {
+            playClip('shake', { loop: true, restart: true, force: true, badge: 'ĐANG XÓC' });
+          }
+          return;
+        }
+        if (phase === 'result') {
+          const rc = lastResult ? Number(lastResult.redCount) : -1;
+          const isQuad = rc === 0 || rc === 4;
+          const winner = lastResult ? lastResult.winner : '';
+          const bigSelfWin = myLastPayout && Number(myLastPayout.net) >= 500;
+          const serverBig = vipEvt && (vipEvt.kind === 'quad' || vipEvt.kind === 'big_win');
+          const shouldUpgradeVip = (isQuad || bigSelfWin || serverBig) && currentClip !== 'vip_react';
+          if (lastResultClipRound !== roundId || currentClip === 'shake' || currentClip === 'idle' || shouldUpgradeVip) {
+            lastResultClipRound = roundId;
+            if (isQuad) {
+              playClip('vip_react', { loop: false, force: true, badge: rc === 4 ? 'TỨ TỬ ĐỎ x14' : 'TỨ TỬ TRẮNG x14' });
+            } else if (bigSelfWin || serverBig) {
+              playClip('vip_react', { loop: false, force: true, badge: 'THẮNG LỚN' });
+            } else if (winner === 'chan') {
+              playClip('win_chan', { loop: false, force: true, badge: 'CHẴN THẮNG' });
+            } else {
+              playClip('win_le', { loop: false, force: true, badge: 'LẺ THẮNG' });
+            }
+          }
+          return;
+        }
+        if (!oneShotActive && currentClip !== 'idle') {
+          playClip('idle', { loop: true, badge: 'MỞ CƯỢC' });
+        }
+      }
+
+      function toggleMode() {
+        if (!videoAvailable) {
+          showToast('Chưa có video Live Xóc Đĩa — đang hiển thị ảnh Dealer HD!');
+          return;
+        }
+        userMode = userMode === 'video' ? 'image' : 'video';
+        try { localStorage.setItem('xocdia_video_mode', userMode); } catch (e) {}
+        applyModeUi();
+        showToast(userMode === 'video' ? '🎥 Đã bật Dealer Live Video' : '🖼️ Đã chuyển sang Ảnh tĩnh (tiết kiệm pin)');
+      }
+
+      function setMode(nextMode) {
+        if (nextMode !== 'video' && nextMode !== 'image') return;
+        userMode = nextMode;
+        try { localStorage.setItem('xocdia_video_mode', userMode); } catch (e) {}
+        applyModeUi();
+      }
+
+      function resumeOnGesture() {
+        if (effectiveMode() === 'video' && activeEl && activeEl.paused) {
+          activeEl.play().catch(() => {});
+        }
+      }
+      document.addEventListener('pointerdown', resumeOnGesture, { passive: true });
+      document.addEventListener('keydown', resumeOnGesture, { passive: true });
+
+      applyModeUi();
+
+      return {
+        setVideoAvailable,
+        playClip,
+        playVipOneShot,
+        syncPhase,
+        toggleMode,
+        setMode,
+        previewClip(key, badgeText, hold) {
+          previewHold = hold !== false;
+          playClip(key, { loop: true, force: true, restart: true, badge: badgeText });
+        },
+        releasePreview() {
+          previewHold = false;
+          lastResultClipRound = 0;
+          poll();
+        },
+        getState() {
+          return {
+            videoAvailable,
+            mode: effectiveMode(),
+            userMode,
+            currentClip,
+            previewHold,
+            oneShotActive,
+            badge: currentBadgeText,
+            activeId: activeEl.id,
+            readyState: activeEl.readyState,
+            videoWidth: activeEl.videoWidth,
+            videoHeight: activeEl.videoHeight,
+            currentTime: Number((activeEl.currentTime || 0).toFixed(3)),
+            paused: activeEl.paused,
+            muted: activeEl.muted,
+            src: activeEl.currentSrc || activeEl.src || ''
+          };
+        }
+      };
+    })();
+
+    window.__xocdiaVideo = DealerVideo;
+
+    function toggleVideoMode() {
+      DealerVideo.toggleMode();
     }
+
+    function renderDealerBubble() {
+      const el = document.getElementById('dealerLine');
+      const now = Date.now();
+      if (vipCalloutText && now < vipCalloutUntil) {
+        el.classList.add('vip-callout');
+        const badge = vipCalloutSvip > 0 ? renderSvipPill(vipCalloutSvip, 0) : '';
+        el.innerHTML = `${badge}<span>${esc(vipCalloutText)}</span>`;
+      } else {
+        el.classList.remove('vip-callout');
+        el.textContent = serverDealerLine || '';
+      }
+    }
+
+    function handleVipEvent(evt, allowBettingClip) {
+      if (!evt || !evt.id || evt.id === lastVipEventId) return;
+      lastVipEventId = evt.id;
+
+      vipCalloutText = evt.text || '';
+      vipCalloutSvip = Number(evt.svipLevel) || 0;
+      vipCalloutUntil = Date.now() + 6500;
+      renderDealerBubble();
+      clearTimeout(vipCalloutTimer);
+      vipCalloutTimer = setTimeout(() => {
+        vipCalloutText = '';
+        vipCalloutSvip = 0;
+        renderDealerBubble();
+      }, 6600);
+
+      if (allowBettingClip && currentPhase === 'betting' && (evt.kind === 'vip_enter' || evt.kind === 'big_bet')) {
+        const lbl = evt.kind === 'vip_enter'
+          ? (evt.svipLevel > 0 ? `CHÀO SVIP ${evt.svipLevel}` : 'CHÀO VIP')
+          : 'CƯỢC KHỦNG';
+        DealerVideo.playVipOneShot(lbl);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // CHIP & KEYBOARD CUSTOM BET INPUT SYNC
+    // -------------------------------------------------------------
+    function getParsedCustomAmount() {
+      const inp = document.getElementById('customBetInput');
+      const raw = String(inp.value || '').replace(/[^\d]/g, '');
+      if (!raw) return 0;
+      return Math.min(MAX_BET_INPUT, Math.floor(Number(raw) || 0));
+    }
+
+    function syncBetInputUi(skipInputWrite) {
+      const inp = document.getElementById('customBetInput');
+      const bar = document.getElementById('customBetBar');
+      const vnd = document.getElementById('customBetVnd');
+
+      const amt = selectedChip === 'all' ? Math.floor(currentBalance) : getParsedCustomAmount();
+      if (!skipInputWrite) {
+        inp.value = amt > 0 ? String(amt) : '';
+      }
+
+      document.querySelectorAll('#chipBar .chip').forEach(b => {
+        const dc = b.getAttribute('data-chip');
+        const active = selectedChip === 'all'
+          ? dc === 'all'
+          : (dc !== 'all' && Number(dc) === amt);
+        b.classList.toggle('active', active);
+      });
+
+      const isCustom = selectedChip !== 'all' && amt > 0 && !QUICK_CHIP_VALUES.includes(amt);
+      const overBal = balanceLoaded && amt > currentBalance && amt > 0;
+      bar.classList.toggle('is-custom', isCustom && !overBal);
+      bar.classList.toggle('is-invalid', overBal || amt <= 0);
+
+      if (amt <= 0) {
+        vnd.textContent = 'Tối thiểu 1 (1.000 đ)';
+        vnd.className = 'custom-bet-vnd hint';
+      } else if (overBal) {
+        vnd.textContent = `= ${fmtVnd(amt)} (Vượt số dư!)`;
+        vnd.className = 'custom-bet-vnd warn';
+      } else {
+        vnd.textContent = `= ${fmtVnd(amt)}`;
+        vnd.className = 'custom-bet-vnd';
+      }
+    }
+
+    function selectChip(val) {
+      if (val === 'all') {
+        selectedChip = 'all';
+        syncBetInputUi(false);
+      } else {
+        selectedChip = Number(val) || 50;
+        document.getElementById('customBetInput').value = String(selectedChip);
+        syncBetInputUi(true);
+      }
+    }
+
+    function clearCustomBet() {
+      selectedChip = 0;
+      const inp = document.getElementById('customBetInput');
+      inp.value = '';
+      syncBetInputUi(true);
+      inp.focus();
+    }
+
+    function scaleCustomBet(factor) {
+      const cur = selectedChip === 'all' ? Math.floor(currentBalance) : getParsedCustomAmount();
+      let next = cur > 0 ? Math.floor(cur * factor) : 10;
+      if (next < 1) next = 1;
+      if (balanceLoaded && currentBalance >= 1 && next > Math.floor(currentBalance)) {
+        next = Math.floor(currentBalance);
+      }
+      next = Math.min(MAX_BET_INPUT, next);
+      selectedChip = next;
+      document.getElementById('customBetInput').value = String(next);
+      syncBetInputUi(true);
+    }
+
+    function setCustomBetMax() {
+      const maxAmt = Math.floor(currentBalance);
+      if (maxAmt < 1) return showToast('Số dư hiện không đủ để đặt cược!');
+      selectedChip = 'all';
+      document.getElementById('customBetInput').value = String(maxAmt);
+      syncBetInputUi(true);
+    }
+
+    function getActiveBetAmount() {
+      if (selectedChip === 'all') return Math.floor(currentBalance);
+      return getParsedCustomAmount();
+    }
+
+    (function bindCustomBetInput() {
+      const inp = document.getElementById('customBetInput');
+      inp.addEventListener('input', () => {
+        const cleaned = String(inp.value || '').replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '');
+        const num = cleaned ? Math.min(MAX_BET_INPUT, Math.floor(Number(cleaned))) : 0;
+        inp.value = cleaned ? String(num) : '';
+        selectedChip = num;
+        syncBetInputUi(true);
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          inp.blur();
+          const amt = getActiveBetAmount();
+          if (amt < 1) showToast('Vui lòng nhập số cược tối thiểu 1 (1.000đ)!');
+          else if (balanceLoaded && amt > currentBalance) showToast('Số tiền cược vượt quá số dư hiện tại!');
+          else showToast(`Đã chọn cược ${fmtNum(amt)} (= ${fmtVnd(amt)}) — Chạm cửa để đặt!`);
+        }
+      });
+    })();
+
     function updateHud(bal) {
       currentBalance = Math.max(0, Number(bal) || 0);
+      balanceLoaded = true;
       if (window.GameWallet && typeof window.GameWallet.setLocalBalance === 'function') {
         window.GameWallet.setLocalBalance(currentBalance);
       }
       const gwBal = document.getElementById('gwBalance');
-      if (gwBal) gwBal.textContent = Math.round(currentBalance * 1000).toLocaleString('vi-VN') + ' đ';
+      if (gwBal) gwBal.textContent = fmtVnd(currentBalance);
+      syncBetInputUi(selectedChip !== 'all');
     }
+
     function playBeep(freq, dur, vol) {
       try {
         if (localStorage.getItem('gw_muted') === '1') return;
@@ -665,10 +1471,13 @@
 
     function renderState(s) {
       currentPhase = s.phase;
+      DealerVideo.setVideoAvailable(Boolean(s.videoReady));
+
       document.getElementById('onlinePill').textContent = `👥 ${s.onlineCount || 1}`;
       document.getElementById('roundPill').textContent = `#${s.roundId}`;
-      document.getElementById('dealerNameTag').textContent = `Dealer ${s.dealerName || 'Bảo Trâm'}`;
-      document.getElementById('dealerLine').textContent = s.dealerLine || '';
+      document.getElementById('dealerNameTag').textContent = `🎩 Dealer ${s.dealerName || 'Gia Huy'}`;
+      serverDealerLine = s.dealerLine || '';
+      renderDealerBubble();
 
       const tNum = document.getElementById('timerNum');
       const tLbl = document.getElementById('timerLbl');
@@ -677,10 +1486,10 @@
       tLbl.textContent = s.phase === 'betting' ? 'CƯỢC' : (s.phase === 'shaking' ? 'XÓC' : 'MỞ');
       tRing.classList.toggle('urgent', s.phase === 'betting' && s.timeLeft <= 5);
 
-      const dealerWrap = document.getElementById('dealerWrap');
+      const cinema = document.getElementById('dealerCinema');
       const plate = document.getElementById('plateStage');
       const lid = document.getElementById('bowlLid');
-      dealerWrap.classList.toggle('shaking', s.phase === 'shaking');
+      cinema.classList.toggle('shaking', s.phase === 'shaking');
       plate.classList.toggle('shaking', s.phase === 'shaking');
       plate.classList.toggle('revealed', s.phase === 'result');
       plate.classList.toggle('result-win', s.phase === 'result');
@@ -695,7 +1504,14 @@
       }
 
       if (lastPhase !== s.phase) {
-        if (s.phase === 'shaking') playBeep(260, 0.25, 0.1);
+        if (s.phase === 'shaking') {
+          vipCalloutText = '';
+          vipCalloutSvip = 0;
+          vipCalloutUntil = 0;
+          clearTimeout(vipCalloutTimer);
+          renderDealerBubble();
+          playBeep(260, 0.25, 0.1);
+        }
         if (s.phase === 'result') {
           if (s.myLastPayout && s.myLastPayout.win > 0) playBeep(820, 0.28, 0.12);
           else playBeep(400, 0.18, 0.08);
@@ -703,10 +1519,16 @@
         lastPhase = s.phase;
       }
 
+      if (s.vipEvent && s.phase !== 'shaking') {
+        handleVipEvent(s.vipEvent, s.phase === 'betting');
+      }
+
+      DealerVideo.syncPhase(s.phase, s.lastResult, s.roundId, s.myLastPayout, s.vipEvent);
+
       const strip = document.getElementById('resultStrip');
       if (s.phase === 'result' && s.lastResult) {
         const rc = s.lastResult.redCount;
-        const wLabel = rc % 2 === 0 ? 'CHẴN' : 'LẺ';
+        const wLabel = rc === 4 ? 'TỨ TỬ ĐỎ' : (rc === 0 ? 'TỨ TỬ TRẮNG' : (rc % 2 === 0 ? 'CHẴN' : 'LẺ'));
         let extra = '';
         if (s.myLastPayout) {
           extra = s.myLastPayout.win > 0
@@ -751,7 +1573,10 @@
 
       const rb = s.recentBets || [];
       document.getElementById('recentRow').innerHTML = rb.length
-        ? rb.slice().reverse().map(b => `<span class="recent-pill"><b>${esc(b.username)}</b> ${esc(b.label)} <span style="color:#fde047;">+${fmtNum(b.amount)}</span></span>`).join('')
+        ? rb.slice().reverse().map(b => {
+            const sv = b.svipLevel > 0 ? renderSvipPill(b.svipLevel, 0) : '';
+            return `<span class="recent-pill">${sv}<b>${esc(b.username)}</b> ${esc(b.label)} <span style="color:#fde047;">+${fmtNum(b.amount)}</span></span>`;
+          }).join('')
         : '<span style="color:#94a3b8;">Chưa có ai đặt cược ván này...</span>';
 
       const chats = s.chat || [];
@@ -761,9 +1586,7 @@
         const list = document.getElementById('chatList');
         list.innerHTML = chats.map(m => {
           if (m.system) return `<div class="chat-item sys"><b>${esc(m.username)}:</b> ${esc(m.text)}</div>`;
-          const vip = m.svipLevel > 0
-            ? `<span class="chat-vip" style="background:linear-gradient(110deg,#d97706,#db2777);border:1px solid #fde047;">SVIP ${m.svipLevel}</span>`
-            : (m.vipLevel > 0 ? `<span class="chat-vip">V${m.vipLevel}</span>` : '');
+          const vip = renderSvipPill(m.svipLevel || 0, m.vipLevel || 0);
           return `<div class="chat-item">${vip}<span class="chat-user">${esc(m.username)}:</span>${esc(m.text)}</div>`;
         }).join('');
         list.scrollTop = list.scrollHeight;
@@ -781,8 +1604,14 @@
     async function placeBet(side) {
       if (betBusy) return;
       if (currentPhase !== 'betting') return showToast('Đã hết giờ đặt cược!');
-      const amount = selectedChip === 'all' ? Math.floor(currentBalance) : Number(selectedChip);
-      if (!amount || amount < 1) return showToast('Số dư không đủ!');
+      const amount = getActiveBetAmount();
+      if (!Number.isFinite(amount) || amount < 1) {
+        document.getElementById('customBetInput').focus();
+        return showToast('Vui lòng nhập số tiền cược hợp lệ (tối thiểu 1 = 1.000đ)!');
+      }
+      if (balanceLoaded && amount > currentBalance) {
+        return showToast('Số tiền cược vượt quá số dư hiện tại!');
+      }
       betBusy = true;
       try {
         const res = await fetch('/api/live/xocdia/bet', {
@@ -795,7 +1624,8 @@
         else {
           playBeep(640, 0.08, 0.09);
           updateHud(d.balance);
-          showToast(`Đã đặt ${fmtNum(amount)} cửa ${side.toUpperCase()}`);
+          showToast(`Đã đặt ${fmtNum(amount)} (= ${fmtVnd(amount)}) cửa ${side.toUpperCase()}`);
+          if (d.vipEvent) handleVipEvent(d.vipEvent, true);
           poll();
         }
       } catch (e) {
@@ -840,8 +1670,16 @@
         } catch (e) {}
       }
       if (window.GameWallet && typeof window.GameWallet.init === 'function') {
-        window.GameWallet.init({ gameName: 'Xóc Đĩa Live', onBalance: (b) => { currentBalance = b; } });
+        window.GameWallet.init({
+          gameName: 'Xóc Đĩa Live',
+          onBalance: (b) => {
+            currentBalance = Math.max(0, Number(b) || 0);
+            balanceLoaded = true;
+            syncBetInputUi(selectedChip !== 'all');
+          }
+        });
       }
+      syncBetInputUi(true);
       poll();
       setInterval(poll, 1000);
     })();
